@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Crop Health Assessment</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        header {
+            background-color: #0b3d91;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #fc3d21;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f5f7fa;
+        }
+
+        .language-dropdown a.active {
+            background-color: #0b3d91;
+            color: white;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .map-container, .data-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .section-title {
+            padding: 1rem 1.5rem;
+            background-color: #0b3d91;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+
+        .controls {
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input, button {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #0b3d91;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #082b68;
+        }
+
+        .location-info {
+            padding: 1rem 1.5rem;
+            background-color: #e8f4fd;
+            border-bottom: 1px solid #c5e1f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .coordinates {
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .data-content {
+            padding: 1.5rem;
+        }
+
+        .indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .indicator-label {
+            font-weight: 500;
+        }
+
+        .indicator-value {
+            font-weight: 600;
+            color: #0b3d91;
+        }
+
+        .health-status {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .healthy {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .moderate {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .poor {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .image-container {
+            margin-top: 1.5rem;
+        }
+
+        .image-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .vegetation-map {
+            width: 100%;
+            height: 200px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .color-scale {
+            display: flex;
+            margin-top: 0.5rem;
+            height: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .color-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.25rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .chart-container {
+            margin-top: 1.5rem;
+            height: 200px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 0.5rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background-color: #0b3d91;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 20px;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .info-text {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        footer {
+            background-color: #0b3d91;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                <li><a href="crop_data_explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 data-translate="page_title">Crop Health Assessment with NASA Imagery</h1>
+        <p data-translate="page_subtitle">Analyze vegetation indices like NDVI and EVI to assess crop health in your area</p>
+        
+        <div class="dashboard">
+            <div class="map-container">
+                <div class="section-title" data-translate="map_title">Select Location</div>
+                <div class="location-info">
+                    <div>
+                        <span data-translate="current_location">Current Location:</span>
+                        <span class="coordinates" id="coordinates">Acquiring location...</span>
+                    </div>
+                    <button id="useCurrentLocation" data-translate="use_current_location">Use Current Location</button>
+                </div>
+                <div id="map"></div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="vegetationIndex" data-translate="index_label">Vegetation Index:</label>
+                        <select id="vegetationIndex">
+                            <option value="ndvi" data-translate="ndvi_option">NDVI (Normalized Difference Vegetation Index)</option>
+                            <option value="evi" data-translate="evi_option">EVI (Enhanced Vegetation Index)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="dateRange" data-translate="date_label">Date Range:</label>
+                        <input type="date" id="dateRange" value="2023-07-15">
+                    </div>
+                    <div class="control-group">
+                        <label>&nbsp;</label>
+                        <button id="analyzeBtn" data-translate="analyze_btn">
+                            <span class="loading" id="analyzeLoading" style="display: none;"></span>
+                            <span id="analyzeText">Analyze Crop Health</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-container">
+                <div class="section-title" data-translate="results_title">Crop Health Analysis</div>
+                <div class="data-content">
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="ndvi_value">NDVI Value:</span>
+                        <span class="indicator-value" id="ndviValue">-</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="evi_value">EVI Value:</span>
+                        <span class="indicator-value" id="eviValue">-</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="health_status">Health Status:</span>
+                        <span class="indicator-value" id="healthStatus" data-translate="healthy">-</span>
+                    </div>
+                    
+                    <div class="health-status" id="healthStatusDisplay">
+                        <span data-translate="select_location">Select a location and click Analyze</span>
+                    </div>
+                    
+                    <div class="image-container">
+                        <div class="image-title" data-translate="image_title">Vegetation Index Visualization</div>
+                        <div class="vegetation-map" id="vegetationMap">
+                            <!-- Vegetation visualization will be drawn here -->
+                        </div>
+                        <div class="color-scale" id="colorScale">
+                            <!-- Color scale will be generated here -->
+                        </div>
+                        <div class="color-label">
+                            <span data-translate="low_vegetation">Low Vegetation</span>
+                            <span data-translate="high_vegetation">High Vegetation</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container" id="trendChart">
+                        <div class="chart-bar" style="height: 30%">
+                            <div class="chart-label" data-translate="week1">Week 1</div>
+                        </div>
+                        <div class="chart-bar" style="height: 45%">
+                            <div class="chart-label" data-translate="week2">Week 2</div>
+                        </div>
+                        <div class="chart-bar" style="height: 60%">
+                            <div class="chart-label" data-translate="week3">Week 3</div>
+                        </div>
+                        <div class="chart-bar" style="height: 75%">
+                            <div class="chart-label" data-translate="week4">Week 4</div>
+                        </div>
+                        <div class="chart-bar" style="height: 65%">
+                            <div class="chart-label" data-translate="week5">Week 5</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-text" data-translate="info_text">
+                        <strong>About NDVI and EVI:</strong> These vegetation indices help assess plant health by measuring the difference between near-infrared (which vegetation strongly reflects) and red light (which vegetation absorbs). Higher values indicate healthier vegetation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p data-translate="footer_text">NASA Farm Navigators - Empowering farmers with satellite data and analytics</p>
+            <p data-translate="copyright">© 2023 NASA Farm Navigators. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Initialize the map
+        const map = L.map('map').setView([20.5937, 78.9629], 5); // Center on India
+        
+        // Add a tile layer (using OpenStreetMap as base)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add a marker for the selected location
+        let marker = L.marker([20.5937, 78.9629]).addTo(map);
+        
+        // Update marker position on map click
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+        });
+        
+        // Function to update coordinates display
+        function updateCoordinates(lat, lng) {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        }
+        
+        // Get current location
+        function getCurrentLocation() {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.innerHTML = '<span class="loading"></span>Locating...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Update map and marker
+                        map.setView([lat, lng], 12);
+                        marker.setLatLng([lat, lng]);
+                        
+                        // Update coordinates display
+                        updateCoordinates(lat, lng);
+                    },
+                    function(error) {
+                        console.error('Error getting location:', error);
+                        coordinatesElement.textContent = 'Unable to get location';
+                    }
+                );
+            } else {
+                coordinatesElement.textContent = 'Geolocation not supported';
+            }
+        }
+        
+        // Generate vegetation visualization
+        function generateVegetationMap(ndviValue) {
+            const vegetationMap = document.getElementById('vegetationMap');
+            const colorScale = document.getElementById('colorScale');
+            
+            // Clear previous content
+            vegetationMap.innerHTML = '';
+            colorScale.innerHTML = '';
+            
+            // Create canvas for visualization
+            const canvas = document.createElement('canvas');
+            canvas.width = vegetationMap.clientWidth;
+            canvas.height = vegetationMap.clientHeight;
+            vegetationMap.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Generate a gradient based on NDVI value
+            // NDVI ranges from -1 to 1, but for vegetation we're interested in 0 to 1
+            const normalizedValue = Math.max(0, Math.min(1, (ndviValue + 0.2) / 1.2));
+            
+            // Create a gradient from brown to green based on vegetation health
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            gradient.addColorStop(0, '#8B4513'); // Brown (low vegetation)
+            gradient.addColorStop(0.5, '#CDDC39'); // Yellow-green (moderate vegetation)
+            gradient.addColorStop(1, '#2E7D32'); // Green (high vegetation)
+            
+            // Fill the canvas with the gradient
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add a marker for the current NDVI value
+            const markerX = normalizedValue * canvas.width;
+            ctx.fillStyle = '#0b3d91';
+            ctx.beginPath();
+            ctx.arc(markerX, canvas.height / 2, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Create color scale
+            const colorStops = 10;
+            for (let i = 0; i < colorStops; i++) {
+                const colorBox = document.createElement('div');
+                const stopValue = i / (colorStops - 1);
+                
+                // Calculate color for this stop
+                let r, g, b;
+                if (stopValue < 0.5) {
+                    // Brown to yellow-green
+                    const t = stopValue * 2;
+                    r = Math.floor(139 + (205 - 139) * t);
+                    g = Math.floor(69 + (220 - 69) * t);
+                    b = Math.floor(19 + (57 - 19) * t);
+                } else {
+                    // Yellow-green to green
+                    const t = (stopValue - 0.5) * 2;
+                    r = Math.floor(205 + (46 - 205) * t);
+                    g = Math.floor(220 + (125 - 220) * t);
+                    b = Math.floor(57 + (80 - 57) * t);
+                }
+                
+                colorBox.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+                colorBox.style.flex = '1';
+                colorBox.style.height = '100%';
+                colorScale.appendChild(colorBox);
+            }
+        }
+        
+        // Language translation functionality
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                page_title: "Crop Health Assessment with NASA Imagery",
+                page_subtitle: "Analyze vegetation indices like NDVI and EVI to assess crop health in your area",
+                map_title: "Select Location",
+                current_location: "Current Location:",
+                use_current_location: "Use Current Location",
+                index_label: "Vegetation Index:",
+                ndvi_option: "NDVI (Normalized Difference Vegetation Index)",
+                evi_option: "EVI (Enhanced Vegetation Index)",
+                date_label: "Date Range:",
+                analyze_btn: "Analyze Crop Health",
+                results_title: "Crop Health Analysis",
+                ndvi_value: "NDVI Value:",
+                evi_value: "EVI Value:",
+                health_status: "Health Status:",
+                healthy: "Healthy",
+                moderate: "Moderate",
+                poor: "Poor",
+                crop_healthy: "Crops are in good health condition",
+                crop_moderate: "Crops show moderate health with some concerns",
+                crop_poor: "Crops are in poor health condition and need attention",
+                select_location: "Select a location and click Analyze",
+                image_title: "Vegetation Index Visualization",
+                low_vegetation: "Low Vegetation",
+                high_vegetation: "High Vegetation",
+                week1: "Week 1",
+                week2: "Week 2",
+                week3: "Week 3",
+                week4: "Week 4",
+                week5: "Week 5",
+                info_text: "About NDVI and EVI: These vegetation indices help assess plant health by measuring the difference between near-infrared (which vegetation strongly reflects) and red light (which vegetation absorbs). Higher values indicate healthier vegetation.",
+                footer_text: "NASA Farm Navigators - Empowering farmers with satellite data and analytics",
+                copyright: "© 2023 NASA Farm Navigators. All rights reserved."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                page_title: "నాసా ఇమేజరీతో పంట ఆరోగ్య అంచనా",
+                page_subtitle: "మీ ప్రాంతంలో పంట ఆరోగ్యాన్ని అంచనా వేయడానికి NDVI మరియు EVI వంటి వెజిటేషన్ ఇండెక్స్లను విశ్లేషించండి",
+                map_title: "స్థానాన్ని ఎంచుకోండి",
+                current_location: "ప్రస్తుత స్థానం:",
+                use_current_location: "ప్రస్తుత స్థానాన్ని ఉపయోగించండి",
+                index_label: "వెజిటేషన్ ఇండెక్స్:",
+                ndvi_option: "NDVI (నార్మలైజ్డ్ డిఫరెన్స్ వెజిటేషన్ ఇండెక్స్)",
+                evi_option: "EVI (ఎన్హాన్స్డ్ వెజిటేషన్ ఇండెక్స్)",
+                date_label: "తేదీ పరిధి:",
+                analyze_btn: "పంట ఆరోగ్యాన్ని విశ్లేషించండి",
+                results_title: "పంట ఆరోగ్య విశ్లేషణ",
+                ndvi_value: "NDVI విలువ:",
+                evi_value: "EVI విలువ:",
+                health_status: "ఆరోగ్య స్థితి:",
+                healthy: "ఆరోగ్యకరమైన",
+                moderate: "మధ్యస్థ",
+                poor: "పేలవమైన",
+                crop_healthy: "పంటలు మంచి ఆరోగ్య స్థితిలో ఉన్నాయి",
+                crop_moderate: "పంటలు మధ్యస్థ ఆరోగ్యంతో కొన్ని సమస్యలు కలిగి ఉన్నాయి",
+                crop_poor: "పంటల ఆరోగ్యం పేలవంగా ఉంది మరియు శ్రద్ధ అవసరం",
+                select_location: "ఒక స్థానాన్ని ఎంచుకుని, విశ్లేషించు క్లిక్ చేయండి",
+                image_title: "వెజిటేషన్ ఇండెక్స్ విజువలైజేషన్",
+                low_vegetation: "తక్కువ వెజిటేషన్",
+                high_vegetation: "ఎక్కువ వెజిటేషన్",
+                week1: "వారం 1",
+                week2: "వారం 2",
+                week3: "వారం 3",
+                week4: "వారం 4",
+                week5: "వారం 5",
+                info_text: "NDVI మరియు EVI గురించి: ఈ వెజిటేషన్ ఇండెక్స్లు నియర్-ఇన్ఫ్రారెడ్ (వృక్షసంపద బలంగా ప్రతిబింబిస్తుంది) మరియు ఎరుపు కాంతి (వృక్షసంపద గ్రహిస్తుంది) మధ్య వ్యత్యాసాన్ని కొలవడం ద్వారా మొక్కల ఆరోగ్యాన్ని అంచనా వేయడంలో సహాయపడతాయి. ఎక్కువ విలువలు ఆరోగ్యకరమైన వృక్షసంపదను సూచిస్తాయి.",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ - ఉపగ్రహ డేటా మరియు విశ్లేషణలతో రైతులను సశక్తీకరించడం",
+                copyright: "© 2023 నాసా ఫార్మ్ నావిగేటర్స్. అన్ని హక్కులు ప్రత్యేకించబడినవి."
+            },
+            ta: {
+                nav_home: "முகப்பு",
+                nav_data: "தரவு ஆய்வு",
+                nav_tools: "கருவிகள்",
+                nav_crop: "பயிர் ஆரோக்கியம்",
+                nav_learn: "கற்றுக்கொள்ளுங்கள்",
+                nav_community: "சமூகம்",
+                page_title: "நாசா படங்களுடன் பயிர் ஆரோக்கிய மதிப்பீடு",
+                page_subtitle: "உங்கள் பகுதியில் பயிர் ஆரோக்கியத்தை மதிப்பிட NDVI மற்றும் EVI போன்ற தாவர குறியீடுகளை பகுப்பாய்வு செய்யுங்கள்",
+                map_title: "இடத்தைத் தேர்ந்தெடுக்கவும்",
+                current_location: "தற்போதைய இடம்:",
+                use_current_location: "தற்போதைய இடத்தைப் பயன்படுத்தவும்",
+                index_label: "தாவர குறியீடு:",
+                ndvi_option: "NDVI (இயல்பாக்கப்பட்ட வேறுபாடு தாவர குறியீடு)",
+                evi_option: "EVI (மேம்படுத்தப்பட்ட தாவர குறியீடு)",
+                date_label: "தேதி வரம்பு:",
+                analyze_btn: "பயிர் ஆரோக்கியத்தை பகுப்பாய்வு செய்யுங்கள்",
+                results_title: "பயிர் ஆரோக்கிய பகுப்பாய்வு",
+                ndvi_value: "NDVI மதிப்பு:",
+                evi_value: "EVI மதிப்பு:",
+                health_status: "ஆரோக்கிய நிலை:",
+                healthy: "ஆரோக்கியமான",
+                moderate: "மிதமான",
+                poor: "மோசமான",
+                crop_healthy: "பயிர்கள் நல்ல ஆரோக்கிய நிலையில் உள்ளன",
+                crop_moderate: "பயிர்கள் மிதமான ஆரோக்கியத்துடன் சில கவலைகளைக் கொண்டுள்ளன",
+                crop_poor: "பயிர்கள் மோசமான ஆரோக்கிய நிலையில் உள்ளன மற்றும் கவனம் தேவை",
+                select_location: "ஒரு இடத்தைத் தேர்ந்தெடுத்து, பகுப்பாய்வு என்பதைக் கிளிக் செய்யவும்",
+                image_title: "தாவர குறியீடு காட்சிப்படுத்தல்",
+                low_vegetation: "குறைந்த தாவரங்கள்",
+                high_vegetation: "அதிக தாவரங்கள்",
+                week1: "வாரம் 1",
+                week2: "வாரம் 2",
+                week3: "வாரம் 3",
+                week4: "வாரம் 4",
+                week5: "வாரம் 5",
+                info_text: "NDVI மற்றும் EVI பற்றி: இந்த தாவர குறியீடுகள் அருகிலுள்ள அகச்சிவப்பு (தாவரங்கள் வலுவாக பிரதிபலிக்கும்) மற்றும் சிவப்பு ஒளி (தாவரங்கள் உறிஞ்சும்) இடையே உள்ள வேறுபாட்டை அளவிடுவதன் மூலம் தாவர ஆரோக்கியத்தை மதிப்பிட உதவுகின்றன. அதிக மதிப்புகள் ஆரோக்கியமான தாவரங்களைக் குறிக்கின்றன.",
+                footer_text: "நாசா பண்ணை வழிகாட்டிகள் - செயற்கைக்கோள் தரவு மற்றும் பகுப்பாய்வுகளுடன் விவசாயிகளை மேம்படுத்துதல்",
+                copyright: "© 2023 நாசா பண்ணை வழிகாட்டிகள். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை."
+            },
+            kn: {
+                nav_home: "ಮುಖಪುಟ",
+                nav_data: "ಡೇಟಾ ಎಕ್ಸ್ಪ್ಲೋರರ್",
+                nav_tools: "ಉಪಕರಣಗಳು",
+                nav_crop: "ಬೆಳೆ ಆರೋಗ್ಯ",
+                nav_learn: "ಕಲಿಯಿರಿ",
+                nav_community: "ಸಮುದಾಯ",
+                page_title: "ನಾಸಾ ಚಿತ್ರಗಳೊಂದಿಗೆ ಬೆಳೆ ಆರೋಗ್ಯ ಮೌಲ್ಯಮಾಪನ",
+                page_subtitle: "ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು NDVI ಮತ್ತು EVI ನಂತಹ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                map_title: "ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                current_location: "ಪ್ರಸ್ತುತ ಸ್ಥಳ:",
+                use_current_location: "ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಬಳಸಿ",
+                index_label: "ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ:",
+                ndvi_option: "NDVI (ಸಾಮಾನ್ಯೀಕೃತ ವ್ಯತ್ಯಾಸ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ)",
+                evi_option: "EVI (ವರ್ಧಿತ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ)",
+                date_label: "ದಿನಾಂಕ ವ್ಯಾಪ್ತಿ:",
+                analyze_btn: "ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                results_title: "ಬೆಳೆ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಣೆ",
+                ndvi_value: "NDVI ಮೌಲ್ಯ:",
+                evi_value: "EVI ಮೌಲ್ಯ:",
+                health_status: "ಆರೋಗ್ಯ ಸ್ಥಿತಿ:",
+                healthy: "ಆರೋಗ್ಯಕರ",
+                moderate: "ಮಧ್ಯಮ",
+                poor: "ಕಳಪೆ",
+                crop_healthy: "ಬೆಳೆಗಳು ಉತ್ತಮ ಆರೋಗ್ಯ ಸ್ಥಿತಿಯಲ್ಲಿವೆ",
+                crop_moderate: "ಬೆಳೆಗಳು ಮಧ್ಯಮ ಆರೋಗ್ಯದೊಂದಿಗೆ ಕೆಲವು ಕಾಳಜಿಗಳನ್ನು ತೋರಿಸುತ್ತವೆ",
+                crop_poor: "ಬೆಳೆಗಳು ಕಳಪೆ ಆರೋಗ್ಯ ಸ್ಥಿತಿಯಲ್ಲಿವೆ ಮತ್ತು ಲಕ್ಷ್ಯ ಅಗತ್ಯವಿದೆ",
+                select_location: "ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ವಿಶ್ಲೇಷಿಸಿ ಕ್ಲಿಕ್ ಮಾಡಿ",
+                image_title: "ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ ದೃಶ್ಯೀಕರಣ",
+                low_vegetation: "ಕಡಿಮೆ ಸಸ್ಯಸಂಪತ್ತು",
+                high_vegetation: "ಹೆಚ್ಚು ಸಸ್ಯಸಂಪತ್ತು",
+                week1: "ವಾರ 1",
+                week2: "ವಾರ 2",
+                week3: "ವಾರ 3",
+                week4: "ವಾರ 4",
+                week5: "ವಾರ 5",
+                info_text: "NDVI ಮತ್ತು EVI ಬಗ್ಗೆ: ಈ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳು ನಿಕಟ-ಇನ್ಫ್ರಾರೆಡ್ (ಸಸ್ಯಸಂಪತ್ತು ಬಲವಾಗಿ ಪ್ರತಿಫಲಿಸುತ್ತದೆ) ಮತ್ತು ಕೆಂಪು ಬೆಳಕು (ಸಸ್ಯಸಂಪತ್ತು ಹೀರಿಕೊಳ್ಳುತ್ತದೆ) ನಡುವಿನ ವ್ಯತ್ಯಾಸವನ್ನು ಅಳೆಯುವ ಮೂಲಕ ಸಸ್ಯ ಆರೋಗ್ಯವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಹೆಚ್ಚಿನ ಮೌಲ್ಯಗಳು ಆರೋಗ್ಯಕರ ಸಸ್ಯಸಂಪತ್ತನ್ನು ಸೂಚಿಸುತ್ತದೆ.",
+                footer_text: "ನಾಸಾ ಫಾರ್ಮ್ ನ್ಯಾವಿಗೇಟರ್ಸ್ - ಉಪಗ್ರಹ ಡೇಟಾ ಮತ್ತು ವಿಶ್ಲೇಷಣೆಗಳೊಂದಿಗೆ ರೈತರನ್ನು ಸಶಕ್ತೀಕರಿಸುವುದು",
+                copyright: "© 2023 ನಾಸಾ ಫಾರ್ಮ್ ನ್ಯಾವಿಗೇಟರ್ಸ್. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲ್ಪಟ್ಟಿದೆ."
+            },
+            ml: {
+                nav_home: "ഹോം",
+                nav_data: "ഡാറ്റ എക്സ്പ്ലോറർ",
+                nav_tools: "ടൂളുകൾ",
+                nav_crop: "കൃഷി ആരോഗ്യം",
+                nav_learn: "പഠിക്കുക",
+                nav_community: "കമ്മ്യൂണിറ്റി",
+                page_title: "നാസ ഇമേജറി ഉപയോഗിച്ച് കൃഷി ആരോഗ്യ വിലയിരുത്തൽ",
+                page_subtitle: "നിങ്ങളുടെ പ്രദേശത്തെ കൃഷി ആരോഗ്യം വിലയിരുത്താൻ NDVI, EVI തുടങ്ങിയ സസ്യസൂചികകൾ വിശകലനം ചെയ്യുക",
+                map_title: "സ്ഥലം തിരഞ്ഞെടുക്കുക",
+                current_location: "നിലവിലെ സ്ഥാനം:",
+                use_current_location: "നിലവിലെ സ്ഥാനം ഉപയോഗിക്കുക",
+                index_label: "സസ്യസൂചിക:",
+                ndvi_option: "NDVI (നോർമലൈസ്ഡ് ഡിഫറൻസ് വെജിറ്റേഷൻ ഇൻഡെക്സ്)",
+                evi_option: "EVI (എൻഹാൻസ്ഡ് വെജിറ്റേഷൻ ഇൻഡെക്സ്)",
+                date_label: "തീയതി ശ്രേണി:",
+                analyze_btn: "കൃഷി ആരോഗ്യം വിശകലനം ചെയ്യുക",
+                results_title: "കൃഷി ആരോഗ്യ വിശകലനം",
+                ndvi_value: "NDVI മൂല്യം:",
+                evi_value: "EVI മൂല്യം:",
+                health_status: "ആരോഗ്യ നില:",
+                healthy: "ആരോഗ്യകരമായ",
+                moderate: "മിതമായ",
+                poor: "മോശം",
+                crop_healthy: "വിളകൾ നല്ല ആരോഗ്യ നിലയിലാണ്",
+                crop_moderate: "വിളകൾ മിതമായ ആരോഗ്യത്തോടെ ചില ആശങ്കകൾ കാണിക്കുന്നു",
+                crop_poor: "വിളകൾ മോശം ആരോഗ്യ നിലയിലാണ്, ശ്രദ്ധ ആവശ്യമാണ്",
+                select_location: "ഒരു സ്ഥലം തിരഞ്ഞെടുത്ത് വിശകലനം ക്ലിക്ക് ചെയ്യുക",
+                image_title: "സസ്യസൂചിക വിഷ്വലൈസേഷൻ",
+                low_vegetation: "കുറഞ്ഞ സസ്യവിഭവങ്ങൾ",
+                high_vegetation: "ഉയർന്ന സസ്യവിഭവങ്ങൾ",
+                week1: "ആഴ്ച 1",
+                week2: "ആഴ്ച 2",
+                week3: "ആഴ്ച 3",
+                week4: "ആഴ്ച 4",
+                week5: "ആഴ്ച 5",
+                info_text: "NDVI, EVI എന്നിവയെക്കുറിച്ച്: സമീപ-ഇൻഫ്രാറെഡ് (സസ്യങ്ങൾ ശക്തമായി പ്രതിഫലിപ്പിക്കുന്നു), ചുവപ്പ് പ്രകാശം (സസ്യങ്ങൾ ആഗിരണം ചെയ്യുന്നു) എന്നിവയ്ക്കിടയിലുള്ള വ്യത്യാസം അളക്കുന്നതിലൂടെ സസ്യങ്ങളുടെ ആരോഗ്യം വിലയിരുത്താൻ ഈ സസ്യസൂചികകൾ സഹായിക്കുന്നു. ഉയർന്ന മൂല്യങ്ങൾ ആരോഗ്യകരമായ സസ്യസമ്പത്തിനെ സൂചിപ്പിക്കുന്നു.",
+                footer_text: "നാസ ഫാം നാവിഗേറ്റർമാർ - ഉപഗ്രഹ ഡാറ്റയും വിശകലനങ്ങളും ഉപയോഗിച്ച് കർഷകരെ ശാക്തീകരിക്കുന്നു",
+                copyright: "© 2023 നാസ ഫാം നാവിഗേറ്റർമാർ. എല്ലാ അവകാശങ്ങളും നിക്ഷിപ്തം."
+            },
+            hi: {
+                nav_home: "होम",
+                nav_data: "डेटा एक्सप्लोरर",
+                nav_tools: "टूल्स",
+                nav_crop: "फसल स्वास्थ्य",
+                nav_learn: "सीखें",
+                nav_community: "कम्युनिटी",
+                page_title: "नासा इमेजरी के साथ फसल स्वास्थ्य आकलन",
+                page_subtitle: "अपने क्षेत्र में फसल स्वास्थ्य का आकलन करने के लिए NDVI और EVI जैसे वनस्पति सूचकांकों का विश्लेषण करें",
+                map_title: "स्थान चुनें",
+                current_location: "वर्तमान स्थान:",
+                use_current_location: "वर्तमान स्थान का उपयोग करें",
+                index_label: "वनस्पति सूचकांक:",
+                ndvi_option: "NDVI (सामान्यीकृत अंतर वनस्पति सूचकांक)",
+                evi_option: "EVI (वर्धित वनस्पति सूचकांक)",
+                date_label: "तिथि सीमा:",
+                analyze_btn: "फसल स्वास्थ्य का विश्लेषण करें",
+                results_title: "फसल स्वास्थ्य विश्लेषण",
+                ndvi_value: "NDVI मान:",
+                evi_value: "EVI मान:",
+                health_status: "स्वास्थ्य स्थिति:",
+                healthy: "स्वस्थ",
+                moderate: "मध्यम",
+                poor: "खराब",
+                crop_healthy: "फसलें अच्छी स्वास्थ्य स्थिति में हैं",
+                crop_moderate: "फसलें मध्यम स्वास्थ्य के साथ कुछ चिंताएं दिखाती हैं",
+                crop_poor: "फसलें खराब स्वास्थ्य स्थिति में हैं और ध्यान देने की आवश्यकता है",
+                select_location: "एक स्थान चुनें और विश्लेषण पर क्लिक करें",
+                image_title: "वनस्पति सूचकांक विज़ुअलाइज़ेशन",
+                low_vegetation: "कम वनस्पति",
+                high_vegetation: "उच्च वनस्पति",
+                week1: "सप्ताह 1",
+                week2: "सप्ताह 2",
+                week3: "सप्ताह 3",
+                week4: "सप्ताह 4",
+                week5: "सप्ताह 5",
+                info_text: "NDVI और EVI के बारे में: ये वनस्पति सूचकांक निकट-अवरक्त (जिसे वनस्पति दृढ़ता से प्रतिबिंबित करती है) और लाल प्रकाश (जिसे वनस्पति अवशोषित करती है) के बीच के अंतर को मापकर पौधों के स्वास्थ्य का आकलन करने में मदद करते हैं। उच्च मान स्वस्थ वनस्पति का संकेत देते हैं।",
+                footer_text: "नासा फार्म नेविगेटर्स - उपग्रह डेटा और एनालिटिक्स के साथ किसानों को सशक्त बनाना",
+                copyright: "© 2023 नासा फार्म नेविगेटर्स। सर्वाधिकार सुरक्षित।"
+            }
+        };
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageBtn = document.getElementById('languageBtn');
+            const currentLang = document.getElementById('currentLang');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageLinks = languageDropdown.querySelectorAll('a');
+            const useCurrentLocationBtn = document.getElementById('useCurrentLocation');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const analyzeLoading = document.getElementById('analyzeLoading');
+            const analyzeText = document.getElementById('analyzeText');
+            
+            // Set initial language
+            let currentLanguage = 'en';
+            
+            // Function to change language
+            function changeLanguage(lang) {
+                currentLanguage = lang;
+                currentLang.textContent = getLanguageName(lang);
+                
+                // Update active class in dropdown
+                languageLinks.forEach(link => {
+                    if (link.getAttribute('data-lang') === lang) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Update all translatable elements
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        element.textContent = translations[lang][key];
+                    }
+                });
+            }
+            
+            // Get language name for display
+            function getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    te: 'తెలుగు',
+                    ta: 'தமிழ்',
+                    kn: 'ಕನ್ನಡ',
+                    ml: 'മലയാളം',
+                    hi: 'हिन्दी'
+                };
+                return names[lang] || 'English';
+            }
+            
+            // Add click events to language links
+            languageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+            
+            // Get current location when button is clicked
+            useCurrentLocationBtn.addEventListener('click', getCurrentLocation);
+            
+            // Simulate crop health analysis
+            analyzeBtn.addEventListener('click', function() {
+                // Show loading indicator
+                analyzeLoading.style.display = 'inline-block';
+                analyzeText.textContent = 'Analyzing...';
+                analyzeBtn.disabled = true;
+                
+                // Simulate API call delay
+                setTimeout(function() {
+                    // Generate random values for demonstration
+                    const ndviValue = (Math.random() * 0.5 + 0.3).toFixed(2);
+                    const eviValue = (Math.random() * 0.4 + 0.2).toFixed(2);
+                    
+                    document.getElementById('ndviValue').textContent = ndviValue;
+                    document.getElementById('eviValue').textContent = eviValue;
+                    
+                    // Determine health status based on NDVI value
+                    let healthStatus, healthClass, healthMessage;
+                    if (ndviValue > 0.6) {
+                        healthStatus = translations[currentLanguage].healthy || "Healthy";
+                        healthClass = "healthy";
+                        healthMessage = translations[currentLanguage].crop_healthy || "Crops are in good health condition";
+                    } else if (ndviValue > 0.3) {
+                        healthStatus = translations[currentLanguage].moderate || "Moderate";
+                        healthClass = "moderate";
+                        healthMessage = translations[currentLanguage].crop_moderate || "Crops show moderate health with some concerns";
+                    } else {
+                        healthStatus = translations[currentLanguage].poor || "Poor";
+                        healthClass = "poor";
+                        healthMessage = translations[currentLanguage].crop_poor || "Crops are in poor health condition and need attention";
+                    }
+                    
+                    document.getElementById('healthStatus').textContent = healthStatus;
+                    const healthDisplay = document.getElementById('healthStatusDisplay');
+                    healthDisplay.textContent = healthMessage;
+                    healthDisplay.className = `health-status ${healthClass}`;
+                    
+                    // Generate vegetation visualization
+                    generateVegetationMap(parseFloat(ndviValue));
+                    
+                    // Update chart with random values
+                    const chartBars = document.querySelectorAll('.chart-bar');
+                    chartBars.forEach(bar => {
+                        const randomHeight = Math.floor(Math.random() * 60 + 40);
+                        bar.style.height = `${randomHeight}%`;
+                    });
+                    
+                    // Hide loading indicator
+                    analyzeLoading.style.display = 'none';
+                    analyzeText.textContent = translations[currentLanguage].analyze_btn || "Analyze Crop Health";
+                    analyzeBtn.disabled = false;
+                }, 1500);
+            });
+            
+            // Initialize with current location
+            getCurrentLocation();
+        });
+    </script>
+</body>
+</html>

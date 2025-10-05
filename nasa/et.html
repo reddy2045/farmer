@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - ET Data Analysis</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        header {
+            background-color: #0b3d91;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #fc3d21;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f5f7fa;
+        }
+
+        .language-dropdown a.active {
+            background-color: #0b3d91;
+            color: white;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .map-container, .data-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .section-title {
+            padding: 1rem 1.5rem;
+            background-color: #0b3d91;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+
+        .location-info {
+            padding: 1rem 1.5rem;
+            background-color: #e8f4fd;
+            border-bottom: 1px solid #c5e1f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .coordinates {
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input, button {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #0b3d91;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #082b68;
+        }
+
+        .data-content {
+            padding: 1.5rem;
+        }
+
+        .et-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .et-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .et-status {
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .et-low {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .et-moderate {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .et-high {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .indicator-label {
+            font-weight: 500;
+        }
+
+        .indicator-value {
+            font-weight: 600;
+            color: #0b3d91;
+        }
+
+        .recommendation-card {
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid #0b3d91;
+        }
+
+        .recommendation-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .recommendation-content {
+            line-height: 1.6;
+        }
+
+        .image-container {
+            margin-top: 1.5rem;
+        }
+
+        .image-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .et-visualization {
+            width: 100%;
+            height: 200px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(to right, #e3f2fd, #2196F3, #0b3d91);
+            margin-bottom: 0.5rem;
+        }
+
+        .color-scale {
+            display: flex;
+            height: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .color-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.25rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .chart-container {
+            margin-top: 1.5rem;
+            height: 200px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 0.5rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background-color: #0b3d91;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 20px;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .info-text {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .upload-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .upload-container:hover {
+            border-color: #0b3d91;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text {
+            color: #666;
+        }
+
+        #uploadedImage {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .crop-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .crop-option {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .crop-option:hover {
+            border-color: #0b3d91;
+            background-color: #f0f7ff;
+        }
+
+        .crop-option.selected {
+            border-color: #0b3d91;
+            background-color: #e3f2fd;
+        }
+
+        .crop-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #0b3d91;
+        }
+
+        .crop-name {
+            font-weight: 500;
+        }
+
+        .irrigation-schedule {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .schedule-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+            display: flex;
+            align-items: center;
+        }
+
+        .schedule-title i {
+            margin-right: 0.5rem;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .schedule-card {
+            background-color: #f5f7fa;
+            padding: 1.5rem;
+            border-radius: 4px;
+            border-left: 4px solid #0b3d91;
+        }
+
+        .schedule-day {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #0b3d91;
+        }
+
+        .schedule-details {
+            line-height: 1.5;
+        }
+
+        footer {
+            background-color: #0b3d91;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home" data-translate="nav_home">Home</a></li>
+                <li><a href="crop_data_explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title" data-translate="page_title">Evapotranspiration (ET) Data Analysis</h1>
+        <p class="page-subtitle" data-translate="page_subtitle">Optimize irrigation scheduling and water management using NASA evapotranspiration data based on your location and crop type.</p>
+        
+        <div class="dashboard">
+            <div class="map-container">
+                <div class="section-title" data-translate="map_title">Select Location & Crop</div>
+                <div class="location-info">
+                    <div>
+                        <span data-translate="current_location">Current Location:</span>
+                        <span class="coordinates" id="coordinates">Acquiring location...</span>
+                    </div>
+                    <button id="useCurrentLocation" data-translate="use_current_location">Use Current Location</button>
+                </div>
+                <div id="map"></div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="dateRange" data-translate="date_label">Date Range:</label>
+                        <input type="date" id="dateRange" value="2023-07-15">
+                    </div>
+                    <div class="control-group">
+                        <label>&nbsp;</label>
+                        <button id="analyzeBtn" data-translate="analyze_btn">
+                            <span class="loading" id="analyzeLoading" style="display: none;"></span>
+                            <span id="analyzeText">Analyze ET Data</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="crop-selection">
+                    <div class="crop-option" data-crop="wheat">
+                        <div class="crop-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <div class="crop-name" data-translate="crop_wheat">Wheat</div>
+                    </div>
+                    <div class="crop-option" data-crop="rice">
+                        <div class="crop-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="crop-name" data-translate="crop_rice">Rice</div>
+                    </div>
+                    <div class="crop-option" data-crop="corn">
+                        <div class="crop-icon">
+                            <i class="fas fa-corn"></i>
+                        </div>
+                        <div class="crop-name" data-translate="crop_corn">Corn</div>
+                    </div>
+                    <div class="crop-option" data-crop="cotton">
+                        <div class="crop-icon">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                        <div class="crop-name" data-translate="crop_cotton">Cotton</div>
+                    </div>
+                </div>
+                
+                <div class="upload-container" id="uploadContainer">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text" data-translate="upload_text">Upload Field Image for Analysis (Optional)</div>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    <img id="uploadedImage" alt="Uploaded field image">
+                </div>
+            </div>
+            
+            <div class="data-container">
+                <div class="section-title" data-translate="results_title">ET Data Analysis & Recommendations</div>
+                <div class="data-content">
+                    <div class="et-display">
+                        <div class="et-value" id="etValue">-- mm/day</div>
+                        <div class="et-status" id="etStatus">No data</div>
+                    </div>
+                    
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="location">Location:</span>
+                        <span class="indicator-value" id="locationValue">Not selected</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="date">Date:</span>
+                        <span class="indicator-value" id="dateValue">--</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="crop_type">Crop Type:</span>
+                        <span class="indicator-value" id="cropTypeValue">--</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="water_requirement">Daily Water Requirement:</span>
+                        <span class="indicator-value" id="waterRequirementValue">-- mm</span>
+                    </div>
+                    
+                    <div class="recommendation-card">
+                        <div class="recommendation-title" data-translate="irrigation_recommendation">Irrigation Recommendation</div>
+                        <div class="recommendation-content" id="recommendationContent">
+                            Select a location and crop type to get personalized irrigation recommendations based on current ET rates.
+                        </div>
+                    </div>
+                    
+                    <div class="image-container">
+                        <div class="image-title" data-translate="et_visualization">Evapotranspiration Visualization</div>
+                        <div class="et-visualization" id="etVisualization">
+                            <!-- ET visualization will be drawn here -->
+                        </div>
+                        <div class="color-scale" id="colorScale">
+                            <!-- Color scale will be generated here -->
+                        </div>
+                        <div class="color-label">
+                            <span data-translate="low_et">Low ET</span>
+                            <span data-translate="moderate_et">Moderate ET</span>
+                            <span data-translate="high_et">High ET</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container" id="trendChart">
+                        <div class="chart-bar" style="height: 40%">
+                            <div class="chart-label" data-translate="week1">Week 1</div>
+                        </div>
+                        <div class="chart-bar" style="height: 55%">
+                            <div class="chart-label" data-translate="week2">Week 2</div>
+                        </div>
+                        <div class="chart-bar" style="height: 70%">
+                            <div class="chart-label" data-translate="week3">Week 3</div>
+                        </div>
+                        <div class="chart-bar" style="height: 65%">
+                            <div class="chart-label" data-translate="week4">Week 4</div>
+                        </div>
+                        <div class="chart-bar" style="height: 50%">
+                            <div class="chart-label" data-translate="week5">Week 5</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-text" data-translate="info_text">
+                        <strong>About Evapotranspiration:</strong> ET is the combined process of water evaporation from soil and plant surfaces and transpiration from plants. NASA's ET data helps farmers determine precise irrigation needs, reducing water waste while maintaining crop health.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="irrigation-schedule">
+            <h2 class="schedule-title">
+                <i class="fas fa-calendar-alt"></i>
+                <span data-translate="irrigation_schedule">Recommended Irrigation Schedule</span>
+            </h2>
+            <div class="schedule-grid" id="scheduleGrid">
+                <div class="schedule-card">
+                    <div class="schedule-day" data-translate="monday">Monday</div>
+                    <div class="schedule-details" data-translate="schedule_loading">Loading...</div>
+                </div>
+                <div class="schedule-card">
+                    <div class="schedule-day" data-translate="tuesday">Tuesday</div>
+                    <div class="schedule-details" data-translate="schedule_loading">Loading...</div>
+                </div>
+                <div class="schedule-card">
+                    <div class="schedule-day" data-translate="wednesday">Wednesday</div>
+                    <div class="schedule-details" data-translate="schedule_loading">Loading...</div>
+                </div>
+                <div class="schedule-card">
+                    <div class="schedule-day" data-translate="thursday">Thursday</div>
+                    <div class="schedule-details" data-translate="schedule_loading">Loading...</div>
+                </div>
+                <div class="schedule-card">
+                    <div class="schedule-day" data-translate="friday">Friday</div>
+                    <div class="schedule-details" data-translate="schedule_loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p data-translate="footer_text">NASA Farm Navigators - Empowering farmers with satellite data and analytics</p>
+            <p data-translate="copyright">© 2023 NASA Farm Navigators. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Sample ET data (in a real application, this would come from NASA's API)
+        const etData = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [78.9629, 20.5937]
+                    },
+                    "properties": {
+                        "et_rate": 4.2,
+                        "date": "2023-07-15",
+                        "crop_coefficient": 0.8,
+                        "water_requirement": 3.36
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [77.2090, 28.6139]
+                    },
+                    "properties": {
+                        "et_rate": 5.1,
+                        "date": "2023-07-15",
+                        "crop_coefficient": 0.9,
+                        "water_requirement": 4.59
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [72.8777, 19.0760]
+                    },
+                    "properties": {
+                        "et_rate": 6.3,
+                        "date": "2023-07-15",
+                        "crop_coefficient": 1.0,
+                        "water_requirement": 6.3
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [80.2707, 13.0827]
+                    },
+                    "properties": {
+                        "et_rate": 3.8,
+                        "date": "2023-07-15",
+                        "crop_coefficient": 0.7,
+                        "water_requirement": 2.66
+                    }
+                }
+            ]
+        };
+
+        // Crop data with specific coefficients
+        const cropData = {
+            "wheat": {
+                "name": "Wheat",
+                "coefficient": 0.8,
+                "water_requirement_multiplier": 0.9
+            },
+            "rice": {
+                "name": "Rice",
+                "coefficient": 1.1,
+                "water_requirement_multiplier": 1.2
+            },
+            "corn": {
+                "name": "Corn",
+                "coefficient": 1.0,
+                "water_requirement_multiplier": 1.1
+            },
+            "cotton": {
+                "name": "Cotton",
+                "coefficient": 0.9,
+                "water_requirement_multiplier": 1.0
+            }
+        };
+
+        // Initialize the map
+        const map = L.map('map').setView([20.5937, 78.9629], 5); // Center on India
+        
+        // Add a tile layer (using OpenStreetMap as base)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add a marker for the selected location
+        let marker = L.marker([20.5937, 78.9629]).addTo(map);
+        
+        // Update marker position on map click
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+        });
+        
+        // Function to update coordinates display
+        function updateCoordinates(lat, lng) {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            
+            // Store coordinates for analysis
+            window.currentLocation = { lat, lng };
+        }
+        
+        // Get current location
+        function getCurrentLocation() {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.innerHTML = '<span class="loading"></span>Locating...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Update map and marker
+                        map.setView([lat, lng], 12);
+                        marker.setLatLng([lat, lng]);
+                        
+                        // Update coordinates display
+                        updateCoordinates(lat, lng);
+                    },
+                    function(error) {
+                        console.error('Error getting location:', error);
+                        coordinatesElement.textContent = 'Unable to get location';
+                    }
+                );
+            } else {
+                coordinatesElement.textContent = 'Geolocation not supported';
+            }
+        }
+        
+        // Generate ET visualization
+        function generateETVisualization(etValue) {
+            const etVisualization = document.getElementById('etVisualization');
+            const colorScale = document.getElementById('colorScale');
+            
+            // Clear previous content
+            etVisualization.innerHTML = '';
+            colorScale.innerHTML = '';
+            
+            // Create canvas for visualization
+            const canvas = document.createElement('canvas');
+            canvas.width = etVisualization.clientWidth;
+            canvas.height = etVisualization.clientHeight;
+            etVisualization.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Create a gradient based on ET value
+            // ET typically ranges from 0 to 10 mm/day
+            const normalizedValue = Math.max(0, Math.min(1, etValue / 10));
+            
+            // Create a gradient from light blue to dark blue based on ET level
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            gradient.addColorStop(0, '#e3f2fd'); // Light blue (low ET)
+            gradient.addColorStop(0.5, '#2196F3'); // Medium blue (moderate ET)
+            gradient.addColorStop(1, '#0b3d91'); // Dark blue (high ET)
+            
+            // Fill the canvas with the gradient
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add a marker for the current ET value
+            const markerX = normalizedValue * canvas.width;
+            ctx.fillStyle = '#ff9800';
+            ctx.beginPath();
+            ctx.arc(markerX, canvas.height / 2, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Create color scale
+            const colorStops = 10;
+            for (let i = 0; i < colorStops; i++) {
+                const colorBox = document.createElement('div');
+                const stopValue = i / (colorStops - 1);
+                
+                // Calculate color for this stop
+                let r, g, b;
+                if (stopValue < 0.5) {
+                    // Light blue to medium blue
+                    const t = stopValue * 2;
+                    r = Math.floor(227 + (33 - 227) * t);
+                    g = Math.floor(242 + (150 - 242) * t);
+                    b = Math.floor(253 + (243 - 253) * t);
+                } else {
+                    // Medium blue to dark blue
+                    const t = (stopValue - 0.5) * 2;
+                    r = Math.floor(33 + (11 - 33) * t);
+                    g = Math.floor(150 + (61 - 150) * t);
+                    b = Math.floor(243 + (145 - 243) * t);
+                }
+                
+                colorBox.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+                colorBox.style.flex = '1';
+                colorBox.style.height = '100%';
+                colorScale.appendChild(colorBox);
+            }
+        }
+        
+        // Generate irrigation schedule
+        function generateIrrigationSchedule(etValue, cropType) {
+            const scheduleGrid = document.getElementById('scheduleGrid');
+            const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+            
+            // Clear previous content
+            scheduleGrid.innerHTML = '';
+            
+            // Generate schedule based on ET value and crop type
+            days.forEach(day => {
+                const scheduleCard = document.createElement('div');
+                scheduleCard.className = 'schedule-card';
+                
+                const scheduleDay = document.createElement('div');
+                scheduleDay.className = 'schedule-day';
+                scheduleDay.textContent = translations[window.currentLanguage][day] || day.charAt(0).toUpperCase() + day.slice(1);
+                
+                const scheduleDetails = document.createElement('div');
+                scheduleDetails.className = 'schedule-details';
+                
+                // Calculate irrigation amount based on ET and crop
+                const baseAmount = etValue * cropData[cropType].water_requirement_multiplier;
+                const variation = (Math.random() * 0.4 - 0.2); // +/- 20% variation
+                const dailyAmount = Math.max(0, baseAmount * (1 + variation)).toFixed(1);
+                
+                // Determine irrigation timing based on ET
+                let timing;
+                if (etValue > 6) {
+                    timing = translations[window.currentLanguage].timing_morning_evening || "Early morning & evening";
+                } else if (etValue > 4) {
+                    timing = translations[window.currentLanguage].timing_morning || "Early morning";
+                } else {
+                    timing = translations[window.currentLanguage].timing_flexible || "Flexible timing";
+                }
+                
+                scheduleDetails.textContent = `${dailyAmount} mm | ${timing}`;
+                
+                scheduleCard.appendChild(scheduleDay);
+                scheduleCard.appendChild(scheduleDetails);
+                scheduleGrid.appendChild(scheduleCard);
+            });
+        }
+        
+        // Analyze ET data based on location and crop
+        function analyzeETData() {
+            if (!window.currentLocation) {
+                alert('Please select a location first');
+                return;
+            }
+            
+            if (!window.selectedCrop) {
+                alert('Please select a crop type first');
+                return;
+            }
+            
+            // Show loading indicator
+            const analyzeLoading = document.getElementById('analyzeLoading');
+            const analyzeText = document.getElementById('analyzeText');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            analyzeLoading.style.display = 'inline-block';
+            analyzeText.textContent = 'Analyzing...';
+            analyzeBtn.disabled = true;
+            
+            // Simulate API call delay
+            setTimeout(function() {
+                // Find the closest ET data point
+                let closestPoint = null;
+                let minDistance = Infinity;
+                
+                etData.features.forEach(feature => {
+                    const pointLng = feature.geometry.coordinates[0];
+                    const pointLat = feature.geometry.coordinates[1];
+                    
+                    const distance = Math.sqrt(
+                        Math.pow(pointLat - window.currentLocation.lat, 2) + 
+                        Math.pow(pointLng - window.currentLocation.lng, 2)
+                    );
+                    
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestPoint = feature;
+                    }
+                });
+                
+                if (closestPoint) {
+                    const etValue = closestPoint.properties.et_rate;
+                    const cropCoefficient = cropData[window.selectedCrop].coefficient;
+                    const waterRequirement = etValue * cropCoefficient;
+                    
+                    // Update ET value display
+                    document.getElementById('etValue').textContent = `${etValue.toFixed(1)} mm/day`;
+                    
+                    // Update ET status
+                    const etStatus = document.getElementById('etStatus');
+                    if (etValue > 6) {
+                        etStatus.textContent = translations[window.currentLanguage].et_high || 'High ET';
+                        etStatus.className = 'et-status et-high';
+                    } else if (etValue > 4) {
+                        etStatus.textContent = translations[window.currentLanguage].et_moderate || 'Moderate ET';
+                        etStatus.className = 'et-status et-moderate';
+                    } else {
+                        etStatus.textContent = translations[window.currentLanguage].et_low || 'Low ET';
+                        etStatus.className = 'et-status et-low';
+                    }
+                    
+                    // Update other indicators
+                    document.getElementById('locationValue').textContent = `${window.currentLocation.lat.toFixed(4)}, ${window.currentLocation.lng.toFixed(4)}`;
+                    document.getElementById('dateValue').textContent = document.getElementById('dateRange').value;
+                    document.getElementById('cropTypeValue').textContent = cropData[window.selectedCrop].name;
+                    document.getElementById('waterRequirementValue').textContent = `${waterRequirement.toFixed(2)} mm`;
+                    
+                    // Update recommendation
+                    const recommendationContent = document.getElementById('recommendationContent');
+                    let recommendationText;
+                    
+                    if (etValue > 6) {
+                        recommendationText = translations[window.currentLanguage].recommendation_high || 
+                            "High evapotranspiration rates detected. Consider increasing irrigation frequency and amount to prevent water stress in crops.";
+                    } else if (etValue > 4) {
+                        recommendationText = translations[window.currentLanguage].recommendation_moderate || 
+                            "Moderate evapotranspiration rates. Maintain regular irrigation schedule with slight adjustments based on soil moisture.";
+                    } else {
+                        recommendationText = translations[window.currentLanguage].recommendation_low || 
+                            "Low evapotranspiration rates. You may reduce irrigation frequency but monitor soil moisture regularly.";
+                    }
+                    
+                    recommendationContent.textContent = recommendationText;
+                    
+                    // Generate visualization
+                    generateETVisualization(etValue);
+                    
+                    // Generate irrigation schedule
+                    generateIrrigationSchedule(etValue, window.selectedCrop);
+                    
+                    // Update chart with random values
+                    const chartBars = document.querySelectorAll('.chart-bar');
+                    chartBars.forEach(bar => {
+                        const randomHeight = Math.floor(Math.random() * 60 + 20);
+                        bar.style.height = `${randomHeight}%`;
+                    });
+                }
+                
+                // Hide loading indicator
+                analyzeLoading.style.display = 'none';
+                analyzeText.textContent = 'Analyze ET Data';
+                analyzeBtn.disabled = false;
+            }, 2000);
+        }
+        
+        // Handle crop selection
+        document.querySelectorAll('.crop-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                document.querySelectorAll('.crop-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Store selected crop
+                window.selectedCrop = this.getAttribute('data-crop');
+            });
+        });
+        
+        // Handle image upload
+        document.getElementById('uploadContainer').addEventListener('click', function() {
+            document.getElementById('imageUpload').click();
+        });
+        
+        document.getElementById('imageUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const uploadedImage = document.getElementById('uploadedImage');
+                    uploadedImage.src = event.target.result;
+                    uploadedImage.style.display = 'block';
+                    
+                    // In a real application, you would send this image to a server for analysis
+                    // and integrate the results with the ET data
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Language translation functionality
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                page_title: "Evapotranspiration (ET) Data Analysis",
+                page_subtitle: "Optimize irrigation scheduling and water management using NASA evapotranspiration data based on your location and crop type.",
+                map_title: "Select Location & Crop",
+                current_location: "Current Location:",
+                use_current_location: "Use Current Location",
+                date_label: "Date Range:",
+                analyze_btn: "Analyze ET Data",
+                upload_text: "Upload Field Image for Analysis (Optional)",
+                crop_wheat: "Wheat",
+                crop_rice: "Rice",
+                crop_corn: "Corn",
+                crop_cotton: "Cotton",
+                results_title: "ET Data Analysis & Recommendations",
+                location: "Location:",
+                date: "Date:",
+                crop_type: "Crop Type:",
+                water_requirement: "Daily Water Requirement:",
+                irrigation_recommendation: "Irrigation Recommendation",
+                et_visualization: "Evapotranspiration Visualization",
+                low_et: "Low ET",
+                moderate_et: "Moderate ET",
+                high_et: "High ET",
+                week1: "Week 1",
+                week2: "Week 2",
+                week3: "Week 3",
+                week4: "Week 4",
+                week5: "Week 5",
+                info_text: "About Evapotranspiration: ET is the combined process of water evaporation from soil and plant surfaces and transpiration from plants. NASA's ET data helps farmers determine precise irrigation needs, reducing water waste while maintaining crop health.",
+                irrigation_schedule: "Recommended Irrigation Schedule",
+                monday: "Monday",
+                tuesday: "Tuesday",
+                wednesday: "Wednesday",
+                thursday: "Thursday",
+                friday: "Friday",
+                schedule_loading: "Select location and crop",
+                timing_morning_evening: "Early morning & evening",
+                timing_morning: "Early morning",
+                timing_flexible: "Flexible timing",
+                et_high: "High ET",
+                et_moderate: "Moderate ET",
+                et_low: "Low ET",
+                recommendation_high: "High evapotranspiration rates detected. Consider increasing irrigation frequency and amount to prevent water stress in crops.",
+                recommendation_moderate: "Moderate evapotranspiration rates. Maintain regular irrigation schedule with slight adjustments based on soil moisture.",
+                recommendation_low: "Low evapotranspiration rates. You may reduce irrigation frequency but monitor soil moisture regularly.",
+                footer_text: "NASA Farm Navigators - Empowering farmers with satellite data and analytics",
+                copyright: "© 2023 NASA Farm Navigators. All rights reserved."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                page_title: "ఎవాపోట్రాన్స్పిరేషన్ (ET) డేటా విశ్లేషణ",
+                page_subtitle: "మీ స్థానం మరియు పంట రకం ఆధారంగా నాసా ఎవాపోట్రాన్స్పిరేషన్ డేటాను ఉపయోగించి నీటిపారుదల షెడ్యూలింగ్ మరియు నీటి నిర్వహణను ఆప్టిమైజ్ చేయండి.",
+                map_title: "స్థానం & పంటను ఎంచుకోండి",
+                current_location: "ప్రస్తుత స్థానం:",
+                use_current_location: "ప్రస్తుత స్థానాన్ని ఉపయోగించండి",
+                date_label: "తేదీ పరిధి:",
+                analyze_btn: "ET డేటాను విశ్లేషించండి",
+                upload_text: "విశ్లేషణ కోసం ఫీల్డ్ ఇమేజీని అప్లోడ్ చేయండి (ఐచ్ఛికం)",
+                crop_wheat: "గోధుమ",
+                crop_rice: "బియ్యం",
+                crop_corn: "మొక్కజొన్న",
+                crop_cotton: "పత్తి",
+                results_title: "ET డేటా విశ్లేషణ & సిఫార్సులు",
+                location: "స్థానం:",
+                date: "తేదీ:",
+                crop_type: "పంట రకం:",
+                water_requirement: "రోజువారీ నీటి అవసరం:",
+                irrigation_recommendation: "నీటిపారుదల సిఫార్సు",
+                et_visualization: "ఎవాపోట్రాన్స్పిరేషన్ విజువలైజేషన్",
+                low_et: "తక్కువ ET",
+                moderate_et: "మధ్యస్థ ET",
+                high_et: "ఎక్కువ ET",
+                week1: "వారం 1",
+                week2: "వారం 2",
+                week3: "వారం 3",
+                week4: "వారం 4",
+                week5: "వారం 5",
+                info_text: "ఎవాపోట్రాన్స్పిరేషన్ గురించి: ET అనేది నేల మరియు మొక్కల ఉపరితలాల నుండి నీటి బాష్పీభవనం మరియు మొక్కల నుండి ట్రాన్స్పిరేషన్ యొక్క కలిపిన ప్రక్రియ. నాసా యొక్క ET డేటా రైతులకు ఖచ్చితమైన నీటిపారుదల అవసరాలను నిర్ణయించడంలో సహాయపడుతుంది, నీటి వ్యర్థాన్ని తగ్గిస్తుంది మరియు పంట ఆరోగ్యాన్ని నిర్వహిస్తుంది.",
+                irrigation_schedule: "సిఫార్సు చేయబడిన నీటిపారుదల షెడ్యూల్",
+                monday: "సోమవారం",
+                tuesday: "మంగళవారం",
+                wednesday: "బుధవారం",
+                thursday: "గురువారం",
+                friday: "శుక్రవారం",
+                schedule_loading: "స్థానం మరియు పంటను ఎంచుకోండి",
+                timing_morning_evening: "అందమైన ఉదయం & సాయంత్రం",
+                timing_morning: "అందమైన ఉదయం",
+                timing_flexible: "అనుకూల సమయం",
+                et_high: "ఎక్కువ ET",
+                et_moderate: "మధ్యస్థ ET",
+                et_low: "తక్కువ ET",
+                recommendation_high: "ఎక్కువ ఎవాపోట్రాన్స్పిరేషన్ రేట్లు కనుగొనబడ్డాయి. పంటలలో నీటి ఒత్తిడిని నివారించడానికి నీటిపారుదల పౌనఃపున్యం మరియు మొత్తాన్ని పెంచడం గురించి ఆలోచించండి.",
+                recommendation_moderate: "మధ్యస్థ ఎవాపోట్రాన్స్పిరేషన్ రేట్లు. నేల తేమ ఆధారంగా స్వల్ప సర్దుబాట్లతో సాధారణ నీటిపారుదల షెడ్యూల్ను నిర్వహించండి.",
+                recommendation_low: "తక్కువ ఎవాపోట్రాన్స్పిరేషన్ రేట్లు. మీరు నీటిపారుదల పౌనఃపున్యాన్ని తగ్గించవచ్చు కానీ నేల తేమను నియమితంగా పర్యవేక్షించండి.",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ - ఉపగ్రహ డేటా మరియు విశ్లేషణలతో రైతులను సశక్తీకరించడం",
+                copyright: "© 2023 నాసా ఫార్మ్ నావిగేటర్స్. అన్ని హక్కులు ప్రత్యేకించబడినవి."
+            }
+            // Additional languages would be added here following the same pattern
+        };
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageBtn = document.getElementById('languageBtn');
+            const currentLang = document.getElementById('currentLang');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageLinks = languageDropdown.querySelectorAll('a');
+            const useCurrentLocationBtn = document.getElementById('useCurrentLocation');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            // Set initial language
+            window.currentLanguage = 'en';
+            
+            // Function to change language
+            function changeLanguage(lang) {
+                window.currentLanguage = lang;
+                currentLang.textContent = getLanguageName(lang);
+                
+                // Update active class in dropdown
+                languageLinks.forEach(link => {
+                    if (link.getAttribute('data-lang') === lang) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Update all translatable elements
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        element.textContent = translations[lang][key];
+                    }
+                });
+            }
+            
+            // Get language name for display
+            function getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    te: 'తెలుగు',
+                    ta: 'தமிழ்',
+                    kn: 'ಕನ್ನಡ',
+                    ml: 'മലയാളം',
+                    hi: 'हिन्दी'
+                };
+                return names[lang] || 'English';
+            }
+            
+            // Add click events to language links
+            languageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+            
+            // Get current location when button is clicked
+            useCurrentLocationBtn.addEventListener('click', getCurrentLocation);
+            
+            // Analyze ET data when button is clicked
+            analyzeBtn.addEventListener('click', analyzeETData);
+            
+            // Initialize with current location
+            getCurrentLocation();
+            
+            // Select wheat by default
+            document.querySelector('.crop-option[data-crop="wheat"]').classList.add('selected');
+            window.selectedCrop = 'wheat';
+        });
+    </script>
+</body>
+</html>

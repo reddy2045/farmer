@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Using NASA Data in Agriculture</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --nasa-blue: #0b3d91;
+            --nasa-red: #fc3d21;
+            --ag-green: #2e7d32;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --light-blue: #e6f0ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            background-color: #fff;
+        }
+        
+        header {
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+        
+        .logo span {
+            color: var(--nasa-red);
+        }
+        
+        nav {
+            display: flex;
+            align-items: center;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: var(--nasa-red);
+        }
+        
+        /* Language Selector Styles */
+        .language-selector {
+            position: relative;
+            margin-left: 1.5rem;
+        }
+        
+        .language-button {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .language-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .language-button i {
+            margin-right: 0.5rem;
+        }
+        
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 220px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .language-dropdown.show {
+            display: block;
+        }
+        
+        .language-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .language-option:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .language-option.active {
+            background-color: var(--light-blue);
+            color: var(--nasa-blue);
+            font-weight: 500;
+        }
+        
+        .language-flag {
+            width: 24px;
+            height: 16px;
+            margin-right: 10px;
+            display: inline-block;
+            border: 1px solid #ddd;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1586771107445-d3ca888129ce?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--nasa-red);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .section {
+            padding: 4rem 2rem;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--nasa-blue);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .feature-card {
+            background-color: var(--light-gray);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--nasa-blue);
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--ag-green);
+        }
+        
+        .data-explorer {
+            background-color: var(--light-gray);
+        }
+        
+        .explorer-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            background-color: #e0e0e0;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            margin: 0 0.2rem;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: var(--nasa-blue);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .data-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .data-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .data-card-content {
+            padding: 1.5rem;
+        }
+        
+        .data-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--nasa-blue);
+        }
+        
+        .cta {
+            text-align: center;
+            background-color: var(--ag-green);
+            color: white;
+        }
+        
+        footer {
+            background-color: var(--dark-gray);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            text-align: left;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--nasa-red);
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            nav {
+                width: 100%;
+                margin-top: 1rem;
+                flex-direction: column;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+            
+            nav ul li {
+                margin: 0.5rem 0;
+                text-align: center;
+            }
+            
+            .language-selector {
+                margin: 0.5rem 0;
+                width: 100%;
+            }
+            
+            .language-button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .language-dropdown {
+                width: 100%;
+                right: auto;
+                left: 0;
+            }
+            
+            .hero {
+                padding: 3rem 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .explorer-tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 0.5rem;
+                border-radius: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="data explore.html">Data Explorer</a></li>
+                <li><a href="#tools">Tools</a></li>
+                <li><a href="#cases">Case Studies</a></li>
+                <li><a href="#learn">Learn</a></li>
+                <li><a href="#community">Community</a></li>
+            </ul>
+            
+            <!-- Language Selector -->
+            <div class="language-selector">
+                <button class="language-button">
+                    <i class="fas fa-globe"></i> English
+                </button>
+                <div class="language-dropdown">
+                    <div class="language-option active" data-lang="en">
+                        <span class="language-flag" style="background: linear-gradient(to right, #012169, #c8102e, #ffffff);"></span> English
+                    </div>
+                    <div class="language-option" data-lang="es">
+                        <span class="language-flag" style="background: linear-gradient(to right, #aa151b 25%, #f1bf00 25%, #f1bf00 75%, #aa151b 75%);"></span> Español
+                    </div>
+                    <div class="language-option" data-lang="fr">
+                        <span class="language-flag" style="background: linear-gradient(to right, #0055a4, #ffffff, #ef4135);"></span> Français
+                    </div>
+                    <div class="language-option" data-lang="de">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #000000 33%, #dd0000 33%, #dd0000 66%, #ffce00 66%);"></span> Deutsch
+                    </div>
+                    <div class="language-option" data-lang="pt">
+                        <span class="language-flag" style="background: linear-gradient(to right, #006600 40%, #ffcc00 40%, #ffcc00 60%, #ff0000 60%);"></span> Português
+                    </div>
+                    <div class="language-option" data-lang="zh">
+                        <span class="language-flag" style="background: linear-gradient(to right, #de2910, #ffde00);"></span> 中文 (Chinese)
+                    </div>
+                    <div class="language-option" data-lang="hi">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #ff9933, #ffffff, #138808);"></span> हिन्दी (Hindi)
+                    </div>
+                    <div class="language-option" data-lang="ar">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #ce1126, #ffffff, #007a3d);"></span> العربية (Arabic)
+                    </div>
+                    <div class="language-option" data-lang="ru">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #ffffff, #0039a6, #d52b1e);"></span> Русский (Russian)
+                    </div>
+                    <div class="language-option" data-lang="ja">
+                        <span class="language-flag" style="background: #bc002d;"></span> 日本語 (Japanese)
+                    </div>
+                    <div class="language-option" data-lang="te">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #ff9933, #ffffff, #138808);"></span> తెలుగు (Telugu)
+                    </div>
+                    <div class="language-option" data-lang="ta">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #ff9933, #ffffff, #138808);"></span> தமிழ் (Tamil)
+                    </div>
+                    <div class="language-option" data-lang="kn">
+                        <span class="language-flag" style="background: linear-gradient(to bottom, #ff9933, #ffffff, #138808);"></span> ಕನ್ನಡ (Kannada)
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <h1>Transforming Agriculture with NASA Data</h1>
+        <p>Harness the power of satellite imagery and climate data to optimize farming practices, increase yields, and promote sustainable agriculture.</p>
+        <a href="#data" class="btn">Explore NASA Data</a>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">How NASA Data Can Revolutionize Farming</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🌱</div>
+                <h3>Crop Health Monitoring</h3>
+                <p>Use satellite vegetation indices to detect plant stress before it's visible to the naked eye.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💧</div>
+                <h3>Precision Irrigation</h3>
+                <p>Optimize water usage with soil moisture data and evapotranspiration measurements.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Yield Prediction</h3>
+                <p>Leverage historical data and machine learning to forecast crop yields with greater accuracy.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="data" class="section data-explorer">
+        <h2 class="section-title">NASA Data Explorer</h2>
+        
+        <div class="explorer-tabs">
+            <div class="tab active" data-tab="satellite">Satellite Imagery</div>
+            <div class="tab" data-tab="climate">Climate Data</div>
+            <div class="tab" data-tab="soil">Soil Moisture</div>
+        </div>
+        
+        <div class="tab-content active" id="satellite-content">
+            <div class="data-grid">
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80" alt="Landsat Imagery">
+                    <div class="data-card-content">
+                        <h3>Landsat Program</h3>
+                        <p>Multi-spectral imagery with 30m resolution, ideal for monitoring crop development.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1465101162946-4377e57745c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2078&q=80" alt="MODIS Data">
+                    <div class="data-card-content">
+                        <h3>MODIS</h3>
+                        <p>Daily global imagery with vegetation indices like NDVI and EVI for crop health assessment.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Sentinel-2">
+                    <div class="data-card-content">
+                        <h3>Sentinel-2</h3>
+                        <p>High-resolution imagery from ESA's Copernicus program, accessible through NASA.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="climate-content">
+            <div class="data-grid">
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2065&q=80" alt="Precipitation Data">
+                    <div class="data-card-content">
+                        <h3>GPM Data</h3>
+                        <p>Global Precipitation Measurement mission data for rainfall monitoring and prediction.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Temperature Data">
+                    <div class="data-card-content">
+                        <h3>LST Data</h3>
+                        <p>Land Surface Temperature measurements for heat stress monitoring and growing degree days.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="soil-content">
+            <div class="data-grid">
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1542606835-4b11e9f3adf3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2073&q=80" alt="Soil Moisture Data">
+                    <div class="data-card-content">
+                        <h3>SMAP Data</h3>
+                        <p>Soil Moisture Active Passive mission providing global soil moisture measurements.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2064&q=80" alt="Evapotranspiration Data">
+                    <div class="data-card-content">
+                        <h3>ET Data</h3>
+                        <p>Evapotranspiration rates to optimize irrigation scheduling and water management.</p>
+                        <a href="#" class="btn">Access Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section cta">
+        <h2>Ready to Transform Your Farming Practices?</h2>
+        <p>Join the NASA Farm Navigators community to access tools, tutorials, and support</p>
+        <a href="#" class="btn">Sign Up Now</a>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>NASA Farm Navigators</h3>
+                <p>Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="#data">Data Sources</a></p>
+                <p><a href="#tools">Farm Tools</a></p>
+                <p><a href="#learn">Tutorials</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: info@nasafarmnavigators.org</p>
+                <p>Phone: (800) 555-1234</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 NASA Farm Navigators. This is a conceptual project.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Tab functionality for data explorer
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+
+        // Language selector functionality
+        const languageButton = document.querySelector('.language-button');
+        const languageDropdown = document.querySelector('.language-dropdown');
+        const languageOptions = document.querySelectorAll('.language-option');
+
+        languageButton.addEventListener('click', () => {
+            languageDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!languageButton.contains(e.target) && !languageDropdown.contains(e.target)) {
+                languageDropdown.classList.remove('show');
+            }
+        });
+
+        // Language selection
+        languageOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const lang = option.getAttribute('data-lang');
+                
+                // Update active language
+                languageOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                
+                // Update button text
+                const langText = option.textContent.trim();
+                languageButton.innerHTML = `<i class="fas fa-globe"></i> ${langText}`;
+                
+                // Close dropdown
+                languageDropdown.classList.remove('show');
+                
+                // Show language change confirmation
+                showLanguageChangeMessage(langText);
+            });
+        });
+
+        // Show language change message
+        function showLanguageChangeMessage(language) {
+            // Create a temporary message
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: var(--ag-green);
+                color: white;
+                padding: 1rem;
+                border-radius: 4px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                transition: all 0.3s;
+            `;
+            message.innerHTML = `Language changed to ${language}`;
+            
+            document.body.appendChild(message);
+            
+            // Remove message after 3 seconds
+            setTimeout(() => {
+                message.style.opacity = '0';
+                message.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(message);
+                }, 300);
+            }, 3000);
+        }
+
+        // Simple animation for cards when they come into view
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        // Observe all cards for animation
+        document.querySelectorAll('.feature-card, .data-card').forEach(card => {
+            card.style.opacity = 0;
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(card);
+        });

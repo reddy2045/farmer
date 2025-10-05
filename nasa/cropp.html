@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Crop Health Monitoring</title>
+    <style>
+        :root {
+            --primary-color: #0b3d91; /* NASA blue */
+            --secondary-color: #4CAF50;
+            --accent-color: #fc3d21; /* NASA red */
+            --light-color: #E8F5E9;
+            --dark-color: #1B5E20;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+            --text-color: #333;
+            --light-text: #fff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --nasa-gradient: linear-gradient(135deg, #0b3d91 0%, #1a67b3 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: var(--nasa-gradient);
+            color: var(--light-text);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo span {
+            color: var(--accent-color);
+            margin-left: 5px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .language-selector {
+            position: relative;
+        }
+        
+        .language-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .language-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            min-width: 180px;
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            z-index: 10;
+        }
+        
+        .language-dropdown a {
+            display: block;
+            padding: 10px 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        
+        .language-dropdown a:hover, .language-dropdown a.active {
+            background: var(--light-color);
+        }
+        
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+        
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .hero h1 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 2.2rem;
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #555;
+        }
+        
+        .upload-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 3rem 1rem;
+            margin: 1.5rem 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: var(--light-color);
+        }
+        
+        .upload-area.active {
+            border-color: var(--primary-color);
+            background-color: var(--light-color);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .camera-btn, .upload-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .camera-btn:hover, .upload-btn:hover {
+            background-color: #0a2e70;
+        }
+        
+        .preview-container {
+            display: none;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+        }
+        
+        .analyze-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .analyze-btn:hover {
+            background-color: #e02a1a;
+        }
+        
+        .results-section {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .results-icon {
+            font-size: 2.5rem;
+        }
+        
+        .disease-info, .solution {
+            margin-bottom: 1.5rem;
+        }
+        
+        .disease-name {
+            color: var(--danger-color);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .health-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .healthy {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+        }
+        
+        .unhealthy {
+            background-color: #FFEBEE;
+            color: var(--danger-color);
+        }
+        
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 1rem;
+        }
+        
+        .product-card {
+            background: var(--light-color);
+            border-radius: 8px;
+            padding: 15px;
+            width: calc(33.333% - 10px);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+        
+        .vegetable-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 2rem;
+        }
+        
+        .vegetable-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .vegetable-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .vegetable-emoji {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .selected-vegetable {
+            background-color: var(--light-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        footer {
+            background: var(--nasa-gradient);
+            color: var(--light-text);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        .vegetable-selector {
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        .selected-veg-display {
+            background: var(--light-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .product-card {
+                width: calc(50% - 10px);
+            }
+            
+            .vegetable-list {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .product-card {
+                width: 100%;
+            }
+            
+            .vegetable-list {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-container">
+                <div class="logo">NASA <span>Farm</span> Navigators</div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                    <li><a href="data explore.html" data-translate="nav_data">Data Explorer</a></li>
+                    <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                    <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                    <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                    <li><a href="#community" data-translate="nav_community">Community</a></li>
+                </ul>
+            </nav>
+            <div class="language-selector">
+                <button class="language-btn" id="languageBtn">
+                    <span id="currentLang">English</span> ▼
+                </button>
+                <div class="language-dropdown" id="languageDropdown">
+                    <a href="#" data-lang="en" class="active">English</a>
+                    <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                    <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                    <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                    <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                    <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main>
+        <section class="hero">
+            <h1 id="hero-title">Crop Health Monitoring with NASA Technology</h1>
+            <p id="hero-desc">Upload images of your crops to detect diseases early and get NASA-recommended solutions. Our system uses satellite data and AI to help protect your harvest.</p>
+        </section>
+        
+        <section class="upload-section">
+            <h2 class="section-title" id="upload-title">Upload Plant Image for Analysis</h2>
+            <p id="upload-desc">Take a photo or upload an image of your crop to check for diseases and get solutions</p>
+            
+            <div class="vegetable-selector">
+                <p>Select the vegetable you're analyzing (optional):</p>
+                <div class="selected-veg-display" id="selectedVegDisplay">None selected - will auto-detect</div>
+            </div>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📷</div>
+                <p id="upload-text">Drag & drop your image here or click to select</p>
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                <button class="camera-btn" id="cameraBtn">📷 Open Camera</button>
+            </div>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p id="loading-text">Analyzing your image with NASA technology...</p>
+            </div>
+            
+            <div class="preview-container" id="previewContainer">
+                <img id="imagePreview" src="" alt="Preview">
+                <br>
+                <button class="analyze-btn" id="analyzeBtn">🔍 Analyze Image</button>
+            </div>
+        </section>
+        
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <div class="results-icon">🌱</div>
+                <h2 id="results-title">Analysis Results</h2>
+            </div>
+            
+            <div class="disease-info">
+                <h3 id="plant-name">Plant: Tomato</h3>
+                <div class="disease-name" id="disease-name">Early Blight</div>
+                <span class="health-status unhealthy" id="health-status">Unhealthy</span>
+                <p id="disease-desc">Early blight is a common fungal disease that affects tomatoes, causing dark spots with concentric rings on leaves, stems, and fruits.</p>
+            </div>
+            
+            <div class="solution">
+                <h3 id="solution-title">NASA-Recommended Solutions</h3>
+                <p id="solution-desc">Apply fungicides and practice crop rotation to manage early blight effectively. NASA satellite data indicates favorable conditions for this disease in your region.</p>
+                
+                <div class="products">
+                    <div class="product-card">
+                        <div class="product-name">Copper Fungicide</div>
+                        <p id="product-desc-1">Organic solution for fungal diseases. NASA data shows 92% effectiveness in similar conditions.</p>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-name">Neem Oil</div>
+                        <p id="product-desc-2">Natural pesticide and fungicide. Recommended based on regional pest patterns.</p>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-name">Bordeaux Mixture</div>
+                        <p id="product-desc-3">Traditional fungicide for various plant diseases. NASA climate data supports its use now.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="vegetables-section">
+            <h2 class="section-title" id="vegetables-title">Supported Vegetables</h2>
+            <p id="vegetables-desc">Click on a vegetable to select it for analysis, or our AI will auto-detect:</p>
+            <div class="vegetable-list" id="vegetableList">
+                <!-- Vegetables will be populated by JavaScript -->
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p id="footer-text">NASA Farm Navigators - Combining space technology with agriculture to help farmers worldwide</p>
+    </footer>
+
+    <script>
+        // Comprehensive JSON data with proper vegetable detection
+        const cropData = {
+            vegetables: [
+                "Tomato", "Cucumber", "Carrot", "Potato", "Onion", "Garlic", 
+                "Corn", "Broccoli", "Spinach", "Brinjal (Eggplant)", "Capsicum/Chili", 
+                "Cabbage", "Cauliflower", "Lettuce", "Beans", "Bottle gourd", 
+                "Sweet potato", "Ridge gourd", "Beetroot", "Red chilli", "Green chilli", 
+                "Ginger", "Bitter gourd", "Drumstick", "Pumpkin", "Ladies finger", 
+                "Coriander", "Radish", "Turnip", "Bok choy", "Turmeric"
+            ],
+            diseases: {
+                "Tomato": [
+                    {
+                        name: "Early Blight",
+                        description: "A fungal disease causing dark spots with concentric rings on leaves, stems, and fruits.",
+                        solution: "Apply copper-based fungicides and practice crop rotation. Remove infected plant debris.",
+                        products: ["Copper Fungicide", "Neem Oil", "Bordeaux Mixture"],
+                        nasaInsight: "Satellite data shows increased humidity levels in your region, creating favorable conditions for fungal growth."
+                    },
+                    {
+                        name: "Late Blight",
+                        description: "A destructive disease causing large, irregular brown spots on leaves and stems.",
+                        solution: "Use fungicides containing chlorothalonil or mancozeb. Ensure proper plant spacing for air circulation.",
+                        products: ["Chlorothalonil Fungicide", "Mancozeb", "Potassium Bicarbonate"],
+                        nasaInsight: "Recent rainfall patterns detected by NASA satellites indicate high risk for late blight development."
+                    },
+                    {
+                        name: "Blossom End Rot",
+                        description: "Causes dark, sunken spots on the bottom of tomatoes due to calcium deficiency.",
+                        solution: "Maintain consistent soil moisture. Add calcium to soil if deficient.",
+                        products: ["Calcium Supplement", "Balanced Fertilizer", "Soil Moisture Meter"],
+                        nasaInsight: "NASA soil moisture data indicates irregular watering patterns in your area."
+                    }
+                ],
+                "Carrot": [
+                    {
+                        name: "Carrot Rust Fly",
+                        description: "Maggots tunnel into roots, causing rust-colored tunnels and making carrots inedible.",
+                        solution: "Use floating row covers to prevent flies from laying eggs. Practice crop rotation.",
+                        products: ["Row Covers", "Neem Oil", "Insecticidal Soap"],
+                        nasaInsight: "NASA satellite data shows increased pest activity in your region during this season."
+                    },
+                    {
+                        name: "Leaf Blight",
+                        description: "Causes brown spots on leaves which can spread and kill the entire plant.",
+                        solution: "Remove infected leaves. Apply copper-based fungicides. Ensure proper spacing.",
+                        products: ["Copper Fungicide", "Bordeaux Mixture", "Systemic Fungicide"],
+                        nasaInsight: "High humidity detected by NASA satellites increases risk of leaf blight."
+                    }
+                ],
+                "Ginger": [
+                    {
+                        name: "Soft Rot",
+                        description: "Causes rhizomes to become soft, watery, and foul-smelling.",
+                        solution: "Improve soil drainage. Avoid overwatering. Use disease-free seed rhizomes.",
+                        products: ["Well-Draining Soil", "Organic Fungicide", "Healthy Seeds"],
+                        nasaInsight: "NASA soil moisture data indicates waterlogged conditions in your area."
+                    },
+                    {
+                        name: "Leaf Spot",
+                        description: "Small, water-soaked spots on leaves that enlarge and turn brown.",
+                        solution: "Remove infected leaves. Apply copper-based fungicides. Ensure good air circulation.",
+                        products: ["Copper Fungicide", "Neem Oil", "Pruning Shears"],
+                        nasaInsight: "High humidity and rainfall detected by NASA satellites favor leaf spot development."
+                    }
+                ],
+                "Potato": [
+                    {
+                        name: "Potato Blight",
+                        description: "A serious fungal disease that can destroy entire crops if not controlled.",
+                        solution: "Apply fungicides preventatively. Remove and destroy infected plants immediately.",
+                        products: ["Metalaxyl Fungicide", "Copper Spray", "Systemic Fungicide"],
+                        nasaInsight: "NASA soil moisture data suggests optimal conditions for blight development in your area."
+                    }
+                ],
+                "Onion": [
+                    {
+                        name: "Downy Mildew",
+                        description: "Causes yellow streaks on leaves followed by white to purple mold growth.",
+                        solution: "Improve air circulation. Apply fungicides at first sign of disease.",
+                        products: ["Downy Mildew Fungicide", "Copper Spray", "Organic Fungicide"],
+                        nasaInsight: "Cool, wet conditions detected by NASA satellites favor downy mildew development."
+                    }
+                ],
+                "Cucumber": [
+                    {
+                        name: "Powdery Mildew",
+                        description: "White powdery spots on leaves which can spread to stems and fruits.",
+                        solution: "Apply sulfur-based fungicides. Ensure good air circulation around plants.",
+                        products: ["Sulfur Fungicide", "Potassium Bicarbonate", "Neem Oil"],
+                        nasaInsight: "NASA data indicates dry foliage with high humidity at night - ideal for powdery mildew."
+                    }
+                ]
+                // More vegetables and diseases can be added here
+            },
+            products: {
+                "Copper Fungicide": {
+                    description: "Organic solution for fungal diseases. NASA data shows 92% effectiveness in similar conditions.",
+                    usage: "Mix according to package instructions and spray on affected plants every 7-10 days."
+                },
+                "Neem Oil": {
+                    description: "Natural pesticide and fungicide. Recommended based on regional pest patterns.",
+                    usage: "Dilute with water and apply as a foliar spray early in the morning or late afternoon."
+                },
+                "Bordeaux Mixture": {
+                    description: "Traditional fungicide for various plant diseases. NASA climate data supports its use now.",
+                    usage: "Prepare mixture of copper sulfate and hydrated lime, apply to plants as protective coating."
+                },
+                "Row Covers": {
+                    description: "Physical barrier to prevent pests from reaching plants. NASA recommends based on pest flight patterns.",
+                    usage: "Install over crops immediately after planting to exclude pests."
+                },
+                "Calcium Supplement": {
+                    description: "Addresses calcium deficiency causing blossom end rot. NASA soil data indicates need in your area.",
+                    usage: "Apply to soil according to package instructions or use as foliar spray."
+                }
+                // More products can be added here
+            }
+        };
+
+        // Language data with NASA-specific content
+        const languageData = {
+            en: {
+                "nav_home": "Home",
+                "nav_data": "Data Explorer",
+                "nav_tools": "Tools",
+                "nav_crop": "Crop Health",
+                "nav_learn": "Learn",
+                "nav_community": "Community",
+                "hero-title": "Crop Health Monitoring with NASA Technology",
+                "hero-desc": "Upload images of your crops to detect diseases early and get NASA-recommended solutions. Our system uses satellite data and AI to help protect your harvest.",
+                "upload-title": "Upload Plant Image for Analysis",
+                "upload-desc": "Take a photo or upload an image of your crop to check for diseases and get solutions",
+                "upload-text": "Drag & drop your image here or click to select",
+                "results-title": "Analysis Results",
+                "plant-name": "Plant: Tomato",
+                "health-status": "Unhealthy",
+                "disease-name": "Early Blight",
+                "disease-desc": "Early blight is a common fungal disease that affects tomatoes, causing dark spots with concentric rings on leaves, stems, and fruits.",
+                "solution-title": "NASA-Recommended Solutions",
+                "solution-desc": "Apply fungicides and practice crop rotation to manage early blight effectively. NASA satellite data indicates favorable conditions for this disease in your region.",
+                "product-desc-1": "Organic solution for fungal diseases. NASA data shows 92% effectiveness in similar conditions.",
+                "product-desc-2": "Natural pesticide and fungicide. Recommended based on regional pest patterns.",
+                "product-desc-3": "Traditional fungicide for various plant diseases. NASA climate data supports its use now.",
+                "vegetables-title": "Supported Vegetables",
+                "vegetables-desc": "Click on a vegetable to select it for analysis, or our AI will auto-detect:",
+                "footer-text": "NASA Farm Navigators - Combining space technology with agriculture to help farmers worldwide",
+                "analyze-btn": "🔍 Analyze Image",
+                "camera-btn": "📷 Open Camera",
+                "loading-text": "Analyzing your image with NASA technology..."
+            },
+            hi: {
+                "nav_home": "होम",
+                "nav_data": "डेटा एक्सप्लोरर",
+                "nav_tools": "टूल्स",
+                "nav_crop": "फसल स्वास्थ्य",
+                "nav_learn": "सीखें",
+                "nav_community": "समुदाय",
+                "hero-title": "नासा प्रौद्योगिकी के साथ फसल स्वास्थ्य निगरानी",
+                "hero-desc": "अपनी फसलों की छवियां अपलोड करें ताकि बीमारियों का जल्द पता लगाया जा सके और नासा-अनुशंसित समाधान प्राप्त करें। हमारी प्रणाली आपकी फसल की सुरक्षा में मदद करने के लिए उपग्रह डेटा और एआई का उपयोग करती है।",
+                "upload-title": "विश्लेषण के लिए पौधे की छवि अपलोड करें",
+                "upload-desc": "रोगों की जांच और समाधान प्राप्त करने के लिए अपनी फसल की फोटो खींचें या छवि अपलोड करें",
+                "upload-text": "अपनी छवि यहां खींचें और छोड़ें या चयन करने के लिए क्लिक करें",
+                "results-title": "विश्लेषण परिणाम",
+                "plant-name": "पौधा: टमाटर",
+                "health-status": "अस्वस्थ",
+                "disease-name": "अर्ली ब्लाइट",
+                "disease-desc": "अर्ली ब्लाइट एक सामान्य फंगल रोग है जो टमाटर को प्रभावित करता है, जिससे पत्तियों, तनों और फलों पर कंसेंट्रिक रिंग्स वाले काले धब्बे पड़ जाते हैं।",
+                "solution-title": "नासा-अनुशंसित समाधान",
+                "solution-desc": "अर्ली ब्लाइट को प्रभावी ढंग से प्रबंधित करने के लिए फफूंदनाशक लगाएं और फसल चक्रण का अभ्यास करें। नासा उपग्रह डेटा आपके क्षेत्र में इस बीमारी के लिए अनुकूल परिस्थितियों का संकेत देता है।",
+                "product-desc-1": "फंगल रोगों के लिए जैविक समाधान। नासा डेटा समान परिस्थितियों में 92% प्रभावशीलता दिखाता है।",
+                "product-desc-2": "प्राकृतिक कीटनाशक और फफूंदनाशक। क्षेत्रीय कीट पैटर्न के आधार पर अनुशंसित।",
+                "product-desc-3": "विभिन्न पौधों के रोगों के लिए पारंपरिक फफूंदनाशक। नासा जलवायु डेटा अब इसके उपयोग का समर्थन करता है।",
+                "vegetables-title": "समर्थित सब्जियां",
+                "vegetables-desc": "विश्लेषण के लिए एक सब्जी पर क्लिक करें, या हमारी AI इसे स्वचालित रूप से पहचान लेगी:",
+                "footer-text": "नासा फार्म नेविगेटर्स - दुनिया भर के किसानों की मदद करने के लिए अंतरिक्ष प्रौद्योगिकी और कृषि को जोड़ना",
+                "analyze-btn": "🔍 छवि का विश्लेषण करें",
+                "camera-btn": "📷 कैमरा खोलें",
+                "loading-text": "नासा प्रौद्योगिकी के साथ आपकी छवि का विश्लेषण किया जा रहा है..."
+            },
+            te: {
+                "nav_home": "హోమ్",
+                "nav_data": "డేటా ఎక్స్ప్లోరర్",
+                "nav_tools": "టూల్స్",
+                "nav_crop": "పంట ఆరోగ్యం",
+                "nav_learn": "నేర్చుకోండి",
+                "nav_community": "కమ్యూనిటీ",
+                "hero-title": "నాసా టెక్నాలజీతో పంట ఆరోగ్య పర్యవేక్షణ",
+                "hero-desc": "రోగాలను త్వరగా గుర్తించడానికి మరియు నాసా-సిఫారసు చేసిన పరిష్కారాలను పొందడానికి మీ పంటల చిత్రాలను అప్లోడ్ చేయండి. మీ పంటను రక్షించడంలో సహాయపడటానికి మా సిస్టమ్ శాటిలైట్ డేటా మరియు AIని ఉపయోగిస్తుంది.",
+                "upload-title": "విశ్లేషణ కోసం మొక్క చిత్రాన్ని అప్లోడ్ చేయండి",
+                "upload-desc": "రోగాలను తనిఖీ చేయడానికి మరియు పరిష్కారాలను పొందడానికి మీ పంట యొక్క ఫోటో తీయండి లేదా చిత్రాన్ని అప్లోడ్ చేయండి",
+                "upload-text": "మీ చిత్రాన్ని ఇక్కడ లాగండి మరియు వదలండి లేదా ఎంచుకోవడానికి క్లిక్ చేయండి",
+                "results-title": "విశ్లేషణ ఫలితాలు",
+                "plant-name": "మొక్క: టమాటో",
+                "health-status": "ఆరోగ్యకరమైనది కాదు",
+                "disease-name": "అర్లీ బ్లైట్",
+                "disease-desc": "అర్లీ బ్లైట్ టమాటోలను ప్రభావితం చేసే సాధారణ ఫంగస్ రోగం, ఇది ఆకులు, కాండం మరియు పండ్లపై కేంద్రిక రింగులతో చీకటి మచ్చలను కలిగిస్తుంది.",
+                "solution-title": "నాసా-సిఫారసు చేసిన పరిష్కారాలు",
+                "solution-desc": "అర్లీ బ్లైట్ను సమర్థవంతంగా నిర్వహించడానికి ఫంగిసైడ్లను వర్తింపజేయండి మరియు పంట భ్రమణం అభ్యసించండి. నాసా శాటిలైట్ డేటా మీ ప్రాంతంలో ఈ రోగానికి అనుకూలమైన పరిస్థితులను సూచిస్తుంది.",
+                "product-desc-1": "ఫంగల్ రోగాలకు సేంద్రీయ పరిష్కారం. నాసా డేటా ఇలాంటి పరిస్థితులలో 92% ప్రభావాన్ని చూపుతుంది.",
+                "product-desc-2": "సహజ కీటకనాశిని మరియు ఫంగిసైడ్. ప్రాంతీయ పెస్ట్ నమూనాల ఆధారంగా సిఫారసు చేయబడింది.",
+                "product-desc-3": "వివిధ మొక్కల రోగాలకు సాంప్రదాయ ఫంగిసైడ్. నాసా వాతావరణ డేటా ఇప్పుడు దాని ఉపయోగానికి మద్దతు ఇస్తుంది.",
+                "vegetables-title": "సహాయక కూరగాయలు",
+                "vegetables-desc": "విశ్లేషణ కోసం ఒక కూరగాయపై క్లిక్ చేయండి, లేదా మా AI దాన్ని స్వయంచాలకంగా గుర్తిస్తుంది:",
+                "footer-text": "నాసా ఫార్మ్ నేవిగేటర్స్ - ప్రపంచవ్యాప్తంగా రైతులకు సహాయం చేయడానికి అంతరిక్ష సాంకేతికత మరియు వ్యవసాయాన్ని మిళితం చేస్తుంది",
+                "analyze-btn": "🔍 చిత్రాన్ని విశ్లేషించండి",
+                "camera-btn": "📷 కెమెరా తెరవండి",
+                "loading-text": "నాసా టెక్నాలజీతో మీ ఇమేజ్ విశ్లేషించబడుతోంది..."
+            }
+            // Additional languages can be added here
+        };
+
+        // Current language
+        let currentLang = 'en';
+        let currentFileName = '';
+        let selectedVegetable = null;
+
+        // DOM elements
+        const langButtons = document.querySelectorAll('.language-dropdown a');
+        const currentLangElement = document.getElementById('currentLang');
+        const uploadArea = document.getElementById('uploadArea');
+        const imageUpload = document.getElementById('imageUpload');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const vegetableList = document.getElementById('vegetableList');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const selectedVegDisplay = document.getElementById('selectedVegDisplay');
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Populate vegetable list
+            cropData.vegetables.forEach(veg => {
+                const vegItem = document.createElement('div');
+                vegItem.className = 'vegetable-item';
+                vegItem.innerHTML = `
+                    <div class="vegetable-emoji">${getVegetableEmoji(veg)}</div>
+                    <p>${veg}</p>
+                `;
+                vegItem.addEventListener('click', function() {
+                    // Remove selection from all vegetables
+                    document.querySelectorAll('.vegetable-item').forEach(item => {
+                        item.classList.remove('selected-vegetable');
+                    });
+                    
+                    // Add selection to clicked vegetable
+                    this.classList.add('selected-vegetable');
+                    selectedVegetable = veg;
+                    selectedVegDisplay.textContent = `Selected: ${veg}`;
+                });
+                vegetableList.appendChild(vegItem);
+            });
+
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Language switcher
+            langButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all buttons
+                    langButtons.forEach(b => b.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    // Change language
+                    changeLanguage(this.dataset.lang);
+                });
+            });
+
+            // Upload area click
+            uploadArea.addEventListener('click', function() {
+                imageUpload.click();
+            });
+
+            // File input change
+            imageUpload.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    currentFileName = file.name;
+                    
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                        uploadArea.classList.add('active');
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Analyze button click
+            analyzeBtn.addEventListener('click', function() {
+                // In a real application, this would send the image to a backend for analysis
+                // For this demo, we'll simulate the analysis with a timeout
+                analyzeBtn.disabled = true;
+                analyzeBtn.textContent = "Analyzing...";
+                loadingIndicator.style.display = 'block';
+                
+                setTimeout(function() {
+                    // Show results
+                    resultsSection.style.display = 'block';
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.textContent = languageData[currentLang]['analyze-btn'];
+                    loadingIndicator.style.display = 'none';
+                    
+                    // Scroll to results
+                    resultsSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Update results based on detected vegetable
+                    updateResultsBasedOnImage();
+                }, 3000);
+            });
+
+            // Camera button click
+            cameraBtn.addEventListener('click', function() {
+                alert("Camera functionality would be implemented here. In a real application, this would access the device camera.");
+            });
+
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('active');
+            });
+
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('active');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('active');
+                
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    const file = e.dataTransfer.files[0];
+                    currentFileName = file.name;
+                    
+                    if (file.type.match('image.*')) {
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            imagePreview.src = e.target.result;
+                            previewContainer.style.display = 'block';
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    } else {
+                        alert("Please drop an image file.");
+                    }
+                }
+            });
+        }
+
+        // Change language
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const texts = languageData[lang];
+            
+            if (!texts) return; // If language not available, keep current
+            
+            // Update all elements with data-translate attributes
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (texts[key]) {
+                    element.textContent = texts[key];
+                }
+            });
+            
+            // Update other text elements by ID
+            Object.keys(texts).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = texts[key];
+                }
+            });
+            
+            // Update current language display
+            currentLangElement.textContent = texts['nav_home'] ? texts['nav_home'].replace("Home", "English") : "English";
+            
+            // Update selected vegetable display
+            if (selectedVegetable) {
+                selectedVegDisplay.textContent = `Selected: ${selectedVegetable}`;
+            } else {
+                selectedVegDisplay.textContent = "None selected - will auto-detect";
+            }
+        }
+
+        // Update results based on detected vegetable
+        function updateResultsBasedOnImage() {
+            // Determine which vegetable to analyze
+            let vegetableToAnalyze;
+            
+            // Priority 1: User-selected vegetable
+            if (selectedVegetable) {
+                vegetableToAnalyze = selectedVegetable;
+            } 
+            // Priority 2: Detect from filename
+            else if (currentFileName) {
+                vegetableToAnalyze = detectVegetableFromFilename(currentFileName);
+            }
+            // Priority 3: Default to tomato (most common)
+            else {
+                vegetableToAnalyze = "Tomato";
+            }
+            
+            // Get diseases for this vegetable
+            const diseases = cropData.diseases[vegetableToAnalyze];
+            
+            if (diseases && diseases.length > 0) {
+                // Select a disease for demo (in real app, this would be based on image analysis)
+                const detectedDisease = diseases[Math.floor(Math.random() * diseases.length)];
+                
+                // Update the results section
+                document.getElementById('plant-name').textContent = `Plant: ${vegetableToAnalyze}`;
+                document.getElementById('disease-name').textContent = detectedDisease.name;
+                document.getElementById('health-status').textContent = "Unhealthy";
+                document.getElementById('health-status').className = "health-status unhealthy";
+                document.getElementById('disease-desc').textContent = detectedDisease.description;
+                document.getElementById('solution-desc').textContent = detectedDisease.solution + " " + detectedDisease.nasaInsight;
+                
+                // Update products
+                const productCards = document.querySelectorAll('.product-card');
+                detectedDisease.products.forEach((product, index) => {
+                    if (productCards[index]) {
+                        const productName = productCards[index].querySelector('.product-name');
+                        const productDesc = productCards[index].querySelector('p');
+                        
+                        if (productName) productName.textContent = product;
+                        if (productDesc && cropData.products[product]) {
+                            productDesc.textContent = cropData.products[product].description;
+                        }
+                    }
+                });
+            } else {
+                // No diseases found for this vegetable - show healthy status
+                document.getElementById('plant-name').textContent = `Plant: ${vegetableToAnalyze}`;
+                document.getElementById('disease-name').textContent = "No diseases detected";
+                document.getElementById('health-status').textContent = "Healthy";
+                document.getElementById('health-status').className = "health-status healthy";
+                document.getElementById('disease-desc').textContent = `Your ${vegetableToAnalyze} plant appears to be healthy based on our analysis.`;
+                document.getElementById('solution-desc').textContent = "Continue with good agricultural practices. NASA satellite data shows favorable growing conditions in your area.";
+                
+                // Update products with general recommendations
+                const productCards = document.querySelectorAll('.product-card');
+                const generalProducts = ["Balanced Fertilizer", "Organic Compost", "Soil Moisture Meter"];
+                
+                generalProducts.forEach((product, index) => {
+                    if (productCards[index]) {
+                        const productName = productCards[index].querySelector('.product-name');
+                        const productDesc = productCards[index].querySelector('p');
+                        
+                        if (productName) productName.textContent = product;
+                        if (productDesc) {
+                            productDesc.textContent = "General maintenance product for healthy plants.";
+                        }
+                    }
+                });
+            }
+        }
+
+        // Detect vegetable from filename
+        function detectVegetableFromFilename(filename) {
+            const lowerFileName = filename.toLowerCase();
+            
+            // Check for each vegetable in the filename
+            for (const veg of cropData.vegetables) {
+                if (lowerFileName.includes(veg.toLowerCase())) {
+                    return veg;
+                }
+            }
+            
+            // If no match found, return tomato as default
+            return "Tomato";
+        }
+
+        // Get emoji for vegetable
+        function getVegetableEmoji(vegetable) {
+            const emojiMap = {
+                "Cucumber": "🥒",
+                "Tomato": "🍅",
+                "Carrot": "🥕",
+                "Potato": "🥔",
+                "Onion": "🧅",
+                "Garlic": "🧄",
+                "Corn": "🌽",
+                "Broccoli": "🥦",
+                "Spinach": "🥬",
+                "Brinjal (Eggplant)": "🍆",
+                "Capsicum/Chili": "🌶",
+                "Cabbage": "🥬",
+                "Cauliflower": "🥦",
+                "Lettuce": "🥬",
+                "Beans": "🫘",
+                "Bottle gourd": "🥒",
+                "Sweet potato": "🍠",
+                "Ridge gourd": "🥒",
+                "Beetroot": "🥕",
+                "Red chilli": "🌶",
+                "Green chilli": "🌶",
+                "Ginger": "🫚",
+                "Bitter gourd": "🥒",
+                "Drumstick": "🌱",
+                "Pumpkin": "🎃",
+                "Ladies finger": "🌱",
+                "Coriander": "🌿",
+                "Radish": "🌱",
+                "Turnip": "🌱",
+                "Bok choy": "🥬",
+                "Turmeric": "🟨"
+            };
+            
+            return emojiMap[vegetable] || "🌱";
+        }
+    </script>
+</body>
+</html>

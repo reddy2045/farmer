@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satellite Imagery - NASA Farm Navigators</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --nasa-blue: #0b3d91;
+            --nasa-red: #fc3d21;
+            --ag-green: #2e7d32;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --light-blue: #e6f0ff;
+            --ag-yellow: #ffd54f;
+            --ag-orange: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            background-color: #fff;
+        }
+        
+        header {
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+        
+        .logo span {
+            color: var(--nasa-red);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: var(--nasa-red);
+        }
+        
+        .language-selector {
+            position: relative;
+            margin-left: 2rem;
+        }
+        
+        .language-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .language-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+            min-width: 150px;
+            z-index: 100;
+        }
+        
+        .language-dropdown.show {
+            display: block;
+        }
+        
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        
+        .language-dropdown a:hover {
+            background: #f0f0f0;
+        }
+        
+        .language-dropdown a.active {
+            background: #e9f7e9;
+            color: var(--nasa-blue);
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--nasa-red);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+        }
+        
+        .btn-outline:hover {
+            background: white;
+            color: var(--nasa-blue);
+        }
+        
+        .section {
+            padding: 4rem 2rem;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--nasa-blue);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .satellite-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .satellite-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .satellite-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .satellite-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+        
+        .card-content {
+            padding: 1.5rem;
+        }
+        
+        .card-content h3 {
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .card-content p {
+            margin-bottom: 1.5rem;
+            color: var(--dark-gray);
+        }
+        
+        .specs {
+            background-color: var(--light-gray);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .specs h4 {
+            margin-bottom: 0.5rem;
+            color: var(--nasa-blue);
+        }
+        
+        .specs ul {
+            list-style: none;
+        }
+        
+        .specs li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .specs i {
+            margin-right: 0.5rem;
+            color: var(--nasa-blue);
+            width: 20px;
+        }
+        
+        .applications {
+            background-color: var(--light-gray);
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            background-color: #e0e0e0;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            margin: 0 0.2rem;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: var(--nasa-blue);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .app-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .app-card h3 {
+            color: var(--ag-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .app-card i {
+            margin-right: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .data-access {
+            text-align: center;
+        }
+        
+        .access-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .access-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .access-card i {
+            font-size: 3rem;
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .access-card h3 {
+            margin-bottom: 1rem;
+            color: var(--nasa-blue);
+        }
+        
+        .access-card p {
+            margin-bottom: 1.5rem;
+        }
+        
+        footer {
+            background-color: var(--dark-gray);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            text-align: left;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--nasa-red);
+        }
+        
+        .footer-section p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-section a {
+            color: var(--ag-green);
+            text-decoration: none;
+        }
+        
+        .footer-section a:hover {
+            text-decoration: underline;
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0.5rem;
+            }
+            
+            .language-selector {
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+            
+            .hero {
+                padding: 3rem 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 3rem 1rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 0.5rem;
+                border-radius: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                <li><a href="#" class="active" data-translate="nav_satellite">Satellite Imagery</a></li>
+                <li><a href="#" data-translate="nav_climate">Climate Data</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="#" data-translate="nav_cases">Case Studies</a></li>
+                <li><a href="#" data-translate="nav_learn">Learn</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1 data-translate="hero_title">Satellite Imagery for Agriculture</h1>
+        <p data-translate="hero_desc">Harness the power of NASA's Earth observation satellites to monitor crop health, optimize resources, and increase yields.</p>
+        <a href="#data-sources" class="btn" data-translate="hero_btn1">Explore Data Sources</a>
+        <a href="#applications" class="btn btn-outline" data-translate="hero_btn2">View Applications</a>
+    </section>
+
+    <section id="data-sources" class="section">
+        <div class="container">
+            <h2 class="section-title" data-translate="sources_title">NASA Satellite Data Sources</h2>
+            <div class="satellite-grid">
+                <div class="satellite-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80" alt="Landsat Satellite">
+                    </div>
+                    <div class="card-content">
+                        <h3 data-translate="landsat_title">Landsat Program</h3>
+                        <p data-translate="landsat_desc">The longest-running enterprise for acquisition of satellite imagery of Earth, providing global land imaging since 1972.</p>
+                        <div class="specs">
+                            <h4 data-translate="specs_title">Key Specifications</h4>
+                            <ul>
+                                <li><i class="fas fa-satellite"></i> <span data-translate="spec1">30m spatial resolution</span></li>
+                                <li><i class="fas fa-clock"></i> <span data-translate="spec2">16-day revisit time</span></li>
+                                <li><i class="fas fa-wave-square"></i> <span data-translate="spec3">Multi-spectral bands</span></li>
+                                <li><i class="fas fa-globe-americas"></i> <span data-translate="spec4">Global coverage</span></li>
+                            </ul>
+                        </div>
+                        <a href="#" class="btn" data-translate="access_btn">Access Landsat Data</a>
+                    </div>
+                </div>
+                
+                <div class="satellite-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1465101162946-4377e57745c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2078&q=80" alt="MODIS Instrument">
+                    </div>
+                    <div class="card-content">
+                        <h3 data-translate="modis_title">MODIS</h3>
+                        <p data-translate="modis_desc">Moderate Resolution Imaging Spectroradiometer provides high-temporal-resolution imagery for vegetation monitoring.</p>
+                        <div class="specs">
+                            <h4 data-translate="specs_title">Key Specifications</h4>
+                            <ul>
+                                <li><i class="fas fa-satellite"></i> <span data-translate="modis_spec1">250m-1km resolution</span></li>
+                                <li><i class="fas fa-clock"></i> <span data-translate="modis_spec2">Daily revisit time</span></li>
+                                <li><i class="fas fa-wave-square"></i> <span data-translate="modis_spec3">36 spectral bands</span></li>
+                                <li><i class="fas fa-globe-americas"></i> <span data-translate="modis_spec4">Comprehensive global data</span></li>
+                            </ul>
+                        </div>
+                        <a href="#" class="btn" data-translate="access_btn">Access MODIS Data</a>
+                    </div>
+                </div>
+                
+                <div class="satellite-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Sentinel Satellite">
+                    </div>
+                    <div class="card-content">
+                        <h3 data-translate="sentinel_title">Sentinel-2</h3>
+                        <p data-translate="sentinel_desc">Part of the European Copernicus Programme, with data accessible through NASA, providing high-resolution optical imagery.</p>
+                        <div class="specs">
+                            <h4 data-translate="specs_title">Key Specifications</h4>
+                            <ul>
+                                <li><i class="fas fa-satellite"></i> <span data-translate="sentinel_spec1">10m-60m resolution</span></li>
+                                <li><i class="fas fa-clock"></i> <span data-translate="sentinel_spec2">5-day revisit time</span></li>
+                                <li><i class="fas fa-wave-square"></i> <span data-translate="sentinel_spec3">13 spectral bands</span></li>
+                                <li><i class="fas fa-globe-americas"></i> <span data-translate="sentinel_spec4">Global coverage every 5 days</span></li>
+                            </ul>
+                        </div>
+                        <a href="#" class="btn" data-translate="access_btn">Access Sentinel-2 Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="applications" class="section applications">
+        <div class="container">
+            <h2 class="section-title" data-translate="applications_title">Agricultural Applications</h2>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="crop-health" data-translate="tab_crop">Crop Health Monitoring</div>
+                <div class="tab" data-tab="irrigation" data-translate="tab_irrigation">Irrigation Management</div>
+                <div class="tab" data-tab="yield" data-translate="tab_yield">Yield Prediction</div>
+                <div class="tab" data-tab="soil" data-translate="tab_soil">Soil Analysis</div>
+            </div>
+            
+            <div class="tab-content active" id="crop-health-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-heartbeat"></i> <span data-translate="app1_title">NDVI Analysis</span></h3>
+                        <p data-translate="app1_desc">Normalized Difference Vegetation Index (NDVI) uses near-infrared and red light to assess plant health and density. Healthy vegetation reflects more near-infrared light and absorbs more red light.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-exclamation-triangle"></i> <span data-translate="app2_title">Stress Detection</span></h3>
+                        <p data-translate="app2_desc">Identify areas of crop stress before visible signs appear. Early detection allows for targeted interventions, reducing input costs and potential yield loss.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-map-marked-alt"></i> <span data-translate="app3_title">Zonal Mapping</span></h3>
+                        <p data-translate="app3_desc">Create management zones based on vegetation vigor, allowing for variable rate application of inputs like fertilizers and pesticides.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="irrigation-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-tint"></i> <span data-translate="app4_title">Soil Moisture</span></h3>
+                        <p data-translate="app4_desc">Use satellite data to estimate soil moisture levels across fields, helping to optimize irrigation scheduling and water usage.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-cloud-rain"></i> <span data-translate="app5_title">Evapotranspiration</span></h3>
+                        <p data-translate="app5_desc">Measure evapotranspiration rates to determine crop water requirements and improve irrigation efficiency.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-hand-holding-water"></i> <span data-translate="app6_title">Water Stress</span></h3>
+                        <p data-translate="app6_desc">Identify areas experiencing water stress for targeted irrigation, reducing water waste and energy costs.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="yield-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-chart-line"></i> <span data-translate="app7_title">Predictive Modeling</span></h3>
+                        <p data-translate="app7_desc">Combine satellite data with weather information and historical yields to create accurate yield prediction models.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-calendar-alt"></i> <span data-translate="app8_title">Growth Stage Tracking</span></h3>
+                        <p data-translate="app8_desc">Monitor crop development through the season, comparing progress to historical averages and identifying potential issues.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-weight-hanging"></i> <span data-translate="app9_title">Biomass Estimation</span></h3>
+                        <p data-translate="app9_desc">Use vegetation indices to estimate biomass accumulation, a key indicator of potential yield.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="soil-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-layer-group"></i> <span data-translate="app10_title">Soil Composition</span></h3>
+                        <p data-translate="app10_desc">Analyze satellite data to map soil types and composition variations across fields for improved management decisions.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-tint-slash"></i> <span data-translate="app11_title">Drought Impact</span></h3>
+                        <p data-translate="app11_desc">Assess drought conditions and their impact on soil health and crop productivity over time.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-eraser"></i> <span data-translate="app12_title">Erosion Monitoring</span></h3>
+                        <p data-translate="app12_desc">Track soil erosion patterns and implement conservation practices in vulnerable areas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section data-access">
+        <div class="container">
+            <h2 class="section-title" data-translate="access_title">How to Access NASA Satellite Data</h2>
+            <p data-translate="access_desc">NASA provides free and open access to its Earth observation data through several platforms:</p>
+            
+            <div class="access-cards">
+                <div class="access-card">
+                    <i class="fas fa-globe"></i>
+                    <h3 data-translate="access1_title">NASA Earthdata Search</h3>
+                    <p data-translate="access1_desc">Comprehensive tool for discovering, previewing, and accessing NASA Earth science data</p>
+                    <a href="#" class="btn" data-translate="explore_btn">Explore</a>
+                </div>
+                
+                <div class="access-card">
+                    <i class="fas fa-leaf"></i>
+                    <h3 data-translate="access2_title">Crop Explorer</h3>
+                    <p data-translate="access2_desc">Specialized portal for agricultural data with tools designed for farmers and agronomists</p>
+                    <a href="#" class="btn" data-translate="explore_btn">Explore</a>
+                </div>
+                
+                <div class="access-card">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3 data-translate="access3_title">API Access</h3>
+                    <p data-translate="access3_desc">Programmatic access to NASA data for developers building custom applications</p>
+                    <a href="#" class="btn" data-translate="explore_btn">Explore</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 data-translate="footer_title">NASA Farm Navigators</h3>
+                <p data-translate="footer_desc">Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.</p>
+            </div>
+            <div class="footer-section">
+                <h3 data-translate="footer_links">Quick Links</h3>
+                <p><a href="#" data-translate="footer_data">Data Sources</a></p>
+                <p><a href="#" data-translate="footer_tools">Farm Tools</a></p>
+                <p><a href="#" data-translate="footer_tutorials">Tutorials</a></p>
+                <p><a href="#" data-translate="footer_cases">Case Studies</a></p>
+            </div>
+            <div class="footer-section">
+                <h3 data-translate="footer_contact">Contact Us</h3>
+                <p>Email: info@nasafarmnavigators.org</p>
+                <p>Phone: (800) 555-1234</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 NASA Farm Navigators. This is a conceptual project.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Translation data
+        const translations = {
+            en: {
+                // Navigation
+                "nav_home": "Home",
+                "nav_satellite": "Satellite Imagery",
+                "nav_climate": "Climate Data",
+                "nav_tools": "Tools",
+                "nav_cases": "Case Studies",
+                "nav_learn": "Learn",
+                
+                // Hero section
+                "hero_title": "Satellite Imagery for Agriculture",
+                "hero_desc": "Harness the power of NASA's Earth observation satellites to monitor crop health, optimize resources, and increase yields.",
+                "hero_btn1": "Explore Data Sources",
+                "hero_btn2": "View Applications",
+                
+                // Data Sources
+                "sources_title": "NASA Satellite Data Sources",
+                "landsat_title": "Landsat Program",
+                "landsat_desc": "The longest-running enterprise for acquisition of satellite imagery of Earth, providing global land imaging since 1972.",
+                "modis_title": "MODIS",
+                "modis_desc": "Moderate Resolution Imaging Spectroradiometer provides high-temporal-resolution imagery for vegetation monitoring.",
+                "sentinel_title": "Sentinel-2",
+                "sentinel_desc": "Part of the European Copernicus Programme, with data accessible through NASA, providing high-resolution optical imagery.",
+                "specs_title": "Key Specifications",
+                "spec1": "30m spatial resolution",
+                "spec2": "16-day revisit time",
+                "spec3": "Multi-spectral bands",
+                "spec4": "Global coverage",
+                "modis_spec1": "250m-1km resolution",
+                "modis_spec2": "Daily revisit time",
+                "modis_spec3": "36 spectral bands",
+                "modis_spec4": "Comprehensive global data",
+                "sentinel_spec1": "10m-60m resolution",
+                "sentinel_spec2": "5-day revisit time",
+                "sentinel_spec3": "13 spectral bands",
+                "sentinel_spec4": "Global coverage every 5 days",
+                "access_btn": "Access Data",
+                
+                // Applications
+                "applications_title": "Agricultural Applications",
+                "tab_crop": "Crop Health Monitoring",
+                "tab_irrigation": "Irrigation Management",
+                "tab_yield": "Yield Prediction",
+                "tab_soil": "Soil Analysis",
+                "app1_title": "NDVI Analysis",
+                "app1_desc": "Normalized Difference Vegetation Index (NDVI) uses near-infrared and red light to assess plant health and density. Healthy vegetation reflects more near-infrared light and absorbs more red light.",
+                "app2_title": "Stress Detection",
+                "app2_desc": "Identify areas of crop stress before visible signs appear. Early detection allows for targeted interventions, reducing input costs and potential yield loss.",
+                "app3_title": "Zonal Mapping",
+                "app3_desc": "Create management zones based on vegetation vigor, allowing for variable rate application of inputs like fertilizers and pesticides.",
+                "app4_title": "Soil Moisture",
+                "app4_desc": "Use satellite data to estimate soil moisture levels across fields, helping to optimize irrigation scheduling and water usage.",
+                "app5_title": "Evapotranspiration",
+                "app5_desc": "Measure evapotranspiration rates to determine crop water requirements and improve irrigation efficiency.",
+                "app6_title": "Water Stress",
+                "app6_desc": "Identify areas experiencing water stress for targeted irrigation, reducing water waste and energy costs.",
+                "app7_title": "Predictive Modeling",
+                "app7_desc": "Combine satellite data with weather information and historical yields to create accurate yield prediction models.",
+                "app8_title": "Growth Stage Tracking",
+                "app8_desc": "Monitor crop development through the season, comparing progress to historical averages and identifying potential issues.",
+                "app9_title": "Biomass Estimation",
+                "app9_desc": "Use vegetation indices to estimate biomass accumulation, a key indicator of potential yield.",
+                "app10_title": "Soil Composition",
+                "app10_desc": "Analyze satellite data to map soil types and composition variations across fields for improved management decisions.",
+                "app11_title": "Drought Impact",
+                "app11_desc": "Assess drought conditions and their impact on soil health and crop productivity over time.",
+                "app12_title": "Erosion Monitoring",
+                "app12_desc": "Track soil erosion patterns and implement conservation practices in vulnerable areas.",
+                
+                // Data Access
+                "access_title": "How to Access NASA Satellite Data",
+                "access_desc": "NASA provides free and open access to its Earth observation data through several platforms:",
+                "access1_title": "NASA Earthdata Search",
+                "access1_desc": "Comprehensive tool for discovering, previewing, and accessing NASA Earth science data",
+                "access2_title": "Crop Explorer",
+                "access2_desc": "Specialized portal for agricultural data with tools designed for farmers and agronomists",
+                "access3_title": "API Access",
+                "access3_desc": "Programmatic access to NASA data for developers building custom applications",
+                "explore_btn": "Explore",
+                
+                // Footer
+                "footer_title": "NASA Farm Navigators",
+                "footer_desc": "Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.",
+                "footer_links": "Quick Links",
+                "footer_data": "Data Sources",
+                "footer_tools": "Farm Tools",
+                "footer_tutorials": "Tutorials",
+                "footer_cases": "Case Studies",
+                "footer_contact": "Contact Us"
+            },
+            te: {
+                // Navigation
+                "nav_home": "హోమ్",
+                "nav_satellite": "ఉపగ్రహ చిత్రాలు",
+                "nav_climate": "వాతావరణ డేటా",
+                "nav_tools": "సాధనాలు",
+                "nav_cases": "కేస్ స్టడీస్",
+                "nav_learn": "నేర్చుకోండి",
+                
+                // Hero section
+                "hero_title": "వ్యవసాయం కోసం ఉపగ్రహ చిత్రాలు",
+                "hero_desc": "పంట ఆరోగ్యాన్ని పర్యవేక్షించడానికి, వనరులను ఆప్టిమైజ్ చేయడానికి మరియు దిగుబడిని పెంచడానికి నాసా యొక్క ఎర్త్ ఆబ్జర్వేషన్ ఉపగ్రహాల శక్తిని ఉపయోగించుకోండి.",
+                "hero_btn1": "డేటా మూలాలను అన్వేషించండి",
+                "hero_btn2": "అనువర్తనాలను వీక్షించండి",
+                
+                // Data Sources
+                "sources_title": "నాసా ఉపగ్రహ డేటా మూలాలు",
+                "landsat_title": "ల్యాండ్సాట్ ప్రోగ్రామ్",
+                "landsat_desc": "భూమి యొక్క ఉపగ్రహ చిత్రాలను సేకరించడానికి అత్యంత కాలం నడుస్తున్న సంస్థ, 1972 నుండి గ్లోబల్ ల్యాండ్ ఇమేజింగ్‌ను అందిస్తుంది.",
+                "modis_title": "మోడిస్",
+                "modis_desc": "మోడరేట్ రిజల్యూషన్ ఇమేజింగ్ స్పెక్ట్రోరాడియోమీటర్ వృక్షసంపద పర్యవేక్షణ కోసం హై-టెంపోరల్-రిజల్యూషన్ ఇమేజరీని అందిస్తుంది.",
+                "sentinel_title": "సెంటినెల్-2",
+                "sentinel_desc": "యూరోపియన్ కోపర్నికస్ ప్రోగ్రామ్‌లో భాగం, నాసా ద్వారా యాక్సెస్ చేయగల డేటాతో, హై-రిజల్యూషన్ ఆప్టికల్ ఇమేజరీని అందిస్తుంది.",
+                "specs_title": "ప్రధాన స్పెసిఫికేషన్లు",
+                "spec1": "30m స్పేషియల్ రిజల్యూషన్",
+                "spec2": "16-రోజుల రీవిజిట్ సమయం",
+                "spec3": "మల్టీ-స్పెక్ట్రల్ బ్యాండ్లు",
+                "spec4": "గ్లోబల్ కవరేజ్",
+                "modis_spec1": "250m-1km రిజల్యూషన్",
+                "modis_spec2": "దైనందిన రీవిజిట్ సమయం",
+                "modis_spec3": "36 స్పెక్ట్రల్ బ్యాండ్లు",
+                "modis_spec4": "సమగ్ర గ్లోబల్ డేటా",
+                "sentinel_spec1": "10m-60m రిజల్యూషన్",
+                "sentinel_spec2": "5-రోజుల రీవిజిట్ సమయం",
+                "sentinel_spec3": "13 స్పెక్ట్రల్ బ్యాండ్లు",
+                "sentinel_spec4": "ప్రతి 5 రోజులకు గ్లోబల్ కవరేజ్",
+                "access_btn": "డేటాను యాక్సెస్ చేయండి",
+                
+                // Applications
+                "applications_title": "వ్యవసాయ అనువర్తనాలు",
+                "tab_crop": "పంట ఆరోగ్య పర్యవేక్షణ",
+                "tab_irrigation": "నీటిపారుదల నిర్వహణ",
+                "tab_yield": "దిగుబడి అంచనా",
+                "tab_soil": "నేల విశ్లేషణ",
+                "app1_title": "NDVI విశ్లేషణ",
+                "app1_desc": "సాధారణీకరించిన వ్యత్యాస వృక్షసంపద సూచిక (NDVI) ప్లాంట్ ఆరోగ్యం మరియు సాంద్రతను అంచనా వేయడానికి నియర్-ఇన్ఫ్రారెడ్ మరియు ఎరుపు కాంతిని ఉపయోగిస్తుంది. ఆరోగ్యకరమైన వృక్షసంపద ఎక్కువ నియర్-ఇన్ఫ్రారెడ్ కాంతిని ప్రతిబింబిస్తుంది మరియు ఎక్కువ ఎరుపు కాంతిని గ్రహిస్తుంది.",
+                "app2_title": "ఒత్తిడి గుర్తింపు",
+                "app2_desc": "దృశ్యమాన సంకేతాలు కనిపించే ముందే పంట ఒత్తిడి ప్రాంతాలను గుర్తించండి. ప్రారంభ గుర్తింపు లక్ష్యంగా జోక్యాలను అనుమతిస్తుంది, ఇన్పుట్ ఖర్చులు మరియు సంభావ్య దిగుబడి నష్టాన్ని తగ్గిస్తుంది.",
+                "app3_title": "జోనల్ మ్యాపింగ్",
+                "app3_desc": "వృక్షసంపద శక్తి ఆధారంగా నిర్వహణ జోన్లను సృష్టించండి, ఇది ఎరువులు మరియు పురుగుమందులు వంటి ఇన్పుట్ల యొక్క వేరియబుల్ రేట్ అప్లికేషన్‌ను అనుమతిస్తుంది.",
+                "app4_title": "నేల తేమ",
+                "app4_desc": "నీటిపారుదల షెడ్యూలింగ్ మరియు నీటి వినియోగాన్ని ఆప్టిమైజ్ చేయడంలో సహాయపడే ఫీల్డ్లలో నేల తేమ స్థాయిలను అంచనా వేయడానికి ఉపగ్రహ డేటాను ఉపయోగించండి.",
+                "app5_title": "బాష్పీభవన",
+                "app5_desc": "పంట నీటి అవసరాలను నిర్ణయించడానికి మరియు నీటిపారుదల సామర్థ్యాన్ని మెరుగుపరచడానికి బాష్పీభవన రేట్లను కొలవండి.",
+                "app6_title": "నీటి ఒత్తిడి",
+                "app6_desc": "లక్ష్యంగా నీటిపారుదల కోసం నీటి ఒత్తిడిని అనుభవిస్తున్న ప్రాంతాలను గుర్తించండి, నీటి వ్యర్థం మరియు శక్తి ఖర్చులను తగ్గిస్తుంది.",
+                "app7_title": "ప్రిడిక్టివ్ మోడలింగ్",
+                "app7_desc": "ఖచ్చితమైన దిగుబడి అంచనా మోడల్స్ సృష్టించడానికి ఉపగ్రహ డేటాను వాతావరణ సమాచారం మరియు చారిత్రక దిగుబడులతో కలపండి.",
+                "app8_title": "వృద్ధి దశ ట్రాకింగ్",
+                "app8_desc": "చారిత్రక సగటుతో పోల్చి పంట అభివృద్ధిని సీజన్ ద్వారా పర్యవేక్షించండి మరియు సంభావ్య సమస్యలను గుర్తించండి.",
+                "app9_title": "బయోమాస్ అంచనా",
+                "app9_desc": "సంభావ్య దిగుబడికి ప్రధాన సూచిక అయిన బయోమాస్ సంచయనాన్ని అంచనా వేయడానికి వృక్షసంపద సూచికలను ఉపయోగించండి.",
+                "app10_title": "నేల కూర్పు",
+                "app10_desc": "మెరుగైన నిర్వహణ నిర్ణయాల కోసం ఫీల్డ్లలో నేల రకాలు మరియు కూర్పు వైవిధ్యాలను మ్యాప్ చేయడానికి ఉపగ్రహ డేటాను విశ్లేషించండి.",
+                "app11_title": "వర్షపాత ప్రభావం",
+                "app11_desc": "కాలంతో పాటు నేల ఆరోగ్యం మరియు పంట ఉత్పాదకతపై వర్షపాత పరిస్థితులు మరియు వాటి ప్రభావాన్ని అంచనా వేయండి.",
+                "app12_title": "కోత పర్యవేక్షణ",
+                "app12_desc": "నేల కోత నమూనాలను ట్రాక్ చేయండి మరియు దుర్బలమైన ప్రాంతాలలో సంరక్షణ పద్ధతులను అమలు చేయండి.",
+                
+                // Data Access
+                "access_title": "నాసా ఉపగ్రహ డేటాను ఎలా యాక్సెస్ చేయాలి",
+                "access_desc": "నాసా దాని ఎర్త్ ఆబ్జర్వేషన్ డేటాకు అనేక ప్లాట్‌ఫారమ్‌ల ద్వారా ఉచిత మరియు ఓపెన్ యాక్సెస్‌ను అందిస్తుంది:",
+                "access1_title": "నాసా ఎర్త్డేటా సెర్చ్",
+                "access1_desc": "నాసా ఎర్త్ సైన్స్ డేటాను కనుగొనడానికి, ప్రివ్యూ చేయడానికి మరియు యాక్సెస్ చేయడానికి సమగ్ర సాధనం",
+                "access2_title": "క్రాప్ ఎక్స్‌ప్లోరర్",
+                "access2_desc": "రైతులు మరియు వ్యవసాయ శాస్త్రవేత్తల కోసం రూపొందించబడిన సాధనాలతో వ్యవసాయ డేటా కోసం ప్రత్యేక పోర్టల్",
+                "access3_title": "API యాక్సెస్",
+                "access3_desc": "కస్టమ్ అప్లికేషన్లను నిర్మించే డెవలపర్లకు నాసా డేటాకు ప్రోగ్రామేటిక్ యాక్సెస్",
+                "explore_btn": "అన్వేషించండి",
+                
+                // Footer
+                "footer_title": "నాసా ఫార్మ్ నావిగేటర్స్",
+                "footer_desc": "వ్యవసాయ పద్ధతులను మెరుగుపరచడానికి మరియు ప్రపంచవ్యాప్తంగా రైతులకు మద్దతు ఇవ్వడానికి నాసా యొక్క ఎర్త్ ఆబ్జర్వేషన్ డేటాను ఉపయోగించడం.",
+                "footer_links": "త్వరిత లింకులు",
+                "footer_data": "డేటా మూలాలు",
+                "footer_tools": "ఫార్మ్ సాధనాలు",
+                "footer_tutorials": "ట్యుటోరియల్స్",
+                "footer_cases": "కేస్ స్టడీస్",
+                "footer_contact": "మమ్మల్ని సంప్రదించండి"
+            },
+            ta: {
+                // Navigation
+                "nav_home": "முகப்பு",
+                "nav_satellite": "செயற்கைக்கோள் படங்கள்",
+                "nav_climate": "காலநிலை தரவு",
+                "nav_tools": "கருவிகள்",
+                "nav_cases": "வழக்கு ஆய்வுகள்",
+                "nav_learn": "கற்றுக்கொள்ளுங்கள்",
+                
+                // Hero section
+                "hero_title": "விவசாயத்திற்கான செயற்கைக்கோள் படங்கள்",
+                "hero_desc": "பயிர் ஆரோக்கியத்தை கண்காணிக்க, வளங்களை மேம்படுத்த மற்றும் மகசூலை அதிகரிக்க நாசாவின் பூமி கண்காணிப்பு செயற்கைக்கோள்களின் சக்தியைப் பயன்படுத்தவும்.",
+                "hero_btn1": "தரவு மூலங்களை ஆராயுங்கள்",
+                "hero_btn2": "பயன்பாடுகளைக் காண்க",
+                
+                // Data Sources
+                "sources_title": "நாசா செயற்கைக்கோள் தரவு மூலங்கள்",
+                "landsat_title": "லேண்ட்சாட் திட்டம்",
+                "landsat_desc": "பூமியின் செயற்கைக்கோள் படங்களைப் பெறுவதற்கான மிக நீண்ட கால நிறுவனம், 1972 முதல் உலகளாவிய நில படங்களை வழங்குகிறது.",
+                "modis_title": "மோடிஸ்",
+                "modis_desc": "மிதமான தீர்மான படம்பிடிப்பு ஸ்பெக்ட்ரோரேடியோமீட்டர் தாவரங்களை கண்காணிப்பதற்கான உயர்-தற்காலிக-தீர்மான படங்களை வழங்குகிறது.",
+                "sentinel_title": "செண்டினல்-2",
+                "sentinel_desc": "ஐரோப்பிய கோபர்னிகஸ் திட்டத்தின் ஒரு பகுதி, நாசா மூலம் அணுகக்கூடிய தரவுகளுடன், உயர் தீர்மான ஒளியியல் படங்களை வழங்குகிறது.",
+                "specs_title": "முக்கிய விவரக்குறிப்புகள்",
+                "spec1": "30m இட தீர்மானம்",
+                "spec2": "16-நாள் மறுபரிசீலனை நேரம்",
+                "spec3": "பல நிறமாலை பட்டைகள்",
+                "spec4": "உலகளாவிய ப覆盖",
+                "modis_spec1": "250m-1km தீர்மானம்",
+                "modis_spec2": "தினசரி மறுபரிசீலனை நேரம்",
+                "modis_spec3": "36 நிறமாலை பட்டைகள்",
+                "modis_spec4": "விரிவான உலகளாவிய தரவு",
+                "sentinel_spec1": "10m-60m தீர்மானம்",
+                "sentinel_spec2": "5-நாள் மறுபரிசீலனை நேரம்",
+                "sentinel_spec3": "13 நிறமாலை பட்டைகள்",
+                "sentinel_spec4": "ஒவ்வொரு 5 நாட்களுக்கும் உலகளாவிய ப覆盖",
+                "access_btn": "தரவை அணுகவும்",
+                
+                // Applications
+                "applications_title": "விவசாய பயன்பாடுகள்",
+                "tab_crop": "பயிர் ஆரோக்கிய கண்காணிப்பு",
+                "tab_irrigation": "பாசன மேலாண்மை",
+                "tab_yield": "மகசூல் கணிப்பு",
+                "tab_soil": "மண் பகுப்பாய்வு",
+                "app1_title": "NDVI பகுப்பாய்வு",
+                "app1_desc": "இயல்பாக்கப்பட்ட வேறுபாடு தாவர குறியீடு (NDVI) தாவர ஆரோக்கியம் மற்றும் அடர்த்தியை மதிப்பிட அருகிலுள்ள-அகச்சிவப்பு மற்றும் சிவப்பு ஒளியைப் பயன்படுத்துகிறது. ஆரோக்யமான தாவரங்கள் அதிக அருகிலுள்ள-அகச்சிவப்பு ஒளியை பிரதிபலிக்கும் மற்றும் அதிக சிவப்பு ஒளியை உறிஞ்சும்.",
+                "app2_title": "மன அழுத்தம் கண்டறிதல்",
+                "app2_desc": "கண்ணுக்குத் தெரியும் அறிகுறிகள் தோன்றும் முன்பே பயிர் மன அழுத்தம் பகுதிகளை அடையாளம் காணவும். ஆரம்பகால கண்டறிதல் இலக்கு தலையீடுகளை அனுமதிக்கிறது, உள்ளீடு செலவுகள் மற்றும் சாத்தியமான மகசூல் இழப்பைக் குறைக்கிறது.",
+                "app3_title": "மண்டல மேப்பிங்",
+                "app3_desc": "தாவரங்களின் வலிமையின் அடிப்படையில் மேலாண்மை மண்டலங்களை உருவாக்கவும், உரங்கள் மற்றும் பூச்சிக்கொல்லிகள் போன்ற உள்ளீடுகளின் மாறி விகித பயன்பாட்டை அனுமதிக்கிறது.",
+                "app4_title": "மண்ணின் ஈரப்பதம்",
+                "app4_desc": "பாசன திட்டமிடல் மற்றும் நீர் பயன்பாட்டை மேம்படுத்த உதவும் வயல்களில் மண்ணின் ஈரப்பதம் அளவுகளை மதிப்பிட செயற்கைக்கோள் தரவைப் பயன்படுத்தவும்.",
+                "app5_title": "நீராவிப்போக்குவரத்து",
+                "app5_desc": "பயிர் நீர் தேவைகளை தீர்மானிக்க மற்றும் பாசன திறனை மேம்படுத்த நீராவிப்போக்குவரத்து விகிதங்களை அளவிடவும்.",
+                "app6_title": "நீர் மன அழுத்தம்",
+                "app6_desc": "இலக்கு பாசனத்திற்காக நீர் மன அழுத்தத்தை அனுபவிக்கும் பகுதிகளை அடையாளம் காணவும், நீர் கழிவு மற்றும் ஆற்றல் செலவுகளைக் குறைக்கவும்.",
+                "app7_title": "முன்னறிவிப்பு மாதிரியாக்கம்",
+                "app7_desc": "துல்லியமான மகசூல் கணிப்பு மாதிரிகளை உருவாக்க செயற்கைக்கோள் தரவை வானிலை தகவல் மற்றும் வரலாற்று மகசூல்களுடன் இணைக்கவும்.",
+                "app8_title": "வளர்ச்சி நிலை கண்காணிப்பு",
+                "app8_desc": "வரலாற்று சராசரிகளுடன் முன்னேற்றத்தை ஒப்பிட்டு, பருவத்தில் பயிர் வளர்ச்சியைக் கண்காணிக்கவும் மற்றும் சாத்தியமான சிக்கல்களை அடையாளம் காணவும்.",
+                "app9_title": "உயிர்ப்பொருள் மதிப்பீடு",
+                "app9_desc": "சாத்தியமான மகசூலின் முக்கிய குறிகாட்டியான உயிர்ப்பொருள் சேகரிப்பை மதிப்பிட தாவர குறியீடுகளைப் பயன்படுத்தவும்.",
+                "app10_title": "மண் கலவை",
+                "app10_desc": "மேம்படுத்தப்பட்ட மேலாண்மை முடிவுகளுக்காக வயல்களில் மண் வகைகள் மற்றும் கலவை மாறுபாடுகளை வரைபடமாக்க செயற்கைக்கோள் தரவை பகுப்பாய்வு செய்யவும்.",
+                "app11_title": "வறட்சி தாக்கம்",
+                "app11_desc": "காலப்போக்கில் மண் ஆரோக்கியம் மற்றும் பயிர் உற்பத்தித்திறனில் வறட்சி நிலைமைகள் மற்றும் அவற்றின் தாக்கத்தை மதிப்பிடவும்.",
+                "app12_title": "அரிமான கண்காணிப்பு",
+                "app12_desc": "மண் அரிமான வடிவங்களைக் கண்காணித்து, பாதிக்கப்படக்கூடிய பகுதிகளில் பாதுகாப்பு நடைமுறைகளை செயல்படுத்தவும்.",
+                
+                // Data Access
+                "access_title": "நாசா செயற்கைக்கோள் தரவை எவ்வாறு அணுகுவது",
+                "access_desc": "நாசா அதன் பூமி கண்காணிப்பு தரவை பல தளங்கள் மூலம் இலவச மற்றும் திறந்த அணுகலை வழங்குகிறது:",
+                "access1_title": "நாசா எர்த்தாடேடா தேடல்",
+                "access1_desc": "நாசா பூமி அறிவியல் தரவைக் கண்டறிவதற்கும், முன்னோட்டமிடுவதற்கும் மற்றும் அணுகுவதற்கும் விரிவான கருவி",
+                "access2_title": "பயிர் எக்ஸ்ப்ளோரர்",
+                "access2_desc": "விவசாயிகள் மற்றும் விவசாய விஞ்ஞானிகளுக்காக வடிவமைக்கப்பட்ட கருவிகளுடன் விவசாய தரவுக்கான சிறப்பு போர்டல்",
+                "access3_title": "API அணுகல்",
+                "access3_desc": "தனிப்பயன் பயன்பாடுகளை உருவாக்கும் டெவலப்பர்களுக்கான நாசா தரவுக்கான நிரலாக்க அணுகல்",
+                "explore_btn": "ஆராயுங்கள்",
+                
+                // Footer
+                "footer_title": "நாசா பண்ணை வழிகாட்டிகள்",
+                "footer_desc": "விவசாய முறைகளை மேம்படுத்தவும் உலகெங்கிலும் உள்ள விவசாயிகளுக்கு ஆதரவளிக்கவும் நாசாவின் பூமி கண்காணிப்பு தரவுகளைப் பயன்படுத்துதல்.",
+                "footer_links": "விரைவு இணைப்புகள்",
+                "footer_data": "தரவு மூலங்கள்",
+                "footer_tools": "பண்ணை கருவிகள்",
+                "footer_tutorials": "பயிற்சிகள்",
+                "footer_cases": "வழக்கு ஆய்வுகள்",
+                "footer_contact": "எங்களை தொடர்பு கொள்ள"
+            },
+            kn: {
+                // Navigation
+                "nav_home": "ಮುಖಪುಟ",
+                "nav_satellite": "ಉಪಗ್ರಹ ಚಿತ್ರಗಳು",
+                "nav_climate": "ಹವಾಮಾನ ಡೇಟಾ",
+                "nav_tools": "ಉಪಕರಣಗಳು",
+                "nav_cases": "ಕೇಸ್ ಸ್ಟಡೀಸ್",
+                "nav_learn": "ಕಲಿಯಿರಿ",
+                
+                // Hero section
+                "hero_title": "ಕೃಷಿಗಾಗಿ ಉಪಗ್ರಹ ಚಿತ್ರಗಳು",
+                "hero_desc": "ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಲು, ಸಂಪನ್ಮೂಲಗಳನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಲು ಮತ್ತು ಇಳುವರಿಯನ್ನು ಹೆಚ್ಚಿಸಲು ನಾಸಾದ ಭೂಮಿ ವೀಕ್ಷಣಾ ಉಪಗ್ರಹಗಳ ಶಕ್ತಿಯನ್ನು ಬಳಸಿಕೊಳ್ಳಿ.",
+                "hero_btn1": "ಡೇಟಾ ಮೂಲಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                "hero_btn2": "ಅನ್ವಯಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+                
+                // Data Sources
+                "sources_title": "ನಾಸಾ ಉಪಗ್ರಹ ಡೇಟಾ ಮೂಲಗಳು",
+                "landsat_title": "ಲ್ಯಾಂಡ್ಸ್ಯಾಟ್ ಕಾರ್ಯಕ್ರಮ",
+                "landsat_desc": "ಭೂಮಿಯ ಉಪಗ್ರಹ ಚಿತ್ರಗಳನ್ನು ಸಂಗ್ರಹಿಸಲು ಅತ್ಯಂತ ದೀರ್ಘಕಾಲದ ಉದ್ಯಮ, 1972 ರಿಂದ ಜಾಗತಿಕ ಭೂಮಿ ಚಿತ್ರಣವನ್ನು ಒದಗಿಸುತ್ತದೆ.",
+                "modis_title": "ಮೋಡಿಸ್",
+                "modis_desc": "ಮಾಡರೇಟ್ ರೆಸಲ್ಯೂಶನ್ ಇಮೇಜಿಂಗ್ ಸ್ಪೆಕ್ಟ್ರೋರಾಡಿಯೋಮೀಟರ್ ಸಸ್ಯಸಂಪತ್ತು ಮೇಲ್ವಿಚಾರಣೆಗಾಗಿ ಹೆಚ್ಚಿನ-ಸಮಯ-ರೆಸಲ್ಯೂಶನ್ ಚಿತ್ರಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ.",
+                "sentinel_title": "ಸೆಂಟಿನೆಲ್-2",
+                "sentinel_desc": "ಯುರೋಪಿಯನ್ ಕೋಪರ್ನಿಕಸ್ ಕಾರ್ಯಕ್ರಮದ ಭಾಗ, ನಾಸಾ ಮೂಲಕ ಪ್ರವೇಶಿಸಬಹುದಾದ ಡೇಟಾವನ್ನು ಹೊಂದಿದೆ, ಹೆಚ್ಚಿನ ರೆಸಲ್ಯೂಶನ್ ಆಪ್ಟಿಕಲ್ ಚಿತ್ರಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ.",
+                "specs_title": "ಪ್ರಮುಖ ವಿವರಗಳು",
+                "spec1": "30m ಸ್ಥಳಿಕ ರೆಸಲ್ಯೂಶನ್",
+                "spec2": "16-ದಿನ ಮರುಭೇಟಿ ಸಮಯ",
+                "spec3": "ಬಹು-ವರ್ಣಪಟಲ ಬ್ಯಾಂಡ್ಗಳು",
+                "spec4": "ಜಾಗತಿಕ ವ್ಯಾಪ್ತಿ",
+                "modis_spec1": "250m-1km ರೆಸಲ್ಯೂಶನ್",
+                "modis_spec2": "ದೈನಂದಿನ ಮರುಭೇಟಿ ಸಮಯ",
+                "modis_spec3": "36 ವರ್ಣಪಟಲ ಬ್ಯಾಂಡ್ಗಳು",
+                "modis_spec4": "ಸಮಗ್ರ ಜಾಗತಿಕ ಡೇಟಾ",
+                "sentinel_spec1": "10m-60m ರೆಸಲ್ಯೂಶನ್",
+                "sentinel_spec2": "5-ದಿನ ಮರುಭೇಟಿ ಸಮಯ",
+                "sentinel_spec3": "13 ವರ್ಣಪಟಲ ಬ್ಯಾಂಡ್ಗಳು",
+                "sentinel_spec4": "ಪ್ರತಿ 5 ದಿನಗಳಿಗೊಮ್ಮೆ ಜಾಗತಿಕ ವ್ಯಾಪ್ತಿ",
+                "access_btn": "ಡೇಟಾವನ್ನು ಪ್ರವೇಶಿಸಿ",
+                
+                // Applications
+                "applications_title": "ಕೃಷಿ ಅನ್ವಯಗಳು",
+                "tab_crop": "ಬೆಳೆ ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆ",
+                "tab_irrigation": "ನೀರಾವರಿ ನಿರ್ವಹಣೆ",
+                "tab_yield": "ಇಳುವರಿ ಮುನ್ಸೂಚನೆ",
+                "tab_soil": "ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣೆ",
+                "app1_title": "NDVI ವಿಶ್ಲೇಷಣೆ",
+                "app1_desc": "ಸಾಮಾನ್ಯೀಕರಿಸಿದ ವ್ಯತ್ಯಾಸ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ (NDVI) ಸಸ್ಯ ಆರೋಗ್ಯ ಮತ್ತು ಸಾಂದ್ರತೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಹತ್ತಿರ-ಇನ್ಫ್ರಾರೆಡ್ ಮತ್ತು ಕೆಂಪು ಬೆಳಕನ್ನು ಬಳಸುತ್ತದೆ. ಆರೋಗ್ಯಕರ ಸಸ್ಯಸಂಪತ್ತು ಹೆಚ್ಚು ಹತ್ತಿರ-ಇನ್ಫ್ರಾರೆಡ್ ಬೆಳಕನ್ನು ಪ್ರತಿಫಲಿಸುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚು ಕೆಂಪು ಬೆಳಕನ್ನು ಹೀರಿಕೊಳ್ಳುತ್ತದೆ.",
+                "app2_title": "ಸ್ಟ್ರೆಸ್ ಡಿಟೆಕ್ಷನ್",
+                "app2_desc": "ದೃಶ್ಯಮಾನ ಚಿಹ್ನೆಗಳು ಕಾಣಿಸಿಕೊಳ್ಳುವ ಮೊದಲೇ ಬೆಳೆ ಸ್ಟ್ರೆಸ್ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಿ. ಆರಂಭಿಕ ಪತ್ತೆಹಚ್ಚುವಿಕೆ ಗುರಿ ಹಸ್ತಕ್ಷೇಪಗಳನ್ನು ಅನುಮತಿಸುತ್ತದೆ, ಇನ್ಪುಟ್ ವೆಚ್ಚಗಳು ಮತ್ತು ಸಂಭಾವ್ಯ ಇಳುವರಿ ನಷ್ಟವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.",
+                "app3_title": "ಜೋನಲ್ ಮ್ಯಾಪಿಂಗ್",
+                "app3_desc": "ಸಸ್ಯಸಂಪತ್ತಿನ ಚೈತನ್ಯದ ಆಧಾರದ ಮೇಲೆ ನಿರ್ವಹಣಾ ವಲಯಗಳನ್ನು ರಚಿಸಿ, ರಾಸಾಯನಿಕ ಗೊಬ್ಬರ ಮತ್ತು ಕೀಟನಾಶಕಗಳಂತಹ ಇನ್ಪುಟ್ಗಳ ವೇರಿಯಬಲ್ ರೇಟ್ ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಅನುಮತಿಸುತ್ತದೆ.",
+                "app4_title": "ಮಣ್ಣಿನ ಈರಿಕೆ",
+                "app4_desc": "ನೀರಾವರಿ ಶೆಡ್ಯೂಲಿಂಗ್ ಮತ್ತು ನೀರಿನ ಬಳಕೆಯನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುವ ಫೀಲ್ಡ್ಗಳಾದ್ಯಂತ ಮಣ್ಣಿನ ಈರಿಕೆ ಮಟ್ಟಗಳನ್ನು ಅಂದಾಜು ಮಾಡಲು ಉಪಗ್ರಹ ಡೇಟಾವನ್ನು ಬಳಸಿ.",
+                "app5_title": "ಇವಾಪೋಟ್ರಾನ್ಸ್ಪಿರೇಷನ್",
+                "app5_desc": "ಬೆಳೆ ನೀರಿನ ಅವಶ್ಯಕತೆಗಳನ್ನು ನಿರ್ಧರಿಸಲು ಮತ್ತು ನೀರಾವರಿ ದಕ್ಷತೆಯನ್ನು ಸುಧಾರಿಸಲು ಇವಾಪೋಟ್ರಾನ್ಸ್ಪಿರೇಷನ್ ದರಗಳನ್ನು ಅಳೆಯಿರಿ.",
+                "app6_title": "ನೀರಿನ ಸ್ಟ್ರೆಸ್",
+                "app6_desc": "ಗುರಿ ನೀರಾವರಿಗಾಗಿ ನೀರಿನ ಸ್ಟ್ರೆಸ್ ಅನುಭವಿಸುವ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಿ, ನೀರಿನ ವ್ಯರ್ಥ ಮತ್ತು ಶಕ್ತಿ ವೆಚ್ಚಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.",
+                "app7_title": "ಪ್ರಿಡಿಕ್ಟಿವ್ ಮಾಡೆಲಿಂಗ್",
+                "app7_desc": "ಖಚಿತವಾದ ಇಳುವರಿ ಮುನ್ಸೂಚನೆ ಮಾದರಿಗಳನ್ನು ರಚಿಸಲು ಉಪಗ್ರಹ ಡೇಟಾವನ್ನು ಹವಾಮಾನ ಮಾಹಿತಿ ಮತ್ತು ಐತಿಹಾಸಿಕ ಇಳುವರಿಗಳೊಂದಿಗೆ ಸಂಯೋಜಿಸಿ.",
+                "app8_title": "ಗ್ರೋತ್ ಸ್ಟೇಜ್ ಟ್ರ್ಯಾಕಿಂಗ್",
+                "app8_desc": "ಐತಿಹಾಸಿಕ ಸರಾಸರಿಗಳೊಂದಿಗೆ ಪ್ರಗತಿಯನ್ನು ಹೋಲಿಸಿ, ಸೀಜನ್ ಮೂಲಕ ಬೆಳೆ ಅಭಿವೃದ್ಧಿಯನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ ಮತ್ತು ಸಂಭಾವ್ಯ ಸಮಸ್ಯೆಗಳನ್ನು ಗುರುತಿಸಿ.",
+                "app9_title": "ಬಯೋಮಾಸ್ ಎಸ್ಟಿಮೇಷನ್",
+                "app9_desc": "ಸಂಭಾವ್ಯ ಇಳುವರಿಯ ಪ್ರಮುಖ ಸೂಚಕವಾದ ಬಯೋಮಾಸ್ ಸಂಚಯನವನ್ನು ಅಂದಾಜು ಮಾಡಲು ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳನ್ನು ಬಳಸಿ.",
+                "app10_title": "ಮಣ್ಣಿನ ಸಂಯೋಜನೆ",
+                "app10_desc": "ಮೆರಗು ನಿರ್ವಹಣಾ ನಿರ್ಧಾರಗಳಿಗಾಗಿ ಫೀಲ್ಡ್ಗಳಾದ್ಯಂತ ಮಣ್ಣಿನ ಪ್ರಕಾರಗಳು ಮತ್ತು ಸಂಯೋಜನೆ ಬದಲಾವಣೆಗಳನ್ನು ಮ್ಯಾಪ್ ಮಾಡಲು ಉಪಗ್ರಹ ಡೇಟಾವನ್ನು ವಿಶ್ಲೇಷಿಸಿ.",
+                "app11_title": "ಡ್ರೌಟ್ ಇಂಪ್ಯಾಕ್ಟ್",
+                "app11_desc": "ಕಾಲಾನಂತರದಲ್ಲಿ ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಮತ್ತು ಬೆಳೆ ಉತ್ಪಾದಕತೆಯ ಮೇಲೆ ಡ್ರೌಟ್ ಪರಿಸ್ಥಿತಿಗಳು ಮತ್ತು ಅವುಗಳ ಪ್ರಭಾವವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಿ.",
+                "app12_title": "ಎರೋಷನ್ ಮಾನಿಟರಿಂಗ್",
+                "app12_desc": "ಮಣ್ಣಿನ ಅರೆತೆ ಮಾದರಿಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ ಮತ್ತು ದುರ್ಬಲ ಪ್ರದೇಶಗಳಲ್ಲಿ ಸಂರಕ್ಷಣಾ ಅಭ್ಯಾಸಗಳನ್ನು ಜಾರಿಗೊಳಿಸಿ.",
+                
+                // Data Access
+                "access_title": "ನಾಸಾ ಉಪಗ್ರಹ ಡೇಟಾವನ್ನು ಹೇಗೆ ಪ್ರವೇಶಿಸುವುದು",
+                "access_desc": "ನಾಸಾ ಅದರ ಭೂಮಿ ವೀಕ್ಷಣಾ ಡೇಟಾವನ್ನು ಹಲವಾರು ವೇದಿಕೆಗಳ ಮೂಲಕ ಉಚಿತ ಮತ್ತು ತೆರೆದ ಪ್ರವೇಶವನ್ನು ಒದಗಿಸುತ್ತದೆ:",
+                "access1_title": "ನಾಸಾ ಅರ್ಥಡೇಟಾ ಸರ್ಚ್",
+                "access1_desc": "ನಾಸಾ ಅರ್ಥ್ ಸೈನ್ಸ್ ಡೇಟಾವನ್ನು ಕಂಡುಹಿಡಿಯಲು, ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾಡಲು ಮತ್ತು ಪ್ರವೇಶಿಸಲು ಸಮಗ್ರ ಸಾಧನ",
+                "access2_title": "ಕ್ರಾಪ್ ಎಕ್ಸ್ಪ್ಲೋರರ್",
+                "access2_desc": "ರೈತರು ಮತ್ತು ಕೃಷಿ ವಿಜ್ಞಾನಿಗಳಿಗಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ಉಪಕರಣಗಳೊಂದಿಗೆ ಕೃಷಿ ಡೇಟಾಗಾಗಿ ವಿಶೇಷೀಕೃತ ಪೋರ್ಟಲ್",
+                "access3_title": "API ಪ್ರವೇಶ",
+                "access3_desc": "ಕಸ್ಟಮ್ ಅಪ್ಲಿಕೇಶನ್ಗಳನ್ನು ನಿರ್ಮಿಸುವ ಡೆವಲಪರ್‌ಗಳಿಗೆ ನಾಸಾ ಡೇಟಾಕು ಪ್ರೋಗ್ರಾಮೇಟಿಕ್ ಪ್ರವೇಶ",
+                "explore_btn": "ಅನ್ವೇಷಿಸಿ",
+                
+                // Footer
+                "footer_title": "ನಾಸಾ ಫಾರ್ಮ್ ನ್ಯಾವಿಗೇಟರ್ಸ್",
+                "footer_desc": "ಕೃಷಿ ಪದ್ಧತಿಗಳನ್ನು ಮುಂದುವರಿಸಲು ಮತ್ತು ವಿಶ್ವದಾದ್ಯಂತ ರೈತರಿಗೆ ಬೆಂಬಲ ನೀಡಲು ನಾಸಾದ ಭೂಮಿ ವೀಕ್ಷಣೆ ಡೇಟಾವನ್ನು ಬಳಸಿಕೊಳ್ಳುವುದು.",
+                "footer_links": "ತ್ವರಿತ ಲಿಂಕ್ಗಳು",
+                "footer_data": "ಡೇಟಾ ಮೂಲಗಳು",
+                "footer_tools": "ಫಾರ್ಮ್ ಉಪಕರಣಗಳು",
+                "footer_tutorials": "ಟ್ಯುಟೋರಿಯಲ್ಗಳು",
+                "footer_cases": "ಕೇಸ್ ಸ್ಟಡೀಸ್",
+                "footer_contact": "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ"
+            },
+            ml: {
+                // Navigation
+                "nav_home": "ഹോം",
+                "nav_satellite": "ഉപഗ്രഹ ചിത്രങ്ങൾ",
+                "nav_climate": "കാലാവസ്ഥാ ഡേറ്റ",
+                "nav_tools": "ഉപകരണങ്ങൾ",
+                "nav_cases": "കേസ് പഠനങ്ങൾ",
+                "nav_learn": "പഠിക്കുക",
+                
+                // Hero section
+                "hero_title": "കൃഷിക്കുള്ള ഉപഗ്രഹ ചിത്രങ്ങൾ",
+                "hero_desc": "പയർ ആരോഗ്യം നിരീക്ഷിക്കാനും, വിഭവങ്ങൾ ഒപ്റ്റിമൈസ് ചെയ്യാനും, വിളവ് വർദ്ധിപ്പിക്കാനും നാസയുടെ ഭൂനിരീക്ഷണ ഉപഗ്രഹങ്ങളുടെ ശക്തി ഉപയോഗിക്കുക.",
+                "hero_btn1": "ഡേറ്റാ സ്രോതസ്സുകൾ പര്യവേക്ഷണം ചെയ്യുക",
+                "hero_btn2": "ആപ്ലിക്കേഷനുകൾ കാണുക",
+                
+                // Data Sources
+                "sources_title": "നാസ ഉപഗ്രഹ ഡേറ്റാ സ്രോതസ്സുകൾ",
+                "landsat_title": "ലാൻഡ്സാറ്റ് പ്രോഗ്രാം",
+                "landsat_desc": "ഭൂമിയുടെ ഉപഗ്രഹ ചിത്രങ്ങൾ ഏറ്റെടുക്കുന്നതിനുള്ള ഏറ്റവും നീണ്ടകാല എന്റർപ്രൈസ്, 1972 മുതൽ ആഗോള ഭൂമി ഇമേജിംഗ് നൽകുന്നു.",
+                "modis_title": "മോഡിസ്",
+                "modis_desc": "മോഡറേറ്റ് റെസല്യൂഷൻ ഇമേജിംഗ് സ്പെക്ട്രോറേഡിയോമീറ്റർ സസ്യസമ്പത്ത് നിരീക്ഷണത്തിനായി ഉയർന്ന-സമയ-റെസല്യൂഷൻ ചിത്രങ്ങൾ നൽകുന്നു.",
+                "sentinel_title": "സെന്റിനൽ-2",
+                "sentinel_desc": "യൂറോപ്യൻ കോപർനിക്കസ് പ്രോഗ്രാമിന്റെ ഭാഗം, നാസ വഴി ആക്‌സസ് ചെയ്യാവുന്ന ഡേറ്റ ഉപയോഗിച്ച്, ഉയർന്ന റെസല്യൂഷൻ ഒപ്റ്റിക്കൽ ചിത്രങ്ങൾ നൽകുന്നു.",
+                "specs_title": "പ്രധാന സവിശേഷതകൾ",
+                "spec1": "30m സ്പേഷ്യൽ റെസല്യൂഷൻ",
+                "spec2": "16-ദിവസം വീണ്ടും സന്ദർശിക്കൽ സമയം",
+                "spec3": "മൾട്ടി-സ്പെക്ട്രൽ ബാൻഡുകൾ",
+                "spec4": "ആഗോള കവറേജ്",
+                "modis_spec1": "250m-1km റെസല്യൂഷൻ",
+                "modis_spec2": "ദൈനംദിന വീണ്ടും സന്ദർശിക്കൽ സമയം",
+                "modis_spec3": "36 സ്പെക്ട്രൽ ബാൻഡുകൾ",
+                "modis_spec4": "സമഗ്രമായ ആഗോള ഡേറ്റ",
+                "sentinel_spec1": "10m-60m റെസല്യൂഷൻ",
+                "sentinel_spec2": "5-ദിവസം വീണ്ടും സന്ദർശിക്കൽ സമയം",
+                "sentinel_spec3": "13 സ്പെക്ട്രൽ ബാൻഡുകൾ",
+                "sentinel_spec4": "ഓരോ 5 ദിവസത്തിലും ആഗോള കവറേജ്",
+                "access_btn": "ഡേറ്റ ആക്‌സസ് ചെയ്യുക",
+                
+                // Applications
+                "applications_title": "കാർഷിക ആപ്ലിക്കേഷനുകൾ",
+                "tab_crop": "പയർ ആരോഗ്യ നിരീക്ഷണം",
+                "tab_irrigation": "ജലസേചന മാനേജ്മെന്റ്",
+                "tab_yield": "വിളവ് പ്രവചനം",
+                "tab_soil": "മണ്ണ് വിശകലനം",
+                "app1_title": "NDVI വിശകലനം",
+                "app1_desc": "സാധാരണീകരിച്ച വ്യത്യാസ സസ്യസൂചിക (NDVI) സസ്യ ആരോഗ്യവും സാന്ദ്രതയും വിലയിരുത്താൻ അടുത്ത-ഇൻഫ്രാറെഡ്, ചുവപ്പ് വെളിച്ചം എന്നിവ ഉപയോഗിക്കുന്നു. ആരോഗ്യകരമായ സസ്യസമ്പത്ത് കൂടുതൽ അടുത്ത-ഇൻഫ്രാറെഡ് വെളിച്ചം പ്രതിഫലിപ്പിക്കുകയും കൂടുതൽ ചുവപ്പ് വെളിച്ചം ആഗിരണം ചെയ്യുകയും ചെയ്യുന്നു.",
+                "app2_title": "സ്ട്രെസ് ഡിറ്റക്ഷൻ",
+                "app2_desc": "ദൃശ്യമാകുന്ന അടയാളങ്ങൾ കാണുന്നതിന് മുമ്പ് പയർ സ്ട്രെസ് പ്രദേശങ്ങൾ തിരിച്ചറിയുക. ആദ്യകാല കണ്ടെത്തൽ ലക്ഷ്യം ഇടപെടലുകൾ അനുവദിക്കുന്നു, ഇൻപുട്ട് ചെലവുകളും സാധ്യതയുള്ള വിളവ് നഷ്ടവും കുറയ്ക്കുന്നു.",
+                "app3_title": "സോണൽ മാപ്പിംഗ്",
+                "app3_desc": "സസ്യശക്തിയെ അടിസ്ഥാനമാക്കി മാനേജ്മെന്റ് സോണുകൾ സൃഷ്ടിക്കുക, രാസവളങ്ങൾ, കീടനാശിനികൾ തുടങ്ങിയ ഇൻപുട്ടുകളുടെ വേരിയബിൾ റേറ്റ് അപ്ലിക്കേഷൻ അനുവദിക്കുന്നു.",
+                "app4_title": "മണ്ണിൽ ഈർപ്പം",
+                "app4_desc": "ജലസേചന ഷെഡ്യൂളിംഗും ജല ഉപയോഗവും ഒപ്റ്റിമൈസ് ചെയ്യാൻ സഹായിക്കുന്ന ഫീൽഡുകളിലുടനീളം മണ്ണിൽ ഈർപ്പം ലെവലുകൾ കണക്കാക്കാൻ ഉപഗ്രഹ ഡേറ്റ ഉപയോഗിക്കുക.",
+                "app5_title": "ഇവാപോട്രാൻസ്പിറേഷൻ",
+                "app5_desc": "പയർ ജല ആവശ്യകതകൾ നിർണ്ണയിക്കാനും ജലസേചന കാര്യക്ഷമത മെച്ചപ്പെടുത്താനും ഇവാപോട്രാൻസ്പിറേഷൻ നിരക്കുകൾ അളക്കുക.",
+                "app6_title": "ജല സമ്മർദ്ദം",
+                "app6_desc": "ലക്ഷ്യം ജലസേചനത്തിനായി ജല സമ്മർദ്ദം അനുഭവിക്കുന്ന പ്രദേശങ്ങൾ തിരിച്ചറിയുക, ജല മാലിന്യവും ഊർജ്ജ ചെലവുകളും കുറയ്ക്കുക.",
+                "app7_title": "പ്രെഡിക്റ്റീവ് മോഡലിംഗ്",
+                "app7_desc": "കൃത്യമായ വിളവ് പ്രവചന മോഡലുകൾ സൃഷ്ടിക്കാൻ ഉപഗ്രഹ ഡേറ്റ കാലാവസ്ഥാ വിവരങ്ങളും ചരിത്രപരമായ വിളവുകളും സംയോജിപ്പിക്കുക.",
+                "app8_title": "വളർച്ചാ ഘട്ടം ട്രാക്കിംഗ്",
+                "app8_desc": "ചരിത്രപരമായ ശരാശരികളുമായി പുരോഗതി താരതമ്യം ചെയ്ത് സീസണിൽ പയർ വികസനം നിരീക്ഷിക്കുക, സാധ്യമായ പ്രശ്നങ്ങൾ തിരിച്ചറിയുക.",
+                "app9_title": "ബയോമാസ് എസ്റ്റിമേഷൻ",
+                "app9_desc": "സാധ്യതയുള്ള വിളവിന്റെ പ്രധാന സൂചകമായ ബയോമാസ് സഞ്ചയനം കണക്കാക്കാൻ സസ്യസൂചികകൾ ഉപയോഗിക്കുക.",
+                "app10_title": "മണ്ണ് കോമ്പോസിഷൻ",
+                "app10_desc": "മെച്ചപ്പെട്ട മാനേജ്മെന്റ് തീരുമാനങ്ങൾക്കായി ഫീൽഡുകളിലുടനീളം മണ്ണ് തരങ്ങളും കോമ്പോസിഷൻ വ്യതിയാനങ്ങളും മാപ്പ് ചെയ്യാൻ ഉപഗ്രഹ ഡേറ്റ വിശകലനം ചെയ്യുക.",
+                "app11_title": "വരൾച്ച ആഘാതം",
+                "app11_desc": "കാലക്രമേണ മണ്ണ് ആരോഗ്യത്തിലും പയർ ഉത്പാദനക്ഷമതയിലും വരൾച്ച സാഹചര്യങ്ങളും അവയുടെ ആഘാതവും വിലയിരുത്തുക.",
+                "app12_title": "അപരദനം നിരീക്ഷണം",
+                "app12_desc": "മണ്ണ് അപരദനം പാറ്റേണുകൾ ട്രാക്ക് ചെയ്യുക, ദുർബലമായ പ്രദേശങ്ങളിൽ സംരക്ഷണ പ്രക്ടീസുകൾ നടപ്പിലാക്കുക.",
+                
+                // Data Access
+                "access_title": "നാസ ഉപഗ്രഹ ഡേറ്റ എങ്ങനെ ആക്‌സസ് ചെയ്യാം",
+                "access_desc": "നാസ അതിന്റെ ഭൂനിരീക്ഷണ ഡേറ്റ നിരവധി പ്ലാറ്റ്ഫോമുകൾ വഴി സൗജന്യവും ഓപ്പണും ആക്‌സസ് നൽകുന്നു:",
+                "access1_title": "നാസ എർത്ത്ഡാറ്റ സർച്ച്",
+                "access1_desc": "നാസ എർത്ത് സയൻസ് ഡേറ്റ കണ്ടെത്താനും, പ്രിവ്യൂ ചെയ്യാനും, ആക്‌സസ് ചെയ്യാനുമുള്ള സമഗ്രമായ ടൂൾ",
+                "access2_title": "ക്രോപ് എക്സ്പ്ലോറർ",
+                "access2_desc": "കർഷകർക്കും കാർഷിക ശാസ്ത്രജ്ഞർക്കും വേണ്ടി രൂപകൽപ്പന ചെയ്ത ഉപകരണങ്ങളുള്ള കാർഷിക ഡേറ്റയ്ക്കുള്ള സ്പെഷ്യലൈസ്ഡ് പോർട്ടൽ",
+                "access3_title": "API ആക്‌സസ്",
+                "access3_desc": "കസ്റ്റം ആപ്ലിക്കേഷനുകൾ നിർമ്മിക്കുന്ന ഡെവലപ്പർമാർക്ക് നാസ ഡേറ്റയിലേക്കുള്ള പ്രോഗ്രാമാറ്റിക് ആക്‌സസ്",
+                "explore_btn": "പര്യവേക്ഷണം ചെയ്യുക",
+                
+                // Footer
+                "footer_title": "നാസ ഫാം നാവിഗേറ്റർസ്",
+                "footer_desc": "കാർഷിക രീതികൾ മുന്നോട്ട് കൊണ്ടുപോകാനും ലോകമെമ്പാടുമുള്ള കർഷകരെ പിന്തുണയ്ക്കാനും നാസയുടെ ഭൂമി നിരീക്ഷണ ഡേറ്റ ഉപയോഗിക്കുന്നു.",
+                "footer_links": "ദ്രുത ലിങ്കുകൾ",
+                "footer_data": "ഡേറ്റാ സ്രോതസ്സുകൾ",
+                "footer_tools": "ഫാം ഉപകരണങ്ങൾ",
+                "footer_tutorials": "ട്യൂട്ടോറിയലുകൾ",
+                "footer_cases": "കേസ് പഠനങ്ങൾ",
+                "footer_contact": "ഞങ്ങളെ ബന്ധപ്പെടുക"
+            },
+            hi: {
+                // Navigation
+                "nav_home": "होम",
+                "nav_satellite": "सैटेलाइट इमेजरी",
+                "nav_climate": "जलवायु डेटा",
+                "nav_tools": "टूल्स",
+                "nav_cases": "केस स्टडीज",
+                "nav_learn": "सीखें",
+                
+                // Hero section
+                "hero_title": "कृषि के लिए सैटेलाइट इमेजरी",
+                "hero_desc": "फसल स्वास्थ्य की निगरानी करने, संसाधनों को अनुकूलित करने और उपज बढ़ाने के लिए नासा के अर्थ ऑब्जर्वेशन सैटेलाइट्स की शक्ति का उपयोग करें।",
+                "hero_btn1": "डेटा स्रोतों का अन्वेषण करें",
+                "hero_btn2": "एप्लिकेशन देखें",
+                
+                // Data Sources
+                "sources_title": "नासा सैटेलाइट डेटा स्रोत",
+                "landsat_title": "लैंडसैट प्रोग्राम",
+                "landsat_desc": "पृथ्वी की सैटेलाइट इमेजरी प्राप्त करने के लिए सबसे लंबे समय तक चलने वाला उद्यम, 1972 से वैश्विक भूमि इमेजिंग प्रदान कर रहा है।",
+                "modis_title": "मोडिस",
+                "modis_desc": "मॉडरेट रेजोल्यूशन इमेजिंग स्पेक्ट्रोराडियोमीटर वनस्पति निगरानी के लिए उच्च-अस्थायी-रेजोल्यूशन इमेजरी प्रदान करता है।",
+                "sentinel_title": "सेंटिनल-2",
+                "sentinel_desc": "यूरोपीय कोपरनिकस कार्यक्रम का हिस्सा, नासा के माध्यम से एक्सेस करने योग्य डेटा के साथ, उच्च रेजोल्यूशन ऑप्टिकल इमेजरी प्रदान करता है।",
+                "specs_title": "मुख्य विशिष्टताएं",
+                "spec1": "30m स्थानिक रेजोल्यूशन",
+                "spec2": "16-दिन पुनरीक्षण समय",
+                "spec3": "मल्टी-स्पेक्ट्रल बैंड",
+                "spec4": "वैश्विक कवरेज",
+                "modis_spec1": "250m-1km रेजोल्यूशन",
+                "modis_spec2": "दैनिक पुनरीक्षण समय",
+                "modis_spec3": "36 स्पेक्ट्रल बैंड",
+                "modis_spec4": "व्यापक वैश्विक डेटा",
+                "sentinel_spec1": "10m-60m रेजोल्यूशन",
+                "sentinel_spec2": "5-दिन पुनरीक्षण समय",
+                "sentinel_spec3": "13 स्पेक्ट्रल बैंड",
+                "sentinel_spec4": "हर 5 दिन में वैश्विक कवरेज",
+                "access_btn": "डेटा एक्सेस करें",
+                
+                // Applications
+                "applications_title": "कृषि अनुप्रयोग",
+                "tab_crop": "फसल स्वास्थ्य निगरानी",
+                "tab_irrigation": "सिंचाई प्रबंधन",
+                "tab_yield": "उपज पूर्वानुमान",
+                "tab_soil": "मृदा विश्लेषण",
+                "app1_title": "एनडीवीआई विश्लेषण",
+                "app1_desc": "सामान्यीकृत अंतर वनस्पति सूचकांक (एनडीवीआई) पौधों के स्वास्थ्य और घनत्व का आकलन करने के लिए नियर-इन्फ्रारेड और लाल प्रकाश का उपयोग करता है। स्वस्थ वनस्पति अधिक नियर-इन्फ्रारेड प्रकाश को प्रतिबिंबित करती है और अधिक लाल प्रकाश को अवशोषित करती है।",
+                "app2_title": "तनाव पहचान",
+                "app2_desc": "दृश्यमान संकेत दिखाई देने से पहले फसल तनाव के क्षेत्रों की पहचान करें। प्रारंभिक पहचान लक्षित हस्तक्षेपों की अनुमति देती है, इनपुट लागत और संभावित उपज हानि को कम करती है।",
+                "app3_title": "क्षेत्रीय मानचित्रण",
+                "app3_desc": "वनस्पति की मजबूती के आधार पर प्रबंधन क्षेत्र बनाएं, जो उर्वरकों और कीटनाशकों जैसे इनपुट्स के परिवर्तनीय दर अनुप्रयोग की अनुमति देता है।",
+                "app4_title": "मृदा नमी",
+                "app4_desc": "सिंचाई शेड्यूलिंग और जल उपयोग को अनुकूलित करने में मदद करने के लिए खेतों में मृदा नमी स्तरों का अनुमान लगाने के लिए सैटेलाइट डेटा का उपयोग करें।",
+                "app5_title": "वाष्पोत्सर्जन",
+                "app5_desc": "फसल की जल आवश्यकताओं को निर्धारित करने और सिंचाई दक्षता में सुधार करने के लिए वाष्पोत्सर्जन दरों को मापें।",
+                "app6_title": "जल तनाव",
+                "app6_desc": "लक्षित सिंचाई के लिए जल तनाव का अनुभव कर रहे क्षेत्रों की पहचान करें, जल बर्बादी और ऊर्जा लागत को कम करें।",
+                "app7_title": "पूर्वानुमान मॉडलिंग",
+                "app7_desc": "सटीक उपज पूर्वानुमान मॉडल बनाने के लिए सैटेलाइट डेटा को मौसम की जानकारी और ऐतिहासिक उपज के साथ जोड़ें।",
+                "app8_title": "विकास अवस्था ट्रैकिंग",
+                "app8_desc": "ऐतिहासिक औसत के साथ प्रगति की तुलना करते हुए मौसम के दौरान फसल विकास की निगरानी करें और संभावित मुद्दों की पहचान करें।",
+                "app9_title": "बायोमास अनुमान",
+                "app9_desc": "संभावित उपज के एक प्रमुख संकेतक बायोमास संचय का अनुमान लगाने के लिए वनस्पति सूचकांकों का उपयोग करें।",
+                "app10_title": "मृदा संरचना",
+                "app10_desc": "बेहतर प्रबंधन निर्णयों के लिए खेतों में मृदा प्रकारों और संरचना भिन्नताओं को मैप करने के लिए सैटेलाइट डेटा का विश्लेषण करें।",
+                "app11_title": "सूखा प्रभाव",
+                "app11_desc": "समय के साथ मृदा स्वास्थ्य और फसल उत्पादकता पर सूखे की स्थितियों और उनके प्रभाव का आकलन करें।",
+                "app12_title": "कटाव निगरानी",
+                "app12_desc": "मृदा कटाव पैटर्न को ट्रैक करें और कमजोर क्षेत्रों में संरक्षण प्रथाओं को लागू करें।",
+                
+                // Data Access
+                "access_title": "नासा सैटेलाइट डेटा कैसे एक्सेस करें",
+                "access_desc": "नासा कई प्लेटफार्मों के माध्यम से अपने अर्थ ऑब्जर्वेशन डेटा तक मुफ्त और खुली पहुंच प्रदान करता है:",
+                "access1_title": "नासा अर्थडेटा सर्च",
+                "access1_desc": "नासा अर्थ साइंस डेटा की खोज, पूर्वावलोकन और एक्सेस के लिए व्यापक उपकरण",
+                "access2_title": "क्रॉप एक्सप्लोरर",
+                "access2_desc": "किसानों और कृषि वैज्ञानिकों के लिए डिज़ाइन किए गए उपकरणों के साथ कृषि डेटा के लिए विशेष पोर्टल",
+                "access3_title": "एपीआई एक्सेस",
+                "access3_desc": "कस्टम एप्लिकेशन बनाने वाले डेवलपर्स के लिए नासा डेटा तक प्रोग्रामेटिक एक्सेस",
+                "explore_btn": "अन्वेषण करें",
+                
+                // Footer
+                "footer_title": "नासा फार्म नेविगेटर्स",
+                "footer_desc": "कृषि पद्धतियों को आगे बढ़ाने और दुनिया भर के किसानों का समर्थन करने के लिए नासा के अर्थ ऑब्जर्वेशन डेटा का उपयोग करना।",
+                "footer_links": "क्विक लिंक्स",
+                "footer_data": "डेटा स्रोत",
+                "footer_tools": "फार्म टूल्स",
+                "footer_tutorials": "ट्यूटोरियल",
+                "footer_cases": "केस स्टडीज",
+                "footer_contact": "हमसे संपर्क करें"
+            }
+        };
+
+        // Language management
+        let currentLang = 'en';
+
+        // Function to change language
+        function changeLanguage(lang) {
+            currentLang = lang;
+            
+            // Update all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update current language display
+            document.getElementById('currentLang').textContent = 
+                document.querySelector(`.language-dropdown a[data-lang="${lang}"]`).textContent;
+            
+            // Update active language in dropdown
+            document.querySelectorAll('.language-dropdown a').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('data-lang') === lang);
+            });
+            
+            // Close dropdown
+            document.getElementById('languageDropdown').classList.remove('show');
+            
+            // Save preference to localStorage
+            localStorage.setItem('preferredLang', lang);
+        }
+
+        // Initialize language on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for saved language preference
+            const savedLang = localStorage.getItem('preferredLang');
+            if (savedLang && translations[savedLang]) {
+                changeLanguage(savedLang);
+            }
+            
+            // Tab functionality for applications
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+            
+            // Simple animation for cards when they come into view
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all cards for animation
+            document.querySelectorAll('.satellite-card, .app-card, .access-card').forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+            
+            // Language dropdown functionality
+            document.getElementById('languageBtn').addEventListener('click', function() {
+                document.getElementById('languageDropdown').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.language-selector')) {
+                    document.getElementById('languageDropdown').classList.remove('show');
+                }
+            });
+            
+            // Language selection
+            document.querySelectorAll('.language-dropdown a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

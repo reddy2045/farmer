@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Soil Moisture Analysis</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        header {
+            background-color: #0b3d91;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #fc3d21;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f5f7fa;
+        }
+
+        .language-dropdown a.active {
+            background-color: #0b3d91;
+            color: white;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .map-container, .data-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .section-title {
+            padding: 1rem 1.5rem;
+            background-color: #0b3d91;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+
+        .location-info {
+            padding: 1rem 1.5rem;
+            background-color: #e8f4fd;
+            border-bottom: 1px solid #c5e1f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .coordinates {
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input, button {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #0b3d91;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #082b68;
+        }
+
+        .data-content {
+            padding: 1.5rem;
+        }
+
+        .soil-moisture-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .moisture-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .moisture-status {
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .moisture-optimal {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .moisture-moderate {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .moisture-low {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .indicator-label {
+            font-weight: 500;
+        }
+
+        .indicator-value {
+            font-weight: 600;
+            color: #0b3d91;
+        }
+
+        .image-container {
+            margin-top: 1.5rem;
+        }
+
+        .image-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+        .soil-moisture-map {
+            width: 100%;
+            height: 200px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(to right, #8B4513, #CDDC39, #2196F3);
+            margin-bottom: 0.5rem;
+        }
+
+        .color-scale {
+            display: flex;
+            height: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .color-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.25rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .chart-container {
+            margin-top: 1.5rem;
+            height: 200px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 0.5rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background-color: #0b3d91;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 20px;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .info-text {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .smap-info {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .smap-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+            display: flex;
+            align-items: center;
+        }
+
+        .smap-title i {
+            margin-right: 0.5rem;
+        }
+
+        .smap-description {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .smap-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background-color: #f5f7fa;
+            padding: 1.5rem;
+            border-radius: 4px;
+            border-left: 4px solid #0b3d91;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #0b3d91;
+        }
+
+        footer {
+            background-color: #0b3d91;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .upload-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .upload-container:hover {
+            border-color: #0b3d91;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text {
+            color: #666;
+        }
+
+        #uploadedImage {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                <li><a href="data explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title" data-translate="page_title">Soil Moisture Analysis with NASA SMAP</h1>
+        <p class="page-subtitle" data-translate="page_subtitle">Analyze soil moisture levels using NASA's Soil Moisture Active Passive (SMAP) mission data combined with your location and field images.</p>
+        
+        <div class="dashboard">
+            <div class="map-container">
+                <div class="section-title" data-translate="map_title">Select Location</div>
+                <div class="location-info">
+                    <div>
+                        <span data-translate="current_location">Current Location:</span>
+                        <span class="coordinates" id="coordinates">Acquiring location...</span>
+                    </div>
+                    <button id="useCurrentLocation" data-translate="use_current_location">Use Current Location</button>
+                </div>
+                <div id="map"></div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="dateRange" data-translate="date_label">Date Range:</label>
+                        <input type="date" id="dateRange" value="2023-07-15">
+                    </div>
+                    <div class="control-group">
+                        <label>&nbsp;</label>
+                        <button id="analyzeBtn" data-translate="analyze_btn">
+                            <span class="loading" id="analyzeLoading" style="display: none;"></span>
+                            <span id="analyzeText">Analyze Soil Moisture</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="upload-container" id="uploadContainer">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text" data-translate="upload_text">Upload Field Image for Analysis</div>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    <img id="uploadedImage" alt="Uploaded field image">
+                </div>
+            </div>
+            
+            <div class="data-container">
+                <div class="section-title" data-translate="results_title">Soil Moisture Analysis</div>
+                <div class="data-content">
+                    <div class="soil-moisture-display">
+                        <div class="moisture-value" id="moistureValue">--%</div>
+                        <div class="moisture-status" id="moistureStatus">No data</div>
+                    </div>
+                    
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="location">Location:</span>
+                        <span class="indicator-value" id="locationValue">Not selected</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="date">Date:</span>
+                        <span class="indicator-value" id="dateValue">--</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="soil_type">Soil Type:</span>
+                        <span class="indicator-value" id="soilTypeValue">--</span>
+                    </div>
+                    <div class="indicator">
+                        <span class="indicator-label" data-translate="crop_suitability">Crop Suitability:</span>
+                        <span class="indicator-value" id="cropSuitabilityValue">--</span>
+                    </div>
+                    
+                    <div class="image-container">
+                        <div class="image-title" data-translate="moisture_visualization">Soil Moisture Visualization</div>
+                        <div class="soil-moisture-map" id="soilMoistureMap">
+                            <!-- Soil moisture visualization will be drawn here -->
+                        </div>
+                        <div class="color-scale" id="colorScale">
+                            <!-- Color scale will be generated here -->
+                        </div>
+                        <div class="color-label">
+                            <span data-translate="dry">Dry</span>
+                            <span data-translate="optimal">Optimal</span>
+                            <span data-translate="saturated">Saturated</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container" id="trendChart">
+                        <div class="chart-bar" style="height: 40%">
+                            <div class="chart-label" data-translate="week1">Week 1</div>
+                        </div>
+                        <div class="chart-bar" style="height: 55%">
+                            <div class="chart-label" data-translate="week2">Week 2</div>
+                        </div>
+                        <div class="chart-bar" style="height: 70%">
+                            <div class="chart-label" data-translate="week3">Week 3</div>
+                        </div>
+                        <div class="chart-bar" style="height: 65%">
+                            <div class="chart-label" data-translate="week4">Week 4</div>
+                        </div>
+                        <div class="chart-bar" style="height: 50%">
+                            <div class="chart-label" data-translate="week5">Week 5</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-text" data-translate="info_text">
+                        <strong>About SMAP:</strong> NASA's Soil Moisture Active Passive (SMAP) mission provides high-resolution global measurements of soil moisture. This data helps farmers optimize irrigation, predict yields, and monitor drought conditions.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="smap-info">
+            <h2 class="smap-title">
+                <i class="fas fa-satellite"></i>
+                <span data-translate="smap_mission">NASA SMAP Mission</span>
+            </h2>
+            <p class="smap-description" data-translate="smap_description">
+                The Soil Moisture Active Passive (SMAP) mission is a NASA satellite that measures the amount of water in the top 5 cm of soil everywhere on Earth. It provides high-resolution global soil moisture maps every 2-3 days, helping scientists understand the water, energy, and carbon cycles.
+            </p>
+            
+            <div class="smap-features">
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature1_title">Global Coverage</h3>
+                    <p data-translate="feature1_desc">SMAP provides soil moisture measurements for the entire Earth's surface, including agricultural regions, forests, and grasslands.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature2_title">High Accuracy</h3>
+                    <p data-translate="feature2_desc">Combining active radar and passive radiometer measurements, SMAP achieves high accuracy in soil moisture estimation.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature3_title">Frequent Updates</h3>
+                    <p data-translate="feature3_desc">With a revisit time of 2-3 days, SMAP provides timely data for monitoring changes in soil moisture conditions.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature4_title">Agricultural Applications</h3>
+                    <p data-translate="feature4_desc">SMAP data helps farmers optimize irrigation, improve crop yields, and manage water resources more efficiently.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p data-translate="footer_text">NASA Farm Navigators - Empowering farmers with satellite data and analytics</p>
+            <p data-translate="copyright">© 2023 NASA Farm Navigators. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Sample SMAP data (in a real application, this would come from an API)
+        const smapData = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [78.9629, 20.5937]
+                    },
+                    "properties": {
+                        "soil_moisture": 0.32,
+                        "soil_type": "Loam",
+                        "date": "2023-07-15",
+                        "crop_suitability": "High"
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [77.2090, 28.6139]
+                    },
+                    "properties": {
+                        "soil_moisture": 0.25,
+                        "soil_type": "Sandy Loam",
+                        "date": "2023-07-15",
+                        "crop_suitability": "Medium"
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [72.8777, 19.0760]
+                    },
+                    "properties": {
+                        "soil_moisture": 0.18,
+                        "soil_type": "Clay",
+                        "date": "2023-07-15",
+                        "crop_suitability": "Low"
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [80.2707, 13.0827]
+                    },
+                    "properties": {
+                        "soil_moisture": 0.42,
+                        "soil_type": "Silt Loam",
+                        "date": "2023-07-15",
+                        "crop_suitability": "High"
+                    }
+                }
+            ]
+        };
+
+        // Initialize the map
+        const map = L.map('map').setView([20.5937, 78.9629], 5); // Center on India
+        
+        // Add a tile layer (using OpenStreetMap as base)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add a marker for the selected location
+        let marker = L.marker([20.5937, 78.9629]).addTo(map);
+        
+        // Update marker position on map click
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+        });
+        
+        // Function to update coordinates display
+        function updateCoordinates(lat, lng) {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            
+            // Store coordinates for analysis
+            window.currentLocation = { lat, lng };
+        }
+        
+        // Get current location
+        function getCurrentLocation() {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.innerHTML = '<span class="loading"></span>Locating...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Update map and marker
+                        map.setView([lat, lng], 12);
+                        marker.setLatLng([lat, lng]);
+                        
+                        // Update coordinates display
+                        updateCoordinates(lat, lng);
+                    },
+                    function(error) {
+                        console.error('Error getting location:', error);
+                        coordinatesElement.textContent = 'Unable to get location';
+                    }
+                );
+            } else {
+                coordinatesElement.textContent = 'Geolocation not supported';
+            }
+        }
+        
+        // Generate soil moisture visualization
+        function generateSoilMoistureMap(moistureValue) {
+            const soilMoistureMap = document.getElementById('soilMoistureMap');
+            const colorScale = document.getElementById('colorScale');
+            
+            // Clear previous content
+            soilMoistureMap.innerHTML = '';
+            colorScale.innerHTML = '';
+            
+            // Create canvas for visualization
+            const canvas = document.createElement('canvas');
+            canvas.width = soilMoistureMap.clientWidth;
+            canvas.height = soilMoistureMap.clientHeight;
+            soilMoistureMap.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Create a gradient based on moisture value
+            // Moisture ranges from 0 (dry) to 1 (saturated)
+            const normalizedValue = Math.max(0, Math.min(1, moistureValue));
+            
+            // Create a gradient from brown to blue based on moisture level
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            gradient.addColorStop(0, '#8B4513'); // Brown (dry)
+            gradient.addColorStop(0.5, '#CDDC39'); // Yellow-green (optimal)
+            gradient.addColorStop(1, '#2196F3'); // Blue (saturated)
+            
+            // Fill the canvas with the gradient
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add a marker for the current moisture value
+            const markerX = normalizedValue * canvas.width;
+            ctx.fillStyle = '#0b3d91';
+            ctx.beginPath();
+            ctx.arc(markerX, canvas.height / 2, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Create color scale
+            const colorStops = 10;
+            for (let i = 0; i < colorStops; i++) {
+                const colorBox = document.createElement('div');
+                const stopValue = i / (colorStops - 1);
+                
+                // Calculate color for this stop
+                let r, g, b;
+                if (stopValue < 0.5) {
+                    // Brown to yellow-green
+                    const t = stopValue * 2;
+                    r = Math.floor(139 + (205 - 139) * t);
+                    g = Math.floor(69 + (220 - 69) * t);
+                    b = Math.floor(19 + (57 - 19) * t);
+                } else {
+                    // Yellow-green to blue
+                    const t = (stopValue - 0.5) * 2;
+                    r = Math.floor(205 + (33 - 205) * t);
+                    g = Math.floor(220 + (150 - 220) * t);
+                    b = Math.floor(57 + (243 - 57) * t);
+                }
+                
+                colorBox.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+                colorBox.style.flex = '1';
+                colorBox.style.height = '100%';
+                colorScale.appendChild(colorBox);
+            }
+        }
+        
+        // Analyze soil moisture based on location
+        function analyzeSoilMoisture() {
+            if (!window.currentLocation) {
+                alert('Please select a location first');
+                return;
+            }
+            
+            // Show loading indicator
+            const analyzeLoading = document.getElementById('analyzeLoading');
+            const analyzeText = document.getElementById('analyzeText');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            analyzeLoading.style.display = 'inline-block';
+            analyzeText.textContent = 'Analyzing...';
+            analyzeBtn.disabled = true;
+            
+            // Simulate API call delay
+            setTimeout(function() {
+                // Find the closest SMAP data point
+                let closestPoint = null;
+                let minDistance = Infinity;
+                
+                smapData.features.forEach(feature => {
+                    const pointLng = feature.geometry.coordinates[0];
+                    const pointLat = feature.geometry.coordinates[1];
+                    
+                    const distance = Math.sqrt(
+                        Math.pow(pointLat - window.currentLocation.lat, 2) + 
+                        Math.pow(pointLng - window.currentLocation.lng, 2)
+                    );
+                    
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestPoint = feature;
+                    }
+                });
+                
+                if (closestPoint) {
+                    const moistureValue = closestPoint.properties.soil_moisture;
+                    const moisturePercent = Math.round(moistureValue * 100);
+                    
+                    // Update moisture value display
+                    document.getElementById('moistureValue').textContent = `${moisturePercent}%`;
+                    
+                    // Update moisture status
+                    const moistureStatus = document.getElementById('moistureStatus');
+                    if (moistureValue > 0.3) {
+                        moistureStatus.textContent = 'Optimal';
+                        moistureStatus.className = 'moisture-status moisture-optimal';
+                    } else if (moistureValue > 0.15) {
+                        moistureStatus.textContent = 'Moderate';
+                        moistureStatus.className = 'moisture-status moisture-moderate';
+                    } else {
+                        moistureStatus.textContent = 'Low';
+                        moistureStatus.className = 'moisture-status moisture-low';
+                    }
+                    
+                    // Update other indicators
+                    document.getElementById('locationValue').textContent = `${window.currentLocation.lat.toFixed(4)}, ${window.currentLocation.lng.toFixed(4)}`;
+                    document.getElementById('dateValue').textContent = document.getElementById('dateRange').value;
+                    document.getElementById('soilTypeValue').textContent = closestPoint.properties.soil_type;
+                    document.getElementById('cropSuitabilityValue').textContent = closestPoint.properties.crop_suitability;
+                    
+                    // Generate visualization
+                    generateSoilMoistureMap(moistureValue);
+                    
+                    // Update chart with random values
+                    const chartBars = document.querySelectorAll('.chart-bar');
+                    chartBars.forEach(bar => {
+                        const randomHeight = Math.floor(Math.random() * 60 + 20);
+                        bar.style.height = `${randomHeight}%`;
+                    });
+                }
+                
+                // Hide loading indicator
+                analyzeLoading.style.display = 'none';
+                analyzeText.textContent = 'Analyze Soil Moisture';
+                analyzeBtn.disabled = false;
+            }, 2000);
+        }
+        
+        // Handle image upload
+        document.getElementById('uploadContainer').addEventListener('click', function() {
+            document.getElementById('imageUpload').click();
+        });
+        
+        document.getElementById('imageUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const uploadedImage = document.getElementById('uploadedImage');
+                    uploadedImage.src = event.target.result;
+                    uploadedImage.style.display = 'block';
+                    
+                    // In a real application, you would send this image to a server for analysis
+                    // and integrate the results with the SMAP data
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Language translation functionality
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                page_title: "Soil Moisture Analysis with NASA SMAP",
+                page_subtitle: "Analyze soil moisture levels using NASA's Soil Moisture Active Passive (SMAP) mission data combined with your location and field images.",
+                map_title: "Select Location",
+                current_location: "Current Location:",
+                use_current_location: "Use Current Location",
+                date_label: "Date Range:",
+                analyze_btn: "Analyze Soil Moisture",
+                upload_text: "Upload Field Image for Analysis",
+                results_title: "Soil Moisture Analysis",
+                location: "Location:",
+                date: "Date:",
+                soil_type: "Soil Type:",
+                crop_suitability: "Crop Suitability:",
+                moisture_visualization: "Soil Moisture Visualization",
+                dry: "Dry",
+                optimal: "Optimal",
+                saturated: "Saturated",
+                week1: "Week 1",
+                week2: "Week 2",
+                week3: "Week 3",
+                week4: "Week 4",
+                week5: "Week 5",
+                info_text: "About SMAP: NASA's Soil Moisture Active Passive (SMAP) mission provides high-resolution global measurements of soil moisture. This data helps farmers optimize irrigation, predict yields, and monitor drought conditions.",
+                smap_mission: "NASA SMAP Mission",
+                smap_description: "The Soil Moisture Active Passive (SMAP) mission is a NASA satellite that measures the amount of water in the top 5 cm of soil everywhere on Earth. It provides high-resolution global soil moisture maps every 2-3 days, helping scientists understand the water, energy, and carbon cycles.",
+                feature1_title: "Global Coverage",
+                feature1_desc: "SMAP provides soil moisture measurements for the entire Earth's surface, including agricultural regions, forests, and grasslands.",
+                feature2_title: "High Accuracy",
+                feature2_desc: "Combining active radar and passive radiometer measurements, SMAP achieves high accuracy in soil moisture estimation.",
+                feature3_title: "Frequent Updates",
+                feature3_desc: "With a revisit time of 2-3 days, SMAP provides timely data for monitoring changes in soil moisture conditions.",
+                feature4_title: "Agricultural Applications",
+                feature4_desc: "SMAP data helps farmers optimize irrigation, improve crop yields, and manage water resources more efficiently.",
+                footer_text: "NASA Farm Navigators - Empowering farmers with satellite data and analytics",
+                copyright: "© 2023 NASA Farm Navigators. All rights reserved."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                page_title: "నాసా SMAP తో నేల తేమ విశ్లేషణ",
+                page_subtitle: "నాసా యొక్క సోయిల్ మోయిస్చర్ యాక్టివ్ పాసివ్ (SMAP) మిషన్ డేటాను మీ స్థానం మరియు ఫీల్డ్ ఇమేజీలతో కలపడం ద్వారా నేల తేమ స్థాయిలను విశ్లేషించండి.",
+                map_title: "స్థానాన్ని ఎంచుకోండి",
+                current_location: "ప్రస్తుత స్థానం:",
+                use_current_location: "ప్రస్తుత స్థానాన్ని ఉపయోగించండి",
+                date_label: "తేదీ పరిధి:",
+                analyze_btn: "నేల తేమను విశ్లేషించండి",
+                upload_text: "విశ్లేషణ కోసం ఫీల్డ్ ఇమేజీని అప్లోడ్ చేయండి",
+                results_title: "నేల తేమ విశ్లేషణ",
+                location: "స్థానం:",
+                date: "తేదీ:",
+                soil_type: "నేల రకం:",
+                crop_suitability: "పంట సూటబిలిటీ:",
+                moisture_visualization: "నేల తేమ విజువలైజేషన్",
+                dry: "పొడి",
+                optimal: "ఆప్టిమల్",
+                saturated: "సంతృప్త",
+                week1: "వారం 1",
+                week2: "వారం 2",
+                week3: "వారం 3",
+                week4: "వారం 4",
+                week5: "వారం 5",
+                info_text: "SMAP గురించి: నాసా యొక్క సోయిల్ మోయిస్చర్ యాక్టివ్ పాసివ్ (SMAP) మిషన్ నేల తేమ యొక్క హై-రెజల్యూషన్ గ్లోబల్ కొలతలను అందిస్తుంది. ఈ డేటా రైతులకు నీటిపారుదలను ఆప్టిమైజ్ చేయడానికి, దిగుబడిని అంచనా వేయడానికి మరియు కరువు పరిస్థితులను పర్యవేక్షించడానికి సహాయపడుతుంది.",
+                smap_mission: "నాసా SMAP మిషన్",
+                smap_description: "సోయిల్ మోయిస్చర్ యాక్టివ్ పాసివ్ (SMAP) మిషన్ అనేది భూమిపై ప్రతిచోటా టాప్ 5 సెం.మీ నేలలో నీటి మొత్తాన్ని కొలిచే నాసా ఉపగ్రహం. ఇది ప్రతి 2-3 రోజులకు హై-రెజల్యూషన్ గ్లోబల్ నేల తేమ మ్యాప్లను అందిస్తుంది, ఇది నీటి, శక్తి మరియు కార్బన్ చక్రాలను అర్థం చేసుకోవడంలో శాస్త్రవేత్తలకు సహాయపడుతుంది.",
+                feature1_title: "గ్లోబల్ కవరేజ్",
+                feature1_desc: "SMAP వ్యవసాయ ప్రాంతాలు, అడవులు మరియు గడ్డి భూములతో సహా మొత్తం భూమి ఉపరితలానికి నేల తేమ కొలతలను అందిస్తుంది.",
+                feature2_title: "హై అక్యూరసీ",
+                feature2_desc: "యాక్టివ్ రాడార్ మరియు పాసివ్ రేడియోమీటర్ కొలతలను కలపడం ద్వారా, SMAP నేల తేమ అంచనాలో హై అక్యూరసీని సాధించింది.",
+                feature3_title: "తరచుగా నవీకరణలు",
+                feature3_desc: "2-3 రోజుల రీవిజిట్ సమయంతో, SMAP నేల తేమ పరిస్థితులలో మార్పులను పర్యవేక్షించడానికి సకాలంలో డేటాను అందిస్తుంది.",
+                feature4_title: "వ్యవసాయ అనువర్తనాలు",
+                feature4_desc: "SMAP డేటా రైతులకు నీటిపారుదలను ఆప్టిమైజ్ చేయడంలో, పంట దిగుబడిని మెరుగుపరచడంలో మరియు నీటి వనరులను మరింత సమర్థవంతంగా నిర్వహించడంలో సహాయపడుతుంది.",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ - ఉపగ్రహ డేటా మరియు విశ్లేషణలతో రైతులను సశక్తీకరించడం",
+                copyright: "© 2023 నాసా ఫార్మ్ నావిగేటర్స్. అన్ని హక్కులు ప్రత్యేకించబడినవి."
+            }
+            // Additional languages would be added here following the same pattern
+        };
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageBtn = document.getElementById('languageBtn');
+            const currentLang = document.getElementById('currentLang');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageLinks = languageDropdown.querySelectorAll('a');
+            const useCurrentLocationBtn = document.getElementById('useCurrentLocation');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            // Set initial language
+            let currentLanguage = 'en';
+            
+            // Function to change language
+            function changeLanguage(lang) {
+                currentLanguage = lang;
+                currentLang.textContent = getLanguageName(lang);
+                
+                // Update active class in dropdown
+                languageLinks.forEach(link => {
+                    if (link.getAttribute('data-lang') === lang) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Update all translatable elements
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        element.textContent = translations[lang][key];
+                    }
+                });
+            }
+            
+            // Get language name for display
+            function getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    te: 'తెలుగు',
+                    ta: 'தமிழ்',
+                    kn: 'ಕನ್ನಡ',
+                    ml: 'മലയാളം',
+                    hi: 'हिन्दी'
+                };
+                return names[lang] || 'English';
+            }
+            
+            // Add click events to language links
+            languageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+            
+            // Get current location when button is clicked
+            useCurrentLocationBtn.addEventListener('click', getCurrentLocation);
+            
+            // Analyze soil moisture when button is clicked
+            analyzeBtn.addEventListener('click', analyzeSoilMoisture);
+            
+            // Initialize with current location
+            getCurrentLocation();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Climate Data</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #0b3d91;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #fc3d21;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0 1rem;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+        }
+
+        nav ul li a:hover {
+            color: #fc3d21;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .language-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            color: #333;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.8rem 1rem;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.2s;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f0f0f0;
+        }
+
+        .language-dropdown a.active {
+            background-color: #e6f0ff;
+            color: #0b3d91;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(135deg, #0b3d91, #1a6bc4);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .location-info {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .location-info p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .location-btn {
+            background-color: #fc3d21;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .location-btn:hover {
+            background-color: #e0351c;
+        }
+
+        .location-btn i {
+            font-size: 1.2rem;
+        }
+
+        .data-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .data-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .data-card h3 {
+            color: #0b3d91;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .data-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fc3d21;
+            margin: 1rem 0;
+        }
+
+        .data-unit {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .chart-container {
+            height: 200px;
+            margin-top: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .map-container {
+            height: 400px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            margin-top: 1rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10;
+            max-width: 300px;
+        }
+
+        .map-overlay h4 {
+            margin-bottom: 10px;
+            color: #0b3d91;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .location-details {
+            margin-bottom: 10px;
+        }
+
+        .location-detail-item {
+            display: flex;
+            margin-bottom: 5px;
+            padding: 5px 0;
+        }
+
+        .location-detail-label {
+            font-weight: bold;
+            min-width: 80px;
+            color: #0b3d91;
+        }
+
+        .location-detail-value {
+            color: #333;
+        }
+
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .farming-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .farming-section h2 {
+            color: #0b3d91;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .farming-recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .recommendation-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid #28a745;
+        }
+
+        .recommendation-card h4 {
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .recommendation-card p {
+            color: #555;
+        }
+
+        .crop-suggestion {
+            background-color: #e7f3ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .crop-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .crop-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .crop-info h4 {
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .crop-info p {
+            color: #555;
+        }
+
+        footer {
+            background-color: #0b3d91;
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .weather-forecast {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .forecast-day {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .forecast-day.active {
+            background-color: #e7f3ff;
+            border: 2px solid #0b3d91;
+        }
+
+        .forecast-date {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #0b3d91;
+        }
+
+        .forecast-icon {
+            font-size: 2rem;
+            margin: 0.5rem 0;
+            color: #1a6bc4;
+        }
+
+        .forecast-temp {
+            font-weight: bold;
+            color: #fc3d21;
+        }
+
+        .forecast-desc {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .rain-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .rain-probability {
+            font-weight: bold;
+            color: #1a6bc4;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            nav ul {
+                margin: 1rem 0;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav ul li {
+                margin: 0.5rem;
+            }
+
+            .data-section {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .crop-suggestion {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .map-container {
+                height: 300px;
+            }
+
+            .map-overlay {
+                max-width: 200px;
+                padding: 10px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home" data-translate="nav_home">Home</a></li>
+                <li><a href="data explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1 data-translate="hero_title">NASA Climate Data for Farmers</h1>
+            <p data-translate="hero_description">Access NASA's climate data for your location. Get temperature, precipitation, and farming recommendations based on real-time satellite data.</p>
+            
+            <div class="location-info">
+                <p data-translate="location_prompt">Click below to detect your location and view climate data</p>
+                <button class="location-btn" id="locationBtn">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span data-translate="detect_location">Detect My Location</span>
+                </button>
+                <div id="locationStatus" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+
+        <div id="climateData" style="display: none;">
+            <div class="data-section">
+                <div class="data-card">
+                    <h3><i class="fas fa-thermometer-half"></i> <span data-translate="temperature">Temperature</span></h3>
+                    <div class="data-value" id="temperatureValue">--</div>
+                    <div class="data-unit">°C</div>
+                    <div class="chart-container" id="temperatureChart">
+                        Temperature Chart Visualization
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h3><i class="fas fa-cloud-rain"></i> <span data-translate="precipitation">Precipitation</span></h3>
+                    <div class="data-value" id="precipitationValue">--</div>
+                    <div class="data-unit">mm</div>
+                    <div class="chart-container" id="precipitationChart">
+                        Precipitation Chart Visualization
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h3><i class="fas fa-tint"></i> <span data-translate="humidity">Humidity</span></h3>
+                    <div class="data-value" id="humidityValue">--</div>
+                    <div class="data-unit">%</div>
+                    <div class="chart-container" id="humidityChart">
+                        Humidity Chart Visualization
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h3><i class="fas fa-wind"></i> <span data-translate="wind_speed">Wind Speed</span></h3>
+                    <div class="data-value" id="windSpeedValue">--</div>
+                    <div class="data-unit">km/h</div>
+                    <div class="chart-container" id="windSpeedChart">
+                        Wind Speed Chart Visualization
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-card">
+                <h3><i class="fas fa-map"></i> <span data-translate="location_map">Your Location Map</span></h3>
+                <div class="map-container" id="mapContainer">
+                    <iframe 
+                        id="googleMap"
+                        width="100%" 
+                        height="100%" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    <div class="map-overlay">
+                        <h4>Location Details</h4>
+                        <div class="location-details">
+                            <div class="location-detail-item">
+                                <div class="location-detail-label">Country:</div>
+                                <div class="location-detail-value" id="countryValue">--</div>
+                            </div>
+                            <div class="location-detail-item">
+                                <div class="location-detail-label">State:</div>
+                                <div class="location-detail-value" id="stateValue">--</div>
+                            </div>
+                            <div class="location-detail-item">
+                                <div class="location-detail-label">District:</div>
+                                <div class="location-detail-value" id="districtValue">--</div>
+                            </div>
+                            <div class="location-detail-item">
+                                <div class="location-detail-label">Village/Town:</div>
+                                <div class="location-detail-value" id="villageValue">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-card">
+                <h3><i class="fas fa-calendar-alt"></i> <span data-translate="weather_forecast">7-Day Weather Forecast</span></h3>
+                <div class="weather-forecast" id="weatherForecast">
+                    <!-- Forecast days will be inserted here -->
+                </div>
+            </div>
+
+            <div class="farming-section">
+                <h2><i class="fas fa-seedling"></i> <span data-translate="farming_recommendations">Farming Recommendations</span></h2>
+                
+                <div class="farming-recommendations">
+                    <div class="recommendation-card">
+                        <h4 data-translate="irrigation_tips">Irrigation Tips</h4>
+                        <p id="irrigationContent">Based on current precipitation levels, we recommend reducing irrigation by 15% this week. Water in the early morning to minimize evaporation.</p>
+                    </div>
+                    
+                    <div class="recommendation-card">
+                        <h4 data-translate="soil_health">Soil Health</h4>
+                        <p id="soilContent">Current temperature and humidity are ideal for adding organic compost to improve soil structure and nutrient retention.</p>
+                    </div>
+                    
+                    <div class="recommendation-card">
+                        <h4 data-translate="pest_management">Pest Management</h4>
+                        <p id="pestContent">With current humidity levels, watch for fungal diseases. Consider applying organic fungicides as a preventive measure.</p>
+                    </div>
+                </div>
+                
+                <div class="crop-suggestion">
+                    <div class="crop-image">
+                        <img id="cropImage" src="https://images.unsplash.com/photo-1597848212624-e5d0e154a5c8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cmljZSUyMGNyb3B8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="Rice Crop">
+                    </div>
+                    <div class="crop-info">
+                        <h4 id="cropSuggestion">Recommended Crop: Rice</h4>
+                        <p id="cropExplanation">Based on your location's climate data, rice cultivation is highly recommended. The current temperature range and precipitation levels are ideal for rice growth during this season.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p data-translate="footer_text">NASA Farm Navigators &copy; 2023. Empowering farmers with NASA data.</p>
+    </footer>
+
+    <script>
+        // Language translation data
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                hero_title: "NASA Climate Data for Farmers",
+                hero_description: "Access NASA's climate data for your location. Get temperature, precipitation, and farming recommendations based on real-time satellite data.",
+                location_prompt: "Click below to detect your location and view climate data",
+                detect_location: "Detect My Location",
+                temperature: "Temperature",
+                precipitation: "Precipitation",
+                humidity: "Humidity",
+                wind_speed: "Wind Speed",
+                location_map: "Your Location Map",
+                weather_forecast: "7-Day Weather Forecast",
+                farming_recommendations: "Farming Recommendations",
+                irrigation_tips: "Irrigation Tips",
+                soil_health: "Soil Health",
+                pest_management: "Pest Management",
+                footer_text: "NASA Farm Navigators © 2023. Empowering farmers with NASA data."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                hero_title: "రైతుల కోసం నాసా వాతావరణ డేటా",
+                hero_description: "మీ స్థానానికి నాసా వాతావరణ డేటాను యాక్సెస్ చేయండి. రియల్-టైమ్ ఉపగ్రహ డేటా ఆధారంగా ఉష్ణోగ్రత, అవపాతం మరియు వ్యవసాయ సిఫార్సులను పొందండి.",
+                location_prompt: "మీ స్థానాన్ని గుర్తించడానికి మరియు వాతావరణ డేటాను చూడటానికి క్రింద క్లిక్ చేయండి",
+                detect_location: "నా స్థానాన్ని గుర్తించండి",
+                temperature: "ఉష్ణోగ్రత",
+                precipitation: "అవపాతం",
+                humidity: "తేమ",
+                wind_speed: "గాలి వేగం",
+                location_map: "మీ స్థానం మ్యాప్",
+                weather_forecast: "7-రోజుల వాతావరణ అంచనా",
+                farming_recommendations: "వ్యవసాయ సిఫార్సులు",
+                irrigation_tips: "నీటిపారుదల చిట్కాలు",
+                soil_health: "నేల ఆరోగ్యం",
+                pest_management: "కీటక నియంత్రణ",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ © 2023. నాసా డేటాతో రైతులను శక్తివంతం చేస్తోంది."
+            },
+            ta: {
+                nav_home: "முகப்பு",
+                nav_data: "தரவு ஆய்வு",
+                nav_tools: "கருவிகள்",
+                nav_crop: "பயிர் ஆரோக்கியம்",
+                nav_learn: "கற்றுக்கொள்ளுங்கள்",
+                nav_community: "சமூகம்",
+                hero_title: "விவசாயிகளுக்கான நாசா காலநிலை தரவு",
+                hero_description: "உங்கள் இடத்திற்கான நாசாவின் காலநிலை தரவை அணுகவும். நிகழ்நேர செயற்கைக்கோள் தரவுகளின் அடிப்படையில் வெப்பநிலை, மழைப்பொழிவு மற்றும் விவசாய பரிந்துரைகளைப் பெறவும்.",
+                location_prompt: "உங்கள் இடத்தைக் கண்டறிந்து காலநிலை தரவைக் காண கீழே கிளிக் செய்யவும்",
+                detect_location: "என் இடத்தைக் கண்டறியவும்",
+                temperature: "வெப்பநிலை",
+                precipitation: "மழைப்பொழிவு",
+                humidity: "ஈரப்பதம்",
+                wind_speed: "காற்றின் வேகம்",
+                location_map: "உங்கள் இடம் வரைபடம்",
+                weather_forecast: "7-நாள் வானிலை முன்னறிவிப்பு",
+                farming_recommendations: "விவசாய பரிந்துரைகள்",
+                irrigation_tips: "பாசன உதவிக்குறிப்புகள்",
+                soil_health: "மண் ஆரோக்கியம்",
+                pest_management: "பூச்சி கட்டுப்பாடு",
+                footer_text: "நாசா பண்ணை வழிகாட்டிகள் © 2023. நாசா தரவுகளுடன் விவசாயிகளை மேம்படுத்துகிறது."
+            }
+        };
+
+        // Current language
+        let currentLanguage = 'en';
+
+        // DOM elements
+        const languageBtn = document.getElementById('languageBtn');
+        const currentLangSpan = document.getElementById('currentLang');
+        const languageDropdown = document.getElementById('languageDropdown');
+        const languageLinks = document.querySelectorAll('.language-dropdown a');
+        const translatableElements = document.querySelectorAll('[data-translate]');
+        const locationBtn = document.getElementById('locationBtn');
+        const locationStatus = document.getElementById('locationStatus');
+        const climateData = document.getElementById('climateData');
+        const temperatureValue = document.getElementById('temperatureValue');
+        const precipitationValue = document.getElementById('precipitationValue');
+        const humidityValue = document.getElementById('humidityValue');
+        const windSpeedValue = document.getElementById('windSpeedValue');
+        const googleMap = document.getElementById('googleMap');
+        const countryValue = document.getElementById('countryValue');
+        const stateValue = document.getElementById('stateValue');
+        const districtValue = document.getElementById('districtValue');
+        const villageValue = document.getElementById('villageValue');
+        const weatherForecast = document.getElementById('weatherForecast');
+        const irrigationContent = document.getElementById('irrigationContent');
+        const soilContent = document.getElementById('soilContent');
+        const pestContent = document.getElementById('pestContent');
+        const cropImage = document.getElementById('cropImage');
+        const cropSuggestion = document.getElementById('cropSuggestion');
+        const cropExplanation = document.getElementById('cropExplanation');
+
+        // Language switching functionality
+        languageLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const lang = link.getAttribute('data-lang');
+                
+                // Update active language in dropdown
+                languageLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Update current language
+                currentLanguage = lang;
+                currentLangSpan.textContent = link.textContent.split(' ')[0];
+                
+                // Translate all elements
+                translatePage(lang);
+            });
+        });
+
+        // Function to translate the page
+        function translatePage(lang) {
+            translatableElements.forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+        }
+
+        // Get device location
+        function getLocation() {
+            locationStatus.innerHTML = '<span class="loading"></span> Detecting your location...';
+            
+            if (!navigator.geolocation) {
+                locationStatus.innerHTML = 'Geolocation is not supported by this browser.';
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                // Success callback
+                async function(position) {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+                    
+                    locationStatus.innerHTML = `Location detected! Latitude: ${latitude.toFixed(4)}, Longitude: ${longitude.toFixed(4)}`;
+                    
+                    // Show climate data section
+                    climateData.style.display = 'block';
+                    
+                    // Get location details using reverse geocoding
+                    const locationDetails = await getLocationDetails(latitude, longitude);
+                    
+                    // Update map with user's location
+                    updateMap(latitude, longitude, locationDetails);
+                    
+                    // Get climate data based on location
+                    getClimateData(latitude, longitude, locationDetails);
+                },
+                // Error callback
+                function(error) {
+                    let errorMessage = 'Unable to retrieve your location. ';
+                    
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage += 'Please allow location access to use this feature.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage += 'Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage += 'The request to get your location timed out.';
+                            break;
+                        default:
+                            errorMessage += 'An unknown error occurred.';
+                    }
+                    
+                    locationStatus.innerHTML = errorMessage;
+                },
+                // Options
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        // Get location details from coordinates using reverse geocoding
+        async function getLocationDetails(lat, lng) {
+            try {
+                // Using OpenStreetMap Nominatim API for reverse geocoding (free service)
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                const data = await response.json();
+                
+                if (data && data.address) {
+                    const address = data.address;
+                    
+                    return {
+                        country: address.country || "Unknown",
+                        state: address.state || address.region || address.county || "Unknown",
+                        district: address.county || address.state_district || address.municipality || "Unknown",
+                        village: address.village || address.town || address.city || address.hamlet || "Unknown"
+                    };
+                } else {
+                    throw new Error('No address data found');
+                }
+            } catch (error) {
+                console.error('Error getting location details:', error);
+                
+                // Fallback to browser's geolocation API for basic location info
+                try {
+                    const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+                    const data = await response.json();
+                    
+                    return {
+                        country: data.countryName || "Unknown",
+                        state: data.principalSubdivision || "Unknown",
+                        district: data.city || data.locality || "Unknown",
+                        village: data.locality || data.city || "Unknown"
+                    };
+                } catch (fallbackError) {
+                    console.error('Fallback geocoding also failed:', fallbackError);
+                    
+                    // Final fallback with basic info
+                    return {
+                        country: "Unknown",
+                        state: "Unknown",
+                        district: "Unknown",
+                        village: "Unknown"
+                    };
+                }
+            }
+        }
+
+        // Update map with user's location
+        function updateMap(lat, lng, locationDetails) {
+            // Update Google Maps iframe with user's location
+            googleMap.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+            
+            // Update location details in overlay
+            countryValue.textContent = locationDetails.country;
+            stateValue.textContent = locationDetails.state;
+            districtValue.textContent = locationDetails.district;
+            villageValue.textContent = locationDetails.village;
+        }
+
+        // Get climate data based on location
+        function getClimateData(lat, lng, locationDetails) {
+            // Show loading state
+            temperatureValue.textContent = 'Loading...';
+            precipitationValue.textContent = 'Loading...';
+            humidityValue.textContent = 'Loading...';
+            windSpeedValue.textContent = 'Loading...';
+            
+            // Simulate API call to NASA climate data
+            setTimeout(() => {
+                // Generate realistic data based on location and season
+                const month = new Date().getMonth();
+                
+                // Adjust data based on hemisphere and season
+                let tempBase, precipBase;
+                if (lat >= 0) { // Northern hemisphere
+                    if (month >= 3 && month <= 5) tempBase = 22; // Spring
+                    else if (month >= 6 && month <= 8) tempBase = 28; // Summer
+                    else if (month >= 9 && month <= 11) tempBase = 18; // Autumn
+                    else tempBase = 10; // Winter
+                } else { // Southern hemisphere
+                    if (month >= 3 && month <= 5) tempBase = 18; // Autumn
+                    else if (month >= 6 && month <= 8) tempBase = 12; // Winter
+                    else if (month >= 9 && month <= 11) tempBase = 20; // Spring
+                    else tempBase = 26; // Summer
+                }
+                
+                // Add some variation based on exact location
+                const temperature = (tempBase + (Math.random() * 10 - 5)).toFixed(1);
+                const precipitation = (Math.random() * 50).toFixed(1);
+                const humidity = (40 + Math.random() * 40).toFixed(0);
+                const windSpeed = (Math.random() * 20).toFixed(1);
+                
+                // Update UI with data
+                temperatureValue.textContent = temperature;
+                precipitationValue.textContent = precipitation;
+                humidityValue.textContent = humidity;
+                windSpeedValue.textContent = windSpeed;
+                
+                // Generate weather forecast
+                generateWeatherForecast(lat, lng);
+                
+                // Update farming recommendations based on data
+                updateFarmingRecommendations(temperature, precipitation, humidity, locationDetails);
+            }, 2000);
+        }
+
+        // Generate weather forecast
+        function generateWeatherForecast(lat, lng) {
+            weatherForecast.innerHTML = '';
+            
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date();
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date();
+                date.setDate(today.getDate() + i);
+                
+                // Generate random weather data
+                const temp = (20 + Math.random() * 15).toFixed(0);
+                const rainProb = Math.floor(Math.random() * 100);
+                const isRainy = rainProb > 50;
+                
+                const forecastDay = document.createElement('div');
+                forecastDay.className = `forecast-day ${i === 0 ? 'active' : ''}`;
+                
+                forecastDay.innerHTML = `
+                    <div class="forecast-date">${days[date.getDay()]}</div>
+                    <div class="forecast-icon">${isRainy ? '🌧️' : '☀️'}</div>
+                    <div class="forecast-temp">${temp}°C</div>
+                    <div class="rain-indicator">
+                        <i class="fas fa-tint"></i>
+                        <span class="rain-probability">${rainProb}%</span>
+                    </div>
+                    <div class="forecast-desc">${isRainy ? 'Rainy' : 'Sunny'}</div>
+                `;
+                
+                weatherForecast.appendChild(forecastDay);
+            }
+        }
+
+        // Update farming recommendations based on climate data
+        function updateFarmingRecommendations(temperature, precipitation, humidity, locationDetails) {
+            // Determine best crop based on climate
+            let bestCrop, cropImg, cropDesc;
+            
+            if (precipitation > 30 && temperature > 20) {
+                bestCrop = "Rice";
+                cropImg = "https://images.unsplash.com/photo-1597848212624-e5d0e154a5c8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cmljZSUyMGNyb3B8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60";
+                cropDesc = "Based on your location's high precipitation and warm temperature, rice cultivation is highly recommended. These conditions are ideal for rice growth during this season.";
+            } else if (temperature > 25 && precipitation < 20) {
+                bestCrop = "Cotton";
+                cropImg = "https://images.unsplash.com/photo-1613478223719-2ab802602423?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y290dG9uJTIwY3JvcHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60";
+                cropDesc = "The warm temperature and low precipitation make cotton an excellent choice for your farm. Cotton thrives in these dry, warm conditions.";
+            } else {
+                bestCrop = "Wheat";
+                cropImg = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8d2hlYXR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60";
+                cropDesc = "The moderate temperature and precipitation levels are perfect for wheat cultivation. Consider planting wheat for optimal yield.";
+            }
+            
+            // Update crop suggestion
+            cropSuggestion.textContent = `Recommended Crop: ${bestCrop}`;
+            cropImage.src = cropImg;
+            cropExplanation.textContent = cropDesc;
+            
+            // Update irrigation tips based on precipitation
+            if (precipitation > 40) {
+                irrigationContent.textContent = "Heavy rainfall expected. No irrigation needed this week. Consider drainage improvements to prevent waterlogging.";
+            } else if (precipitation > 20) {
+                irrigationContent.textContent = "Moderate rainfall expected. Reduce irrigation by 30% this week. Water in early morning to minimize evaporation.";
+            } else {
+                irrigationContent.textContent = "Low precipitation expected. Increase irrigation by 20% this week. Consider drip irrigation for water efficiency.";
+            }
+            
+            // Update soil health recommendations
+            if (temperature > 25 && humidity > 60) {
+                soilContent.textContent = "High temperature and humidity may cause nutrient leaching. Add organic compost and consider cover crops to protect soil.";
+            } else {
+                soilContent.textContent = "Current temperature and humidity are ideal for adding organic compost to improve soil structure and nutrient retention.";
+            }
+            
+            // Update pest management
+            if (humidity > 70) {
+                pestContent.textContent = "High humidity increases fungal disease risk. Apply organic fungicides preventively and ensure proper crop spacing for air circulation.";
+            } else {
+                pestContent.textContent = "Moderate humidity levels. Monitor for common pests and use integrated pest management practices.";
+            }
+        }
+
+        // Event listeners
+        locationBtn.addEventListener('click', getLocation);
+
+        // Initialize the page
+        translatePage(currentLanguage);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Learn Sustainable Farming</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            background-image: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f0f8ff"/><path d="M20,20 L80,20 L80,80 L20,80 Z" fill="none" stroke="%23e0f0ff" stroke-width="2"/></svg>');
+        }
+
+        header {
+            background-color: #0b3d91;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            background-image: linear-gradient(to right, #0b3d91, #1a5bbf);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #fc3d21;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f5f7fa;
+        }
+
+        .language-dropdown a.active {
+            background-color: #0b3d91;
+            color: white;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #0b3d91;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .page-subtitle {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-area, .data-area {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .section-title {
+            padding: 1rem 1.5rem;
+            background-color: #0b3d91;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .game-content {
+            padding: 1.5rem;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .farm-map {
+            flex: 1;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            position: relative;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23e8f5e9"/><path d="M0,50 L100,50 M50,0 L50,100" stroke="%23c8e6c9" stroke-width="1"/></svg>');
+        }
+
+        .farm-plot {
+            position: absolute;
+            border: 1px solid #a5d6a7;
+            background-color: #c8e6c9;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .farm-plot:hover {
+            background-color: #a5d6a7;
+            transform: scale(1.05);
+        }
+
+        .farm-plot.crop-planted {
+            background-color: #4caf50;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="15" r="2" fill="%23388e3c"/><path d="M10,5 L10,15" stroke="%23388e3c" stroke-width="2"/></svg>');
+            background-size: 20px 20px;
+        }
+
+        .farm-plot.crop-healthy {
+            background-color: #2e7d32;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="15" r="2" fill="%231b5e20"/><path d="M10,5 L10,15 M7,8 L13,12 M13,8 L7,12" stroke="%231b5e20" stroke-width="2"/></svg>');
+            background-size: 20px 20px;
+        }
+
+        .farm-plot.crop-stressed {
+            background-color: #ff9800;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="15" r="2" fill="%23ef6c00"/><path d="M10,5 L10,15 M5,10 L15,10" stroke="%23ef6c00" stroke-width="2"/></svg>');
+            background-size: 20px 20px;
+        }
+
+        .farm-plot.crop-poor {
+            background-color: #f44336;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="15" r="2" fill="%23c62828"/><path d="M10,5 L10,15 M5,5 L15,15 M15,5 L5,15" stroke="%23c62828" stroke-width="2"/></svg>');
+            background-size: 20px 20px;
+        }
+
+        .game-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .game-btn {
+            padding: 1rem;
+            background-color: #0b3d91;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .game-btn:hover {
+            background-color: #082b68;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .game-btn i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background-color: #f5f7fa;
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            border-left: 4px solid #0b3d91;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0b3d91;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .data-content {
+            padding: 1.5rem;
+        }
+
+        .data-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+            display: flex;
+            align-items: center;
+        }
+
+        .data-title i {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .data-description {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .data-visual {
+            height: 150px;
+            background-color: #f5f7fa;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 0.5rem;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" fill="%23f0f5ff"/></svg>');
+        }
+
+        .data-bar {
+            flex: 1;
+            background-color: #0b3d91;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 20px;
+            transition: height 0.5s ease;
+        }
+
+        .data-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .nasa-data-source {
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .learning-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .module-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.3s;
+            border-top: 4px solid #0b3d91;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .module-header {
+            padding: 1.5rem;
+            background-color: #0b3d91;
+            color: white;
+            background-image: linear-gradient(to right, #0b3d91, #1a5bbf);
+        }
+
+        .module-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .module-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .module-body {
+            padding: 1.5rem;
+        }
+
+        .module-description {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .module-btn {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #0b3d91;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            background-color: #082b68;
+        }
+
+        .resource-links {
+            margin-top: 3rem;
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .resource-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #0b3d91;
+            text-align: center;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .resource-card {
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.3s;
+            border-left: 4px solid #0b3d91;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .resource-card h3 {
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .resource-card p {
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .resource-link {
+            display: inline-block;
+            color: #0b3d91;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .resource-link:hover {
+            color: #082b68;
+            text-decoration: underline;
+        }
+
+        footer {
+            background-color: #0b3d91;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            background-image: linear-gradient(to right, #0b3d91, #1a5bbf);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .game-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(11, 61, 145, 0.95);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .message-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .message-content {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .message-btn {
+            padding: 0.75rem 1.5rem;
+            background-color: white;
+            color: #0b3d91;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .message-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .nasa-badge {
+            display: inline-block;
+            background-color: #0b3d91;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                <li><a href="crop_data_explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title" data-translate="page_title">Sustainable Farming Simulator</h1>
+        <p class="page-subtitle" data-translate="page_subtitle">Learn how NASA satellite data and climate information can help you make better farming decisions for sustainable agriculture.</p>
+        
+        <div class="game-container">
+            <div class="game-area">
+                <div class="section-title" data-translate="game_title">Your Farm</div>
+                <div class="game-content">
+                    <div class="farm-map" id="farmMap">
+                        <!-- Farm plots will be generated here -->
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="game-btn" id="plantBtn">
+                            <i class="fas fa-seedling"></i>
+                            <span data-translate="plant_crops">Plant Crops</span>
+                        </button>
+                        <button class="game-btn" id="fertilizeBtn">
+                            <i class="fas fa-flask"></i>
+                            <span data-translate="apply_fertilizer">Apply Fertilizer</span>
+                        </button>
+                        <button class="game-btn" id="irrigateBtn">
+                            <i class="fas fa-tint"></i>
+                            <span data-translate="irrigate">Irrigate</span>
+                        </button>
+                        <button class="game-btn" id="harvestBtn">
+                            <i class="fas fa-tractor"></i>
+                            <span data-translate="harvest">Harvest</span>
+                        </button>
+                        <button class="game-btn" id="livestockBtn">
+                            <i class="fas fa-cow"></i>
+                            <span data-translate="manage_livestock">Manage Livestock</span>
+                        </button>
+                        <button class="game-btn" id="nextSeasonBtn">
+                            <i class="fas fa-forward"></i>
+                            <span data-translate="next_season">Next Season</span>
+                        </button>
+                    </div>
+                    
+                    <div class="game-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="seasonValue">Season 1</div>
+                            <div class="stat-label" data-translate="season">Season</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="balanceValue">$1000</div>
+                            <div class="stat-label" data-translate="balance">Balance</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="yieldValue">0 kg</div>
+                            <div class="stat-label" data-translate="crop_yield">Crop Yield</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="sustainabilityValue">85%</div>
+                            <div class="stat-label" data-translate="sustainability">Sustainability</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-area">
+                <div class="section-title" data-translate="data_title">NASA Data & Insights</div>
+                <div class="data-content">
+                    <div class="data-section">
+                        <div class="data-title">
+                            <i class="fas fa-satellite"></i>
+                            <span data-translate="vegetation_data">Vegetation Health (NDVI)</span>
+                            <span class="nasa-badge">NASA DATA</span>
+                        </div>
+                        <p class="data-description" data-translate="vegetation_desc">NASA's Normalized Difference Vegetation Index (NDVI) measures plant health. Higher values indicate healthier vegetation.</p>
+                        <div class="data-visual" id="ndviChart">
+                            <div class="data-bar" style="height: 75%">
+                                <div class="data-label" data-translate="current">Current</div>
+                            </div>
+                            <div class="data-bar" style="height: 65%">
+                                <div class="data-label" data-translate="last_month">Last Month</div>
+                            </div>
+                            <div class="data-bar" style="height: 80%">
+                                <div class="data-label" data-translate="last_year">Last Year</div>
+                            </div>
+                        </div>
+                        <p class="nasa-data-source" data-translate="ndvi_source">Data Source: NASA MODIS Satellite</p>
+                    </div>
+                    
+                    <div class="data-section">
+                        <div class="data-title">
+                            <i class="fas fa-temperature-high"></i>
+                            <span data-translate="temperature_data">Temperature & Precipitation</span>
+                            <span class="nasa-badge">NASA DATA</span>
+                        </div>
+                        <p class="data-description" data-translate="temperature_desc">NASA's climate data helps predict optimal planting times and irrigation needs based on temperature and rainfall patterns.</p>
+                        <div class="data-visual" id="climateChart">
+                            <div class="data-bar" style="height: 60%; background-color: #ff9800">
+                                <div class="data-label" data-translate="temperature">Temp</div>
+                            </div>
+                            <div class="data-bar" style="height: 80%; background-color: #2196f3">
+                                <div class="data-label" data-translate="precipitation">Rain</div>
+                            </div>
+                            <div class="data-bar" style="height: 40%; background-color: #8bc34a">
+                                <div class="data-label" data-translate="soil_moisture">Soil</div>
+                            </div>
+                        </div>
+                        <p class="nasa-data-source" data-translate="climate_source">Data Source: NASA POWER Climate Data</p>
+                    </div>
+                    
+                    <div class="data-section">
+                        <div class="data-title">
+                            <i class="fas fa-leaf"></i>
+                            <span data-translate="sustainability_tips">Sustainability Tips</span>
+                        </div>
+                        <p class="data-description" id="sustainabilityTip" data-translate="sustainability_tip_default">Based on current NDVI data, consider reducing fertilizer use in the northern section of your farm where vegetation is already healthy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="page-title" data-translate="learning_modules">Learning Modules</h2>
+        
+        <div class="learning-modules">
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-title" data-translate="module1_title">Understanding NDVI</div>
+                    <div class="module-subtitle" data-translate="module1_subtitle">How satellite data measures plant health</div>
+                </div>
+                <div class="module-body">
+                    <p class="module-description" data-translate="module1_desc">Learn how NASA's NDVI works, how to interpret the data, and how it can help you monitor crop health across large areas.</p>
+                    <a href="https://earthobservatory.nasa.gov/features/MeasuringVegetation" target="_blank" class="module-btn" data-translate="start_module">Start Module</a>
+                </div>
+            </div>
+            
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-title" data-translate="module2_title">Precision Agriculture</div>
+                    <div class="module-subtitle" data-translate="module2_subtitle">Using data for efficient resource management</div>
+                </div>
+                <div class="module-body">
+                    <p class="module-description" data-translate="module2_desc">Discover how satellite data can help you apply water, fertilizers, and pesticides only where needed, reducing waste and environmental impact.</p>
+                    <a href="https://appliedsciences.nasa.gov/what-we-do/agriculture" target="_blank" class="module-btn" data-translate="start_module">Start Module</a>
+                </div>
+            </div>
+            
+            <div class="module-card">
+                <div class="module-header">
+                    <div class="module-title" data-translate="module3_title">Climate Resilience</div>
+                    <div class="module-subtitle" data-translate="module3_subtitle">Adapting to changing weather patterns</div>
+                </div>
+                <div class="module-body">
+                    <p class="module-description" data-translate="module3_desc">Learn how NASA climate data can help you anticipate droughts, floods, and temperature extremes to protect your crops and livestock.</p>
+                    <a href="https://climate.nasa.gov/" target="_blank" class="module-btn" data-translate="start_module">Start Module</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="resource-links">
+            <h2 class="resource-title" data-translate="resource_title">Additional Learning Resources</h2>
+            <div class="resource-grid">
+                <div class="resource-card">
+                    <h3 data-translate="resource1_title">NASA EarthData</h3>
+                    <p data-translate="resource1_desc">Access a vast collection of NASA's Earth science data, including satellite imagery and climate data.</p>
+                    <a href="https://earthdata.nasa.gov/" target="_blank" class="resource-link" data-translate="visit_resource">Visit Resource →</a>
+                </div>
+                <div class="resource-card">
+                    <h3 data-translate="resource2_title">NASA Worldview</h3>
+                    <p data-translate="resource2_desc">Browse and download satellite imagery from NASA's Earth Observing System.</p>
+                    <a href="https://worldview.earthdata.nasa.gov/" target="_blank" class="resource-link" data-translate="visit_resource">Visit Resource →</a>
+                </div>
+                <div class="resource-card">
+                    <h3 data-translate="resource3_title">NASA Agriculture</h3>
+                    <p data-translate="resource3_desc">Explore NASA's agricultural applications and research for food security and sustainability.</p>
+                    <a href="https://appliedsciences.nasa.gov/our-areas-impact/agriculture" target="_blank" class="resource-link" data-translate="visit_resource">Visit Resource →</a>
+                </div>
+                <div class="resource-card">
+                    <h3 data-translate="resource4_title">NASA Climate</h3>
+                    <p data-translate="resource4_desc">Access vital climate data and research to understand climate change impacts on agriculture.</p>
+                    <a href="https://climate.nasa.gov/" target="_blank" class="resource-link" data-translate="visit_resource">Visit Resource →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-message" id="gameMessage">
+        <div class="message-title" id="messageTitle">Crops Planted!</div>
+        <div class="message-content" id="messageContent">You've successfully planted crops across your farm. Monitor their growth using the NDVI data.</div>
+        <button class="message-btn" id="messageBtn">Continue</button>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p data-translate="footer_text">NASA Farm Navigators - Empowering farmers with satellite data and analytics</p>
+            <p data-translate="copyright">© 2023 NASA Farm Navigators. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Game state
+        const gameState = {
+            season: 1,
+            balance: 1000,
+            cropYield: 0,
+            sustainability: 85,
+            planted: false,
+            fertilized: false,
+            irrigated: false,
+            livestock: 0
+        };
+
+        // Initialize farm plots
+        function initializeFarm() {
+            const farmMap = document.getElementById('farmMap');
+            farmMap.innerHTML = '';
+            
+            // Create 12 farm plots (3x4 grid)
+            for (let i = 0; i < 12; i++) {
+                const plot = document.createElement('div');
+                plot.className = 'farm-plot';
+                
+                // Calculate position (3 columns, 4 rows)
+                const col = i % 3;
+                const row = Math.floor(i / 3);
+                
+                // Set position and size (approximately)
+                const plotWidth = 30; // percentage
+                const plotHeight = 22; // percentage
+                const margin = 1; // percentage
+                
+                plot.style.width = `${plotWidth}%`;
+                plot.style.height = `${plotHeight}%`;
+                plot.style.left = `${col * (plotWidth + margin) + margin}%`;
+                plot.style.top = `${row * (plotHeight + margin) + margin}%`;
+                
+                // Add click event for selecting plots
+                plot.addEventListener('click', function() {
+                    selectPlot(this);
+                });
+                
+                farmMap.appendChild(plot);
+            }
+        }
+
+        // Select a plot for action
+        function selectPlot(plot) {
+            // Remove selection from all plots
+            document.querySelectorAll('.farm-plot').forEach(p => {
+                p.style.boxShadow = 'none';
+            });
+            
+            // Highlight selected plot
+            plot.style.boxShadow = '0 0 0 3px #0b3d91';
+            
+            // Store selected plot
+            gameState.selectedPlot = plot;
+        }
+
+        // Update game stats display
+        function updateStats() {
+            document.getElementById('seasonValue').textContent = `Season ${gameState.season}`;
+            document.getElementById('balanceValue').textContent = `$${gameState.balance}`;
+            document.getElementById('yieldValue').textContent = `${gameState.cropYield} kg`;
+            document.getElementById('sustainabilityValue').textContent = `${gameState.sustainability}%`;
+        }
+
+        // Show game message
+        function showMessage(title, content) {
+            document.getElementById('messageTitle').textContent = title;
+            document.getElementById('messageContent').textContent = content;
+            document.getElementById('gameMessage').style.display = 'block';
+        }
+
+        // Plant crops action
+        document.getElementById('plantBtn').addEventListener('click', function() {
+            if (!gameState.selectedPlot) {
+                showMessage(
+                    translations[gameState.currentLanguage].select_plot_title || "Select a Plot",
+                    translations[gameState.currentLanguage].select_plot_content || "Please select a farm plot first."
+                );
+                return;
+            }
+            
+            if (gameState.planted) {
+                showMessage(
+                    translations[gameState.currentLanguage].already_planted_title || "Already Planted",
+                    translations[gameState.currentLanguage].already_planted_content || "You've already planted crops this season."
+                );
+                return;
+            }
+            
+            // Deduct planting cost
+            gameState.balance -= 100;
+            gameState.planted = true;
+            
+            // Update plot appearance
+            gameState.selectedPlot.classList.add('crop-planted');
+            
+            // Update sustainability based on action
+            gameState.sustainability = Math.max(0, gameState.sustainability - 2);
+            
+            updateStats();
+            
+            showMessage(
+                translations[gameState.currentLanguage].crops_planted_title || "Crops Planted!",
+                translations[gameState.currentLanguage].crops_planted_content || "You've successfully planted crops. Monitor their growth using the NDVI data."
+            );
+        });
+
+        // Apply fertilizer action
+        document.getElementById('fertilizeBtn').addEventListener('click', function() {
+            if (!gameState.planted) {
+                showMessage(
+                    translations[gameState.currentLanguage].plant_first_title || "Plant Crops First",
+                    translations[gameState.currentLanguage].plant_first_content || "You need to plant crops before applying fertilizer."
+                );
+                return;
+            }
+            
+            if (gameState.fertilized) {
+                showMessage(
+                    translations[gameState.currentLanguage].already_fertilized_title || "Already Fertilized",
+                    translations[gameState.currentLanguage].already_fertilized_content || "You've already applied fertilizer this season."
+                );
+                return;
+            }
+            
+            // Deduct fertilizer cost
+            gameState.balance -= 50;
+            gameState.fertilized = true;
+            
+            // Update plot appearance to show healthier crops
+            if (gameState.selectedPlot) {
+                gameState.selectedPlot.classList.remove('crop-planted');
+                gameState.selectedPlot.classList.add('crop-healthy');
+            }
+            
+            // Update sustainability based on action
+            gameState.sustainability = Math.max(0, gameState.sustainability - 5);
+            
+            updateStats();
+            
+            showMessage(
+                translations[gameState.currentLanguage].fertilizer_applied_title || "Fertilizer Applied",
+                translations[gameState.currentLanguage].fertilizer_applied_content || "Fertilizer has been applied. This will increase yield but may impact sustainability."
+            );
+        });
+
+        // Irrigate action
+        document.getElementById('irrigateBtn').addEventListener('click', function() {
+            if (!gameState.planted) {
+                showMessage(
+                    translations[gameState.currentLanguage].plant_first_title || "Plant Crops First",
+                    translations[gameState.currentLanguage].plant_first_content || "You need to plant crops before irrigating."
+                );
+                return;
+            }
+            
+            if (gameState.irrigated) {
+                showMessage(
+                    translations[gameState.currentLanguage].already_irrigated_title || "Already Irrigated",
+                    translations[gameState.currentLanguage].already_irrigated_content || "You've already irrigated this season."
+                );
+                return;
+            }
+            
+            // Deduct irrigation cost
+            gameState.balance -= 30;
+            gameState.irrigated = true;
+            
+            // Update sustainability based on action
+            gameState.sustainability = Math.max(0, gameState.sustainability - 3);
+            
+            updateStats();
+            
+            showMessage(
+                translations[gameState.currentLanguage].irrigated_title || "Field Irrigated",
+                translations[gameState.currentLanguage].irrigated_content || "Water has been applied to your crops. Proper irrigation is key to sustainable farming."
+            );
+        });
+
+        // Harvest action
+        document.getElementById('harvestBtn').addEventListener('click', function() {
+            if (!gameState.planted) {
+                showMessage(
+                    translations[gameState.currentLanguage].nothing_to_harvest_title || "Nothing to Harvest",
+                    translations[gameState.currentLanguage].nothing_to_harvest_content || "You need to plant and grow crops before harvesting."
+                );
+                return;
+            }
+            
+            // Calculate yield based on actions taken
+            let yieldAmount = 200; // Base yield
+            
+            if (gameState.fertilized) yieldAmount += 100;
+            if (gameState.irrigated) yieldAmount += 80;
+            
+            // Add yield to total
+            gameState.cropYield += yieldAmount;
+            
+            // Calculate income (price per kg)
+            const income = yieldAmount * 2;
+            gameState.balance += income;
+            
+            // Reset planting status
+            gameState.planted = false;
+            gameState.fertilized = false;
+            gameState.irrigated = false;
+            
+            // Reset plot appearance
+            if (gameState.selectedPlot) {
+                gameState.selectedPlot.className = 'farm-plot';
+                gameState.selectedPlot.style.boxShadow = 'none';
+                gameState.selectedPlot = null;
+            }
+            
+            // Update sustainability based on yield
+            gameState.sustainability = Math.min(100, gameState.sustainability + 5);
+            
+            updateStats();
+            
+            showMessage(
+                translations[gameState.currentLanguage].harvest_complete_title || "Harvest Complete!",
+                `${translations[gameState.currentLanguage].harvest_complete_content || "You harvested"} ${yieldAmount} kg of crops and earned $${income}.`
+            );
+        });
+
+        // Manage livestock action
+        document.getElementById('livestockBtn').addEventListener('click', function() {
+            if (gameState.livestock >= 5) {
+                showMessage(
+                    translations[gameState.currentLanguage].max_livestock_title || "Maximum Livestock",
+                    translations[gameState.currentLanguage].max_livestock_content || "You've reached the maximum number of livestock for your farm size."
+                );
+                return;
+            }
+            
+            // Add livestock
+            gameState.livestock++;
+            
+            // Deduct cost
+            gameState.balance -= 200;
+            
+            // Update sustainability based on action
+            gameState.sustainability = Math.max(0, gameState.sustainability - 8);
+            
+            updateStats();
+            
+            showMessage(
+                translations[gameState.currentLanguage].livestock_added_title || "Livestock Added",
+                translations[gameState.currentLanguage].livestock_added_content || "You've added livestock to your farm. Manage them sustainably for best results."
+            );
+        });
+
+        // Next season action
+        document.getElementById('nextSeasonBtn').addEventListener('click', function() {
+            // Advance season
+            gameState.season++;
+            
+            // Reset actions for new season
+            gameState.planted = false;
+            gameState.fertilized = false;
+            gameState.irrigated = false;
+            
+            // Reset selected plot
+            if (gameState.selectedPlot) {
+                gameState.selectedPlot.style.boxShadow = 'none';
+                gameState.selectedPlot = null;
+            }
+            
+            // Reset all plots
+            document.querySelectorAll('.farm-plot').forEach(plot => {
+                plot.className = 'farm-plot';
+            });
+            
+            // Update sustainability - it recovers slightly each season
+            gameState.sustainability = Math.min(100, gameState.sustainability + 10);
+            
+            updateStats();
+            
+            showMessage(
+                translations[gameState.currentLanguage].new_season_title || "New Season",
+                translations[gameState.currentLanguage].new_season_content || "A new growing season has begun. Make sustainable choices for better outcomes."
+            );
+        });
+
+        // Close message
+        document.getElementById('messageBtn').addEventListener('click', function() {
+            document.getElementById('gameMessage').style.display = 'none';
+        });
+
+        // Language translation functionality
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                page_title: "Sustainable Farming Simulator",
+                page_subtitle: "Learn how NASA satellite data and climate information can help you make better farming decisions for sustainable agriculture.",
+                game_title: "Your Farm",
+                plant_crops: "Plant Crops",
+                apply_fertilizer: "Apply Fertilizer",
+                irrigate: "Irrigate",
+                harvest: "Harvest",
+                manage_livestock: "Manage Livestock",
+                next_season: "Next Season",
+                season: "Season",
+                balance: "Balance",
+                crop_yield: "Crop Yield",
+                sustainability: "Sustainability",
+                data_title: "NASA Data & Insights",
+                vegetation_data: "Vegetation Health (NDVI)",
+                vegetation_desc: "NASA's Normalized Difference Vegetation Index (NDVI) measures plant health. Higher values indicate healthier vegetation.",
+                current: "Current",
+                last_month: "Last Month",
+                last_year: "Last Year",
+                ndvi_source: "Data Source: NASA MODIS Satellite",
+                temperature_data: "Temperature & Precipitation",
+                temperature_desc: "NASA's climate data helps predict optimal planting times and irrigation needs based on temperature and rainfall patterns.",
+                temperature: "Temp",
+                precipitation: "Rain",
+                soil_moisture: "Soil",
+                climate_source: "Data Source: NASA POWER Climate Data",
+                sustainability_tips: "Sustainability Tips",
+                sustainability_tip_default: "Based on current NDVI data, consider reducing fertilizer use in the northern section of your farm where vegetation is already healthy.",
+                learning_modules: "Learning Modules",
+                module1_title: "Understanding NDVI",
+                module1_subtitle: "How satellite data measures plant health",
+                module1_desc: "Learn how NASA's NDVI works, how to interpret the data, and how it can help you monitor crop health across large areas.",
+                module2_title: "Precision Agriculture",
+                module2_subtitle: "Using data for efficient resource management",
+                module2_desc: "Discover how satellite data can help you apply water, fertilizers, and pesticides only where needed, reducing waste and environmental impact.",
+                module3_title: "Climate Resilience",
+                module3_subtitle: "Adapting to changing weather patterns",
+                module3_desc: "Learn how NASA climate data can help you anticipate droughts, floods, and temperature extremes to protect your crops and livestock.",
+                start_module: "Start Module",
+                resource_title: "Additional Learning Resources",
+                resource1_title: "NASA EarthData",
+                resource1_desc: "Access a vast collection of NASA's Earth science data, including satellite imagery and climate data.",
+                resource2_title: "NASA Worldview",
+                resource2_desc: "Browse and download satellite imagery from NASA's Earth Observing System.",
+                resource3_title: "NASA Agriculture",
+                resource3_desc: "Explore NASA's agricultural applications and research for food security and sustainability.",
+                resource4_title: "NASA Climate",
+                resource4_desc: "Access vital climate data and research to understand climate change impacts on agriculture.",
+                visit_resource: "Visit Resource →",
+                footer_text: "NASA Farm Navigators - Empowering farmers with satellite data and analytics",
+                copyright: "© 2023 NASA Farm Navigators. All rights reserved.",
+                select_plot_title: "Select a Plot",
+                select_plot_content: "Please select a farm plot first.",
+                already_planted_title: "Already Planted",
+                already_planted_content: "You've already planted crops this season.",
+                crops_planted_title: "Crops Planted!",
+                crops_planted_content: "You've successfully planted crops. Monitor their growth using the NDVI data.",
+                plant_first_title: "Plant Crops First",
+                plant_first_content: "You need to plant crops before applying fertilizer.",
+                already_fertilized_title: "Already Fertilized",
+                already_fertilized_content: "You've already applied fertilizer this season.",
+                fertilizer_applied_title: "Fertilizer Applied",
+                fertilizer_applied_content: "Fertilizer has been applied. This will increase yield but may impact sustainability.",
+                already_irrigated_title: "Already Irrigated",
+                already_irrigated_content: "You've already irrigated this season.",
+                irrigated_title: "Field Irrigated",
+                irrigated_content: "Water has been applied to your crops. Proper irrigation is key to sustainable farming.",
+                nothing_to_harvest_title: "Nothing to Harvest",
+                nothing_to_harvest_content: "You need to plant and grow crops before harvesting.",
+                harvest_complete_title: "Harvest Complete!",
+                harvest_complete_content: "You harvested",
+                max_livestock_title: "Maximum Livestock",
+                max_livestock_content: "You've reached the maximum number of livestock for your farm size.",
+                livestock_added_title: "Livestock Added",
+                livestock_added_content: "You've added livestock to your farm. Manage them sustainably for best results.",
+                new_season_title: "New Season",
+                new_season_content: "A new growing season has begun. Make sustainable choices for better outcomes."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                page_title: "సస్టైనబుల్ ఫార్మింగ్ సిమ్యులేటర్",
+                page_subtitle: "నాసా ఉపగ్రహ డేటా మరియు వాతావరణ సమాచారం సస్టైనబుల్ వ్యవసాయానికి మంచి వ్యవసాయ నిర్ణయాలు తీసుకోవడానికి ఎలా సహాయపడుతుందో తెలుసుకోండి.",
+                game_title: "మీ ఫారమ్",
+                plant_crops: "పంటలు నాటండి",
+                apply_fertilizer: "ఎరువు వేయండి",
+                irrigate: "నీరు పెట్టండి",
+                harvest: "పంట కోయండి",
+                manage_livestock: "పశువులను నిర్వహించండి",
+                next_season: "తర్వాతి సీజన్",
+                season: "సీజన్",
+                balance: "బ్యాలెన్స్",
+                crop_yield: "పంట దిగుబడి",
+                sustainability: "సస్టైనబిలిటీ",
+                data_title: "నాసా డేటా & ఇన్సైట్స్",
+                vegetation_data: "వెజిటేషన్ హెల్త్ (NDVI)",
+                vegetation_desc: "నాసా యొక్క NDVI మొక్కల ఆరోగ్యాన్ని కొలుస్తుంది. ఎక్కువ విలువలు ఆరోగ్యకరమైన వృక్షసంపదను సూచిస్తాయి.",
+                current: "ప్రస్తుత",
+                last_month: "గత నెల",
+                last_year: "గత సంవత్సరం",
+                ndvi_source: "డేటా సోర్స్: నాసా MODIS ఉపగ్రహం",
+                temperature_data: "తాపమానం & వర్షపాతం",
+                temperature_desc: "నాసా వాతావరణ డేటా తాపమానం మరియు వర్షపాతం నమూనాల ఆధారంగా సరైన నాటడ సమయాలు మరియు నీటిపారుదల అవసరాలను అంచనా వేయడంలో సహాయపడుతుంది.",
+                temperature: "తాపమానం",
+                precipitation: "వర్షం",
+                soil_moisture: "నేల",
+                climate_source: "డేటా సోర్స్: నాసా POWER వాతావరణ డేటా",
+                sustainability_tips: "సస్టైనబిలిటీ చిట్కాలు",
+                sustainability_tip_default: "ప్రస్తుత NDVI డేటా ఆధారంగా, మీ ఫారమ్ యొక్క ఉత్తర భాగంలో వృక్షసంపద ఇప్పటికే ఆరోగ్యకరంగా ఉన్న చోట ఎరువు వినియోగాన్ని తగ్గించడం గురించి ఆలోచించండి.",
+                learning_modules: "లెర్నింగ్ మాడ్యూల్స్",
+                module1_title: "NDVI ను అర్థం చేసుకోవడం",
+                module1_subtitle: "ఉపగ్రహ డేటా మొక్కల ఆరోగ్యాన్ని ఎలా కొలుస్తుంది",
+                module1_desc: "నాసా యొక్క NDVI ఎలా పని చేస్తుంది, డేటాను ఎలా అర్థం చేసుకోవాలి మరియు పెద్ద ప్రాంతాల్లో పంట ఆరోగ్యాన్ని పర్యవేక్షించడంలో ఇది ఎలా సహాయపడుతుందో తెలుసుకోండి.",
+                module2_title: "ప్రెసిషన్ వ్యవసాయం",
+                module2_subtitle: "సమర్థవంతమైన వనరు నిర్వహణ కోసం డేటాను ఉపయోగించడం",
+                module2_desc: "ఉపగ్రహ డేటా అవసరమైన చోట మాత్రమే నీరు, ఎరువులు మరియు పురుగుమందులను వర్తింపజేయడంలో ఎలా సహాయపడుతుందో, వ్యర్థాలను మరియు పర్యావరణ ప్రభావాన్ని తగ్గించడం గురించి తెలుసుకోండి.",
+                module3_title: "వాతావరణ సహనం",
+                module3_subtitle: "మారుతున్న వాతావరణ నమూనాలకు అనుగుణంగా మారడం",
+                module3_desc: "నాసా వాతావరణ డేటా మీ పంటలు మరియు పశువులను రక్షించడానికి కరువులు, వరదలు మరియు తాపమాన అతిశయాలను ఎలా ఊహించగలదో తెలుసుకోండి.",
+                start_module: "మాడ్యూల్ ప్రారంభించండి",
+                resource_title: "అదనపు లెర్నింగ్ వనరులు",
+                resource1_title: "నాసా ఎర్త్డేటా",
+                resource1_desc: "ఉపగ్రహ ఇమేజరీ మరియు వాతావరణ డేటా సహా నాసా యొక్క భూమి సైన్స్ డేటా యొక్క విస్తృత సేకరణను యాక్సెస్ చేయండి.",
+                resource2_title: "నాసా వర్ల్డ్వ్యూ",
+                resource2_desc: "నాసా యొక్క ఎర్త్ అబ్జర్వింగ్ సిస్టమ్ నుండి ఉపగ్రహ ఇమేజరీని బ్రౌజ్ చేయండి మరియు డౌన్లోడ్ చేయండి.",
+                resource3_title: "నాసా వ్యవసాయం",
+                resource3_desc: "ఆహార భద్రత మరియు సస్టైనబిలిటీ కోసం నాసా యొక్క వ్యవసాయ అనువర్తనాలు మరియు పరిశోధనను అన్వేషించండి.",
+                resource4_title: "నాసా వాతావరణం",
+                resource4_desc: "వ్యవసాయంపై వాతావరణ మార్పుల ప్రభావాలను అర్థం చేసుకోవడానికి ముఖ్యమైన వాతావరణ డేటా మరియు పరిశోధనను యాక్సెస్ చేయండి.",
+                visit_resource: "వనరును సందర్శించండి →",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ - ఉపగ్రహ డేటా మరియు విశ్లేషణలతో రైతులను సశక్తీకరించడం",
+                copyright: "© 2023 నాసా ఫార్మ్ నావిగేటర్స్. అన్ని హక్కులు ప్రత్యేకించబడినవి.",
+                select_plot_title: "ఒక ప్లాట్ ఎంచుకోండి",
+                select_plot_content: "దయచేసి ముందు ఒక ఫారమ్ ప్లాట్ ఎంచుకోండి.",
+                already_planted_title: "ఇప్పటికే నాటారు",
+                already_planted_content: "మీరు ఈ సీజన్లో ఇప్పటికే పంటలు నాటారు.",
+                crops_planted_title: "పంటలు నాటారు!",
+                crops_planted_content: "మీరు విజయవంతంగా పంటలు నాటారు. NDVI డేటా ఉపయోగించి వాటి వృద్ధిని పర్యవేక్షించండి.",
+                plant_first_title: "ముందు పంటలు నాటండి",
+                plant_first_content: "ఎరువు వేయడానికి ముందు మీరు పంటలు నాటాలి.",
+                already_fertilized_title: "ఇప్పటికే ఎరువు వేసారు",
+                already_fertilized_content: "మీరు ఈ సీజన్లో ఇప్పటికే ఎరువు వేసారు.",
+                fertilizer_applied_title: "ఎరువు వేయబడింది",
+                fertilizer_applied_content: "ఎరువు వేయబడింది. ఇది దిగుబడిని పెంచుతుంది కానీ సస్టైనబిలిటీని ప్రభావితం చేస్తుంది.",
+                already_irrigated_title: "ఇప్పటికే నీరు పెట్టారు",
+                already_irrigated_content: "మీరు ఈ సీజన్లో ఇప్పటికే నీరు పెట్టారు.",
+                irrigated_title: "ఫీల్డ్కు నీరు పెట్టబడింది",
+                irrigated_content: "మీ పంటలకు నీరు పెట్టబడింది. సరైన నీటిపారుదల సస్టైనబుల్ ఫార్మింగ్కు కీలకం.",
+                nothing_to_harvest_title: "కోయడానికి ఏమీ లేదు",
+                nothing_to_harvest_content: "కోయడానికి ముందు మీరు పంటలు నాటి వాటిని పెంచాలి.",
+                harvest_complete_title: "పంట కోత పూర్తయింది!",
+                harvest_complete_content: "మీరు కోతకోసారు",
+                max_livestock_title: "గరిష్ట పశువులు",
+                max_livestock_content: "మీ ఫారమ్ పరిమాణానికి గరిష్ట సంఖ్యలో పశువులను మీరు చేరుకున్నారు.",
+                livestock_added_title: "పశువులు జోడించబడ్డాయి",
+                livestock_added_content: "మీరు మీ ఫారమ్కు పశువులను జోడించారు. ఉత్తమ ఫలితాల కోసం వాటిని సస్టైనబుల్గా నిర్వహించండి.",
+                new_season_title: "కొత్త సీజన్",
+                new_season_content: "ఒక కొత్త పెరుగుతున్న సీజన్ ప్రారంభమైంది. మెరుగైన ఫలితాల కోసం సస్టైనబుల్ ఎంపికలు చేయండి."
+            }
+            // Additional languages would be added here following the same pattern
+        };
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageBtn = document.getElementById('languageBtn');
+            const currentLang = document.getElementById('currentLang');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageLinks = languageDropdown.querySelectorAll('a');
+            
+            // Set initial language
+            gameState.currentLanguage = 'en';
+            
+            // Function to change language
+            function changeLanguage(lang) {
+                gameState.currentLanguage = lang;
+                currentLang.textContent = getLanguageName(lang);
+                
+                // Update active class in dropdown
+                languageLinks.forEach(link => {
+                    if (link.getAttribute('data-lang') === lang) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Update all translatable elements
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        element.textContent = translations[lang][key];
+                    }
+                });
+            }
+            
+            // Get language name for display
+            function getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    te: 'తెలుగు',
+                    ta: 'தமிழ்',
+                    kn: 'ಕನ್ನಡ',
+                    ml: 'മലയാളം',
+                    hi: 'हिन्दी'
+                };
+                return names[lang] || 'English';
+            }
+            
+            // Add click events to language links
+            languageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+            
+            // Initialize the game
+            initializeFarm();
+            updateStats();
+        });
+    </script>
+</body>
+</html>

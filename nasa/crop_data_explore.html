@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASA Data Explorer - Vegetable Planting Guide</title>
+    <link rel="stylesheet" href="data explore.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">NASA <span>Farm</span> Navigators</div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                        <li><a href="data explore.html" data-translate="nav_data">Data Explorer</a></li>
+                        <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                        <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                        <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                        <li><a href="#community" data-translate="nav_community">Community</a></li>
+                    </ul>
+                </nav>
+                <div class="language-selector">
+                    <button class="language-btn" id="languageBtn">
+                        <span id="currentLang">English</span> ▼
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <a href="#" data-lang="en" class="lang-btn active">English</a>
+                        <a href="#" data-lang="te" class="lang-btn">తెలుగు (Telugu)</a>
+                        <a href="#" data-lang="ta" class="lang-btn">தமிழ் (Tamil)</a>
+                        <a href="#" data-lang="kn" class="lang-btn">ಕನ್ನಡ (Kannada)</a>
+                        <a href="#" data-lang="ml" class="lang-btn">മലയാളം (Malayalam)</a>
+                        <a href="#" data-lang="hi" class="lang-btn">हिन्दी (Hindi)</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search for vegetables...">
+        </div>
+        
+        <div class="vegetable-grid" id="vegetableGrid">
+            <!-- Vegetables will be populated by JavaScript -->
+        </div>
+        
+        <div class="detail-view" id="detailView">
+            <!-- Detail view will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Vegetable data with planting information and diseases
+        const vegetables = [
+            {
+                id: 1,
+                name: "Tomato",
+                icon: "🍅",
+                image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Tomatoes are warm-season vegetables that are rich in vitamins and antioxidants.",
+                plantingMonths: {
+                    good: [1, 2, 10, 11, 12], // Jan, Feb, Oct, Nov, Dec
+                    fair: [3, 9], // Mar, Sep
+                    poor: [4, 5, 6, 7, 8] // Apr to Aug
+                },
+                growingTips: "Plant in well-drained soil with plenty of sunlight. Water regularly but avoid wetting leaves.",
+                harvestTime: "60-80 days after planting",
+                diseases: [
+                    {
+                        name: "Early Blight",
+                        solution: "Remove affected leaves, apply copper-based fungicide, and ensure good air circulation."
+                    },
+                    {
+                        name: "Blossom End Rot",
+                        solution: "Maintain consistent soil moisture and add calcium to the soil."
+                    },
+                    {
+                        name: "Tomato Mosaic Virus",
+                        solution: "Remove infected plants, control aphids, and use disease-resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Cucumber",
+                icon: "🥒",
+                image: "https://foodgardening.mequoda.com/wp-content/uploads/2020/12/iStock-478377196.jpg",
+                description: "Cucumbers are refreshing vegetables that thrive in warm weather.",
+                plantingMonths: {
+                    good: [2, 3, 7, 8, 9], // Feb, Mar, Jul, Aug, Sep
+                    fair: [1, 4, 10, 11], // Jan, Apr, Oct, Nov
+                    poor: [5, 6, 12] // May, Jun, Dec
+                },
+                growingTips: "Provide support for vines to climb. Keep soil consistently moist.",
+                harvestTime: "50-70 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide, improve air circulation, and water at the base."
+                    },
+                    {
+                        name: "Bacterial Wilt",
+                        solution: "Control cucumber beetles and remove infected plants immediately."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Use resistant varieties and apply appropriate fungicides early."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                name: "Carrot",
+                icon: "🥕",
+                image: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Carrots are root vegetables that prefer cooler temperatures.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12], // Sep to Dec
+                    fair: [1, 2, 3], // Jan to Mar
+                    poor: [4, 5, 6, 7, 8] // Apr to Aug
+                },
+                growingTips: "Plant in loose, sandy soil. Thin seedlings to allow room for roots to develop.",
+                harvestTime: "70-80 days after planting",
+                diseases: [
+                    {
+                        name: "Carrot Rust Fly",
+                        solution: "Use row covers and practice crop rotation."
+                    },
+                    {
+                        name: "Leaf Blight",
+                        solution: "Apply copper-based fungicide and avoid overhead watering."
+                    },
+                    {
+                        name: "Root Knot Nematodes",
+                        solution: "Solarize soil and use resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                name: "Potato",
+                icon: "🥔",
+                image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Potatoes are tubers that grow underground and are a staple food worldwide.",
+                plantingMonths: {
+                    good: [10, 11, 12, 1], // Oct to Jan
+                    fair: [2, 3, 9], // Feb, Mar, Sep
+                    poor: [4, 5, 6, 7, 8] // Apr to Aug
+                },
+                growingTips: "Plant in well-drained, loose soil. Hill soil around plants as they grow.",
+                harvestTime: "90-120 days after planting",
+                diseases: [
+                    {
+                        name: "Late Blight",
+                        solution: "Remove infected plants, use certified seed potatoes, and apply fungicides."
+                    },
+                    {
+                        name: "Early Blight",
+                        solution: "Practice crop rotation and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Potato Scab",
+                        solution: "Maintain soil pH around 5.2 and use resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                name: "Onion",
+                icon: "🧅",
+                image: "https://www.freepnglogos.com/uploads/onion-png/onion-maahir-foods-10.png",
+                description: "Onions are bulb vegetables used as a base flavor in many dishes.",
+                plantingMonths: {
+                    good: [10, 11, 12, 1], // Oct to Jan
+                    fair: [2, 3, 9], // Feb, Mar, Sep
+                    poor: [4, 5, 6, 7, 8] // Apr to Aug
+                },
+                growingTips: "Plant in well-drained soil with plenty of sunlight. Keep soil moist but not waterlogged.",
+                harvestTime: "100-120 days after planting",
+                diseases: [
+                    {
+                        name: "Onion Downy Mildew",
+                        solution: "Improve air circulation and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Purple Blotch",
+                        solution: "Practice crop rotation and use disease-free sets."
+                    },
+                    {
+                        name: "White Rot",
+                        solution: "Solarize soil and use resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                name: "Garlic",
+                icon: "🧄",
+                image: "https://saveourgreen.org/allpost/wp-content/uploads/2017/07/garlic-picture.jpg",
+                description: "Garlic is a pungent bulb used for flavoring and medicinal purposes.",
+                plantingMonths: {
+                    good: [10, 11, 12], // Oct to Dec
+                    fair: [1, 2, 9], // Jan, Feb, Sep
+                    poor: [3, 4, 5, 6, 7, 8] // Mar to Aug
+                },
+                growingTips: "Plant cloves pointed end up. Requires a cold period for proper bulb formation.",
+                harvestTime: "90-150 days after planting",
+                diseases: [
+                    {
+                        name: "White Rot",
+                        solution: "Solarize soil and use disease-free cloves."
+                    },
+                    {
+                        name: "Garlic Rust",
+                        solution: "Apply sulfur-based fungicide and practice crop rotation."
+                    },
+                    {
+                        name: "Basal Rot",
+                        solution: "Use well-drained soil and avoid overwatering."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                name: "Corn",
+                icon: "🌽",
+                image: "https://www.foodrepublic.com/img/gallery/corn-is-a-fruit-but-its-also-a-grain-and-a-vegetable/intro-1688390573.jpg",
+                description: "Corn is a tall cereal plant that produces kernels on cob.",
+                plantingMonths: {
+                    good: [6, 7, 8, 9], // Jun to Sep
+                    fair: [5, 10], // May, Oct
+                    poor: [1, 2, 3, 4, 11, 12] // Jan to Apr, Nov, Dec
+                },
+                growingTips: "Plant in blocks for better pollination. Needs plenty of water and nutrients.",
+                harvestTime: "60-100 days after planting",
+                diseases: [
+                    {
+                        name: "Corn Smut",
+                        solution: "Remove and destroy infected plants, practice crop rotation."
+                    },
+                    {
+                        name: "Northern Corn Leaf Blight",
+                        solution: "Use resistant hybrids and apply fungicides when necessary."
+                    },
+                    {
+                        name: "Common Rust",
+                        solution: "Plant resistant varieties and ensure proper spacing."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                name: "Broccoli",
+                icon: "🥦",
+                image: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Broccoli is a cool-season vegetable with green flower heads.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1], // Sep to Jan
+                    fair: [2, 3, 8], // Feb, Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Prefers cool weather. Harvest central head before flowers open.",
+                harvestTime: "60-100 days after planting",
+                diseases: [
+                    {
+                        name: "Clubroot",
+                        solution: "Maintain soil pH above 7.0 and practice long crop rotations."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Black Rot",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                name: "Spinach",
+                icon: "🥬",
+                image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Spinach is a leafy green vegetable rich in iron and vitamins.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1, 2], // Sep to Feb
+                    fair: [3, 8], // Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Grows best in cool weather. Harvest outer leaves for continuous production.",
+                harvestTime: "40-50 days after planting",
+                diseases: [
+                    {
+                        name: "Downy Mildew",
+                        solution: "Plant resistant varieties and ensure good air circulation."
+                    },
+                    {
+                        name: "Fusarium Wilt",
+                        solution: "Use resistant varieties and practice crop rotation."
+                    },
+                    {
+                        name: "Leaf Miners",
+                        solution: "Use row covers and remove affected leaves."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                name: "Brinjal (Eggplant)",
+                icon: "🍆",
+                image: "https://png.pngtree.com/background/20230424/original/pngtree-eggplant-grows-on-rows-of-dirt-in-a-farm-picture-image_2463925.jpg",
+                description: "Brinjal is a warm-season vegetable with glossy purple fruit.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 12], // Jan, Feb, Jun, Jul, Aug, Dec
+                    fair: [3, 9, 10, 11], // Mar, Sep, Oct, Nov
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Needs warm temperatures. Provide support for heavy fruit.",
+                harvestTime: "70-85 days after planting",
+                diseases: [
+                    {
+                        name: "Phomopsis Blight",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    },
+                    {
+                        name: "Verticillium Wilt",
+                        solution: "Use resistant varieties and solarize soil."
+                    },
+                    {
+                        name: "Fruit Rot",
+                        solution: "Avoid overhead watering and harvest fruits promptly."
+                    }
+                ]
+            },
+            {
+                id: 11,
+                name: "Capsicum/Chili",
+                icon: "🌶",
+                image: "https://www.thompson-morgan.com/static-images/tandm/static-articles/how-grow-chillies/20211007_tm_chilli_pepper_heatwave_improved_mixed.jpg",
+                description: "Capsicum and chili peppers vary in heat level and color.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 12], // Jan, Feb, Jun, Jul, Aug, Dec
+                    fair: [3, 9, 10, 11], // Mar, Sep, Oct, Nov
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Prefers warm weather. Allow fruit to mature on plant for full flavor.",
+                harvestTime: "60-90 days after planting",
+                diseases: [
+                    {
+                        name: "Bacterial Spot",
+                        solution: "Use disease-free seeds and copper-based sprays."
+                    },
+                    {
+                        name: "Anthracnose",
+                        solution: "Practice crop rotation and remove infected fruits."
+                    },
+                    {
+                        name: "Phytophthora Blight",
+                        solution: "Improve drainage and avoid overwatering."
+                    }
+                ]
+            },
+            {
+                id: 12,
+                name: "Cabbage",
+                icon: "🥗",
+                image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Cabbage is a leafy green or purple biennial plant.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1], // Sep to Jan
+                    fair: [2, 3, 8], // Feb, Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Cool-season crop. Space plants properly for head development.",
+                harvestTime: "80-180 days after planting",
+                diseases: [
+                    {
+                        name: "Black Leg",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    },
+                    {
+                        name: "Clubroot",
+                        solution: "Maintain soil pH above 7.0 and use resistant varieties."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and apply appropriate fungicides."
+                    }
+                ]
+            },
+            {
+                id: 13,
+                name: "Cauliflower",
+                icon: "🥦",
+                image: "https://images.unsplash.com/photo-1592417817098-8fd3d9cb14a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Cauliflower is a cool-season vegetable with a compact head.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1], // Sep to Jan
+                    fair: [2, 3, 8], // Feb, Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Blanch heads by tying leaves over them to protect from sun.",
+                harvestTime: "80-120 days after planting",
+                diseases: [
+                    {
+                        name: "Black Rot",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "Clubroot",
+                        solution: "Maintain soil pH above 7.0 and use resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 14,
+                name: "Lettuce",
+                icon: "🥗",
+                image: "https://images.unsplash.com/photo-1561344639-99a5c8d6abe4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Lettuce is a leafy vegetable often used in salads.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1, 2], // Sep to Feb
+                    fair: [3, 8], // Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Prefers cool weather. Harvest leaves as needed for continuous growth.",
+                harvestTime: "45-60 days after planting",
+                diseases: [
+                    {
+                        name: "Bottom Rot",
+                        solution: "Improve air circulation and avoid overwatering."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Plant resistant varieties and ensure good air flow."
+                    },
+                    {
+                        name: "Tipburn",
+                        solution: "Maintain consistent soil moisture and avoid excessive nitrogen."
+                    }
+                ]
+            },
+            {
+                id: 15,
+                name: "Beans",
+                icon: "🫘",
+                image: "https://images.unsplash.com/photo-1566241440091-10de6d54e2d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Beans are legumes that grow as bushes or vines.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 9, 10], // Jan, Feb, Jun to Oct
+                    fair: [3, 11, 12], // Mar, Nov, Dec
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Provide support for pole beans. Harvest regularly to encourage production.",
+                harvestTime: "50-60 days after planting",
+                diseases: [
+                    {
+                        name: "Bean Rust",
+                        solution: "Use resistant varieties and practice crop rotation."
+                    },
+                    {
+                        name: "Anthracnose",
+                        solution: "Use disease-free seeds and avoid working with wet plants."
+                    },
+                    {
+                        name: "Bacterial Blight",
+                        solution: "Use certified disease-free seeds and practice crop rotation."
+                    }
+                ]
+            },
+            {
+                id: 16,
+                name: "Bottle Gourd",
+                icon: "🥒",
+                image: "https://images.unsplash.com/photo-1596644790593-bc0c0a927f04?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Bottle gourd is a climbing plant with long, bottle-shaped fruit.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 9], // Jan, Feb, Jun to Sep
+                    fair: [3, 10, 11, 12], // Mar, Oct to Dec
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Provide strong support for vines. Harvest when fruit is young and tender.",
+                harvestTime: "60-70 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide and improve air circulation."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Use resistant varieties and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Fruit Fly",
+                        solution: "Use traps and bag the fruits for protection."
+                    }
+                ]
+            },
+            {
+                id: 17,
+                name: "Sweet Potato",
+                icon: "🍠",
+                image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Sweet potato is a root vegetable with sweet-tasting tuberous roots.",
+                plantingMonths: {
+                    good: [5, 6, 7, 8], // May to Aug
+                    fair: [4, 9, 10], // Apr, Sep, Oct
+                    poor: [1, 2, 3, 11, 12] // Jan to Mar, Nov, Dec
+                },
+                growingTips: "Needs warm weather. Plant slips (rooted cuttings) for best results.",
+                harvestTime: "90-120 days after planting",
+                diseases: [
+                    {
+                        name: "Sweet Potato Scurf",
+                        solution: "Use disease-free slips and practice crop rotation."
+                    },
+                    {
+                        name: "Fusarium Wilt",
+                        solution: "Use resistant varieties and practice long crop rotations."
+                    },
+                    {
+                        name: "Black Rot",
+                        solution: "Use certified disease-free planting material."
+                    }
+                ]
+            },
+            {
+                id: 18,
+                name: "Ridge Gourd",
+                icon: "🥒",
+                image: "https://gardenersmag.com/wp-content/uploads/2024/01/ridge-gourd-1024x684.jpg",
+                description: "Ridge gourd has ridged, cylindrical fruit used in cooking.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 9], // Jan, Feb, Jun to Sep
+                    fair: [3, 10, 11, 12], // Mar, Oct to Dec
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Provide trellis for climbing. Harvest when young for tender fruit.",
+                harvestTime: "60-70 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply neem oil or sulfur-based fungicides."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "Fruit Fly",
+                        solution: "Use pheromone traps and bag the fruits."
+                    }
+                ]
+            },
+            {
+                id: 19,
+                name: "Beetroot",
+                icon: "🥕",
+                image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Beetroot is a root vegetable with deep red flesh.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1], // Sep to Jan
+                    fair: [2, 3, 8], // Feb, Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Prefers cool weather. Thin seedlings to allow root development.",
+                harvestTime: "55-70 days after planting",
+                diseases: [
+                    {
+                        name: "Cercospora Leaf Spot",
+                        solution: "Practice crop rotation and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "Root Rot",
+                        solution: "Ensure good drainage and avoid overwatering."
+                    }
+                ]
+            },
+            {
+                id: 20,
+                name: "Red Chilli",
+                icon: "🌶",
+                image: "https://images.unsplash.com/photo-1604328703936-07a2c5c14921?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Red chillies are the mature form of green chillies with more heat.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 12], // Jan, Feb, Jun, Jul, Aug, Dec
+                    fair: [3, 9, 10, 11], // Mar, Sep, Oct, Nov
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Allow chillies to fully ripen on plant for maximum heat and flavor.",
+                harvestTime: "70-90 days after planting",
+                diseases: [
+                    {
+                        name: "Anthracnose",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    },
+                    {
+                        name: "Bacterial Leaf Spot",
+                        solution: "Use copper-based sprays and avoid overhead watering."
+                    },
+                    {
+                        name: "Phytophthora Blight",
+                        solution: "Improve drainage and use raised beds."
+                    }
+                ]
+            },
+            {
+                id: 21,
+                name: "Green Chilli",
+                icon: "🌶",
+                image: "https://images.unsplash.com/photo-1604328703936-07a2c5c14921?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Green chillies are the immature form of red chillies.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 12], // Jan, Feb, Jun, Jul, Aug, Dec
+                    fair: [3, 9, 10, 11], // Mar, Sep, Oct, Nov
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Harvest when fruits are firm and green. Regular picking encourages more production.",
+                harvestTime: "60-80 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide and improve air circulation."
+                    },
+                    {
+                        name: "Virus Diseases",
+                        solution: "Control aphids and use virus-free planting material."
+                    },
+                    {
+                        name: "Fruit Rot",
+                        solution: "Avoid overhead watering and harvest fruits promptly."
+                    }
+                ]
+            },
+            {
+                id: 22,
+                name: "Ginger",
+                icon: "🧄",
+                image: "https://images.unsplash.com/photo-1587387119722-32c92317d0a8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Ginger is a rhizome used as a spice and for medicinal purposes.",
+                plantingMonths: {
+                    good: [3, 4, 5, 6], // Mar to Jun
+                    fair: [2, 7, 8], // Feb, Jul, Aug
+                    poor: [1, 9, 10, 11, 12] // Jan, Sep to Dec
+                },
+                growingTips: "Plant in rich, well-drained soil. Harvest after leaves yellow and die back.",
+                harvestTime: "8-10 months after planting",
+                diseases: [
+                    {
+                        name: "Soft Rot",
+                        solution: "Use disease-free rhizomes and ensure good drainage."
+                    },
+                    {
+                        name: "Bacterial Wilt",
+                        solution: "Practice crop rotation and solarize soil."
+                    },
+                    {
+                        name: "Leaf Spot",
+                        solution: "Remove infected leaves and apply copper-based fungicides."
+                    }
+                ]
+            },
+            {
+                id: 23,
+                name: "Bitter Gourd",
+                icon: "🥒",
+                image: "https://images.unsplash.com/photo-1596644790593-bc0c0a927f04?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Bitter gourd has distinctive warty exterior and bitter taste.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 9], // Jan, Feb, Jun to Sep
+                    fair: [3, 10, 11, 12], // Mar, Oct to Dec
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Provide strong trellis. Harvest when fruit is young to reduce bitterness.",
+                harvestTime: "55-60 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply neem oil or sulfur-based fungicides."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "Fruit Fly",
+                        solution: "Use traps and bag the fruits for protection."
+                    }
+                ]
+            },
+            {
+                id: 24,
+                name: "Drumstick",
+                icon: "🌿",
+                image: "https://images.unsplash.com/photo-1596644790593-bc0c0a927f04?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Drumstick tree produces long, slender pods with nutritional value.",
+                plantingMonths: {
+                    good: [6, 7, 8, 9], // Jun to Sep
+                    fair: [5, 10], // May, Oct
+                    poor: [1, 2, 3, 4, 11, 12] // Jan to Apr, Nov, Dec
+                },
+                growingTips: "Prefers warm, dry climate. Can grow into a large tree.",
+                harvestTime: "6-8 months after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide and improve air circulation."
+                    },
+                    {
+                        name: "Leaf Spot",
+                        solution: "Remove infected leaves and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Root Rot",
+                        solution: "Ensure good drainage and avoid waterlogging."
+                    }
+                ]
+            },
+            {
+                id: 25,
+                name: "Pumpkin",
+                icon: "🎃",
+                image: "https://images.unsplash.com/photo-1570586437263-ab629ffc50a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Pumpkin is a winter squash with large, round fruit.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 9], // Jan, Feb, Jun to Sep
+                    fair: [3, 10, 11, 12], // Mar, Oct to Dec
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Needs plenty of space to spread. Harvest when skin is hard and color is deep.",
+                harvestTime: "90-120 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide and improve air circulation."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Use resistant varieties and avoid overhead watering."
+                    },
+                    {
+                        name: "Squash Vine Borer",
+                        solution: "Use row covers and inject Bt into vines."
+                    }
+                ]
+            },
+            {
+                id: 26,
+                name: "Ladies Finger",
+                icon: "🌱",
+                image: "https://images.unsplash.com/photo-1596644790593-bc0c0a927f04?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Ladies finger or okra produces edible green seed pods.",
+                plantingMonths: {
+                    good: [1, 2, 6, 7, 8, 9], // Jan, Feb, Jun to Sep
+                    fair: [3, 10, 11, 12], // Mar, Oct to Dec
+                    poor: [4, 5] // Apr, May
+                },
+                growingTips: "Harvest pods when young and tender. Wear gloves to avoid skin irritation.",
+                harvestTime: "50-60 days after planting",
+                diseases: [
+                    {
+                        name: "Fusarium Wilt",
+                        solution: "Use resistant varieties and practice crop rotation."
+                    },
+                    {
+                        name: "Yellow Vein Mosaic Virus",
+                        solution: "Control whiteflies and use resistant varieties."
+                    },
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide and improve air circulation."
+                    }
+                ]
+            },
+            {
+                id: 27,
+                name: "Coriander",
+                icon: "🌿",
+                image: "https://images.unsplash.com/photo-1592417817098-8fd3d9cb14a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Coriander is an herb with aromatic leaves and seeds.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1, 2], // Sep to Feb
+                    fair: [3, 8], // Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Prefers cool weather. Harvest leaves as needed. Goes to seed quickly in heat.",
+                harvestTime: "30-45 days for leaves, 90-105 days for seeds",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "Stem Rot",
+                        solution: "Ensure good drainage and avoid overwatering."
+                    },
+                    {
+                        name: "Leaf Spot",
+                        solution: "Remove infected leaves and practice crop rotation."
+                    }
+                ]
+            },
+            {
+                id: 28,
+                name: "Radish",
+                icon: "🌱",
+                image: "https://images.unsplash.com/photo-1592417817098-8fd3d9cb14a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Radish is a fast-growing root vegetable with peppery flavor.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1], // Sep to Jan
+                    fair: [2, 3, 8], // Feb, Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Grows quickly. Thin seedlings to allow proper root development.",
+                harvestTime: "25-30 days after planting",
+                diseases: [
+                    {
+                        name: "Clubroot",
+                        solution: "Maintain soil pH above 7.0 and practice crop rotation."
+                    },
+                    {
+                        name: "Black Root",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    }
+                ]
+            },
+            {
+                id: 29,
+                name: "Turnip",
+                icon: "🌱",
+                image: "https://images.unsplash.com/photo-1592417817098-8fd3d9cb14a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Turnip is a root vegetable with white flesh and purple-tinged skin.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1], // Sep to Jan
+                    fair: [2, 3, 8], // Feb, Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Prefers cool weather. Harvest when roots are 2-3 inches in diameter.",
+                harvestTime: "30-60 days after planting",
+                diseases: [
+                    {
+                        name: "Clubroot",
+                        solution: "Maintain soil pH above 7.0 and practice long crop rotations."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "White Spot",
+                        solution: "Practice crop rotation and remove infected leaves."
+                    }
+                ]
+            },
+            {
+                id: 30,
+                name: "Bok Choy",
+                icon: "🥬",
+                image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Bok choy is a type of Chinese cabbage with crisp, white stems and dark green leaves.",
+                plantingMonths: {
+                    good: [9, 10, 11, 12, 1, 2], // Sep to Feb
+                    fair: [3, 8], // Mar, Aug
+                    poor: [4, 5, 6, 7] // Apr to Jul
+                },
+                growingTips: "Prefers cool weather. Harvest whole plant or individual leaves.",
+                harvestTime: "45-60 days after planting",
+                diseases: [
+                    {
+                        name: "Downy Mildew",
+                        solution: "Improve air circulation and avoid overhead watering."
+                    },
+                    {
+                        name: "Black Rot",
+                        solution: "Use disease-free seeds and practice crop rotation."
+                    },
+                    {
+                        name: "Clubroot",
+                        solution: "Maintain soil pH above 7.0 and use resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 31,
+                name: "Turmeric",
+                icon: "🌿",
+                image: "https://images.unsplash.com/photo-1587387119722-32c92317d0a8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Turmeric is a rhizome used as a spice and for its medicinal properties.",
+                plantingMonths: {
+                    good: [3, 4, 5, 6], // Mar to Jun
+                    fair: [2, 7, 8], // Feb, Jul, Aug
+                    poor: [1, 9, 10, 11, 12] // Jan, Sep to Dec
+                },
+                growingTips: "Needs warm, moist conditions. Harvest after leaves die back.",
+                harvestTime: "7-10 months after planting",
+                diseases: [
+                    {
+                        name: "Leaf Blotch",
+                        solution: "Remove infected leaves and apply appropriate fungicides."
+                    },
+                    {
+                        name: "Rhizome Rot",
+                        solution: "Ensure good drainage and use disease-free rhizomes."
+                    },
+                    {
+                        name: "Leaf Spot",
+                        solution: "Improve air circulation and practice crop rotation."
+                    }
+                ]
+            }
+        ];
+
+        // Month names for display
+        const monthNames = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        ];
+
+        // Language translations
+        const translations = {
+            en: {
+                title: "ASA Data Explorer",
+                subtitle: "Vegetable Planting Guide - Find the best planting months",
+                searchPlaceholder: "Search for vegetables...",
+                description: "Description",
+                plantingGuide: "Planting Guide",
+                bestMonths: "Best Months for Planting",
+                good: "Good",
+                fair: "Fair",
+                poor: "Poor",
+                growingTips: "Growing Tips",
+                harvestTime: "Harvest Time",
+                back: "Back to Vegetables",
+                commonDiseases: "Common Diseases & Solutions"
+            },
+            te: {
+                title: "ASA డేటా ఎక్స్ప్లోరర్",
+                subtitle: "కూరగాయల నాటడం గైడ్ - ఉత్తమమైన నాటే నెలలను కనుగొనండి",
+                searchPlaceholder: "కూరగాయల కోసం శోధించండి...",
+                description: "వివరణ",
+                plantingGuide: "నాటడం గైడ్",
+                bestMonths: "నాటడానికి ఉత్తమమైన నెలలు",
+                good: "మంచి",
+                fair: "సరైన",
+                poor: "చెత్త",
+                growingTips: "వృద్ధి చిట్కాలు",
+                harvestTime: "పంట సమయం",
+                back: "కూరగాయలకు తిరిగి వెళ్లండి",
+                commonDiseases: "సాధారణ వ్యాధులు & పరిష్కారాలు"
+            },
+            ta: {
+                title: "ASA தரவு எக்ஸ்ப்ளோரர்",
+                subtitle: "காய்கறி நடவு வழிகாட்டி - சிறந்த நடவு மாதங்களைக் கண்டறியவும்",
+                searchPlaceholder: "காய்கறிகளைத் தேடுங்கள்...",
+                description: "விளக்கம்",
+                plantingGuide: "நடவு வழிகாட்டி",
+                bestMonths: "நடவு செய்வதற்கு சிறந்த மாதங்கள்",
+                good: "நல்ல",
+                fair: "நியாயமான",
+                poor: "மோசமான",
+                growingTips: "வளரும் உதவிக்குறிப்புகள்",
+                harvestTime: "அறுவடை நேரம்",
+                back: "காய்கறிகளுக்குத் திரும்பு",
+                commonDiseases: "பொதுவான நோய்கள் & தீர்வுகள்"
+            },
+            kn: {
+                title: "ASA ಡೇಟಾ ಎಕ್ಸ್ಪ್ಲೋರರ್",
+                subtitle: "ತರಕಾರಿ ನಾಟಿ ಮಾರ್ಗದರ್ಶಿ - ಅತ್ಯುತ್ತಮ ನಾಟಿ ತಿಂಗಳುಗಳನ್ನು ಹುಡುಕಿ",
+                searchPlaceholder: "ತರಕಾರಿಗಳಿಗಾಗಿ ಹುಡುಕಿ...",
+                description: "ವಿವರಣೆ",
+                plantingGuide: "ನಾಟಿ ಮಾರ್ಗದರ್ಶಿ",
+                bestMonths: "ನಾಟಿ ಮಾಡಲು ಉತ್ತಮ ತಿಂಗಳುಗಳು",
+                good: "ಒಳ್ಳೆಯದು",
+                fair: "ಸರಿಯಾದ",
+                poor: "ಕಳಪೆ",
+                growingTips: "ಬೆಳವಣಿಗೆ ಸಲಹೆಗಳು",
+                harvestTime: "ಕೊಯ್ಲು ಸಮಯ",
+                back: "ತರಕಾರಿಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+                commonDiseases: "ಸಾಮಾನ್ಯ ರೋಗಗಳು & ಪರಿಹಾರಗಳು"
+            },
+            ml: {
+                title: "ASA ഡേറ്റാ എക്സ്പ്ലോറർ",
+                subtitle: "പച്ചക്കറി നടുന്നതിനുള്ള ഗൈഡ് - മികച്ച നടുന്ന മാസങ്ങൾ കണ്ടെത്തുക",
+                searchPlaceholder: "പച്ചക്കറികൾക്കായി തിരയുക...",
+                description: "വിവരണം",
+                plantingGuide: "നടുന്നതിനുള്ള ഗൈഡ്",
+                bestMonths: "നടുന്നതിനുള്ള മികച്ച മാസങ്ങൾ",
+                good: "നല്ലത്",
+                fair: "നല്ല",
+                poor: "മോശം",
+                growingTips: "വളരുന്നതിനുള്ള ടിപ്പുകൾ",
+                harvestTime: "വിളവെടുപ്പ് സമയം",
+                back: "പച്ചക്കറികളിലേക്ക് മടങ്ങുക",
+                commonDiseases: "സാധാരണ രോഗങ്ങൾ & പരിഹാരങ്ങൾ"
+            },
+            hi: {
+                title: "ASA डेटा एक्सप्लोरर",
+                subtitle: "सब्जी लगाने की गाइड - सबसे अच्छे लगाने के महीने ढूंढें",
+                searchPlaceholder: "सब्जियों को खोजें...",
+                description: "विवरण",
+                plantingGuide: "रोपण गाइड",
+                bestMonths: "रोपण के लिए सर्वोत्तम महीने",
+                good: "अच्छा",
+                fair: "ठीक ठाक",
+                poor: "खराब",
+                growingTips: "बढ़ते टिप्स",
+                harvestTime: "फसल का समय",
+                back: "सब्जियों पर वापस जाएं",
+                commonDiseases: "सामान्य रोग और समाधान"
+            }
+        };
+
+        // Current language
+        let currentLang = 'en';
+
+        // DOM elements
+        const vegetableGrid = document.getElementById('vegetableGrid');
+        const detailView = document.getElementById('detailView');
+        const searchInput = document.getElementById('search');
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        // Initialize the application
+        function init() {
+            renderVegetableGrid();
+            setupEventListeners();
+        }
+
+        // Render the vegetable grid
+        function renderVegetableGrid() {
+            vegetableGrid.innerHTML = '';
+            
+            vegetables.forEach(vegetable => {
+                const card = document.createElement('div');
+                card.className = 'vegetable-card';
+                card.innerHTML = `
+                    <div class="vegetable-icon">${vegetable.icon}</div>
+                    <div class="vegetable-name">${vegetable.name}</div>
+                `;
+                card.addEventListener('click', () => showVegetableDetail(vegetable.id));
+                vegetableGrid.appendChild(card);
+            });
+        }
+
+        // Show vegetable detail view
+        function showVegetableDetail(id) {
+            const vegetable = vegetables.find(v => v.id === id);
+            if (!vegetable) return;
+            
+            // Generate month indicators
+            let monthIndicators = '';
+            for (let i = 0; i < 12; i++) {
+                let monthClass = 'month';
+                if (vegetable.plantingMonths.good.includes(i+1)) {
+                    monthClass += ' good-month';
+                } else if (vegetable.plantingMonths.fair.includes(i+1)) {
+                    monthClass += ' fair-month';
+                } else {
+                    monthClass += ' poor-month';
+                }
+                
+                monthIndicators += `<div class="${monthClass}">${monthNames[i]}</div>`;
+            }
+            
+            // Generate disease information
+            let diseaseInfo = '';
+            if (vegetable.diseases && vegetable.diseases.length > 0) {
+                diseaseInfo = `
+                    <div class="info-section">
+                        <h3>${translations[currentLang].commonDiseases}</h3>
+                        <div class="disease-section">
+                            ${vegetable.diseases.map(disease => `
+                                <div class="disease-item">
+                                    <div class="disease-name">${disease.name}</div>
+                                    <div class="disease-solution">${disease.solution}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            detailView.innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-icon">${vegetable.icon}</div>
+                    <h2 class="detail-title">${vegetable.name}</h2>
+                </div>
+                <div class="detail-content">
+                    <div>
+                        <div class="info-section">
+                            <h3>${translations[currentLang].description}</h3>
+                            <p>${vegetable.description}</p>
+                        </div>
+                        <div class="info-section">
+                            <h3>${translations[currentLang].plantingGuide}</h3>
+                            <p>${translations[currentLang].bestMonths}</p>
+                            <div class="month-grid">
+                                ${monthIndicators}
+                            </div>
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 15px; height: 15px; background: #c8e6c9; margin-right: 5px;"></div>
+                                    <span>${translations[currentLang].good}</span>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 15px; height: 15px; background: #fff9c4; margin-right: 5px;"></div>
+                                    <span>${translations[currentLang].fair}</span>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 15px; height: 15px; background: #ffcdd2; margin-right: 5px;"></div>
+                                    <span>${translations[currentLang].poor}</span>
+                                </div>
+                            </div>
+                        </div>
+                        ${diseaseInfo}
+                    </div>
+                    <div>
+                        <img src="${vegetable.image}" alt="${vegetable.name}" class="vegetable-image">
+                        <div class="info-section">
+                            <h3>${translations[currentLang].growingTips}</h3>
+                            <p>${vegetable.growingTips}</p>
+                        </div>
+                        <div class="info-section">
+                            <h3>${translations[currentLang].harvestTime}</h3>
+                            <p>${vegetable.harvestTime}</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="back-btn">${translations[currentLang].back}</button>
+            `;
+            
+            detailView.style.display = 'block';
+            
+            // Add back button event
+            detailView.querySelector('.back-btn').addEventListener('click', () => {
+                detailView.style.display = 'none';
+            });
+            
+            // Scroll to detail view
+            detailView.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Language switcher
+            langButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    langButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentLang = button.getAttribute('data-lang');
+                    updateLanguage();
+                });
+            });
+            
+            // Search functionality
+            searchInput.addEventListener('input', () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const cards = document.querySelectorAll('.vegetable-card');
+                
+                cards.forEach(card => {
+                    const name = card.querySelector('.vegetable-name').textContent.toLowerCase();
+                    if (name.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Update language throughout the app
+        function updateLanguage() {
+            // Update search placeholder
+            searchInput.placeholder = translations[currentLang].searchPlaceholder;
+            
+            // Update detail view if it's open
+            if (detailView.style.display === 'block') {
+                const currentVegetableName = detailView.querySelector('.detail-title').textContent;
+                const vegetable = vegetables.find(v => v.name === currentVegetableName);
+                if (vegetable) {
+                    showVegetableDetail(vegetable.id);
+                }
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

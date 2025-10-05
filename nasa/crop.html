@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Health Monitoring - NASA Farm Navigators</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --nasa-blue: #0b3d91;
+            --nasa-red: #fc3d21;
+            --ag-green: #2e7d32;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --light-blue: #e6f0ff;
+            --ag-yellow: #ffd54f;
+            --ag-orange: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            background-color: #fff;
+        }
+        
+        header {
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+        
+        .logo span {
+            color: var(--nasa-red);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: var(--nasa-red);
+        }
+        
+        .language-selector {
+            position: relative;
+            margin-left: 2rem;
+        }
+        
+        .language-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .language-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+            min-width: 150px;
+            z-index: 100;
+        }
+        
+        .language-dropdown.show {
+            display: block;
+        }
+        
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        
+        .language-dropdown a:hover {
+            background: #f0f0f0;
+        }
+        
+        .language-dropdown a.active {
+            background: #e9f7e9;
+            color: var(--nasa-blue);
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1586771107445-d3ca888129ce?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--nasa-red);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+        }
+        
+        .btn-outline:hover {
+            background: white;
+            color: var(--nasa-blue);
+        }
+        
+        .btn-green {
+            background-color: var(--ag-green);
+        }
+        
+        .btn-green:hover {
+            background-color: #1b5e20;
+        }
+        
+        .section {
+            padding: 4rem 2rem;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--nasa-blue);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .intro-text {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            font-size: 1.1rem;
+        }
+        
+        .upload-container {
+            background-color: var(--light-gray);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            border: 2px dashed #ccc;
+            transition: all 0.3s;
+        }
+        
+        .upload-container.dragover {
+            border-color: var(--nasa-blue);
+            background-color: var(--light-blue);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .upload-text {
+            margin-bottom: 2rem;
+        }
+        
+        .upload-btn {
+            display: inline-block;
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background-color: #0a2f7a;
+        }
+        
+        #file-input {
+            display: none;
+        }
+        
+        .image-preview {
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .analysis-section {
+            display: none;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .analysis-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .analysis-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .health-indicator {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #ff0000, #ffff00, #00ff00);
+            margin: 1rem 0;
+            position: relative;
+        }
+        
+        .health-marker {
+            position: absolute;
+            top: -5px;
+            width: 10px;
+            height: 30px;
+            background-color: var(--dark-gray);
+            border-radius: 5px;
+            transform: translateX(-50%);
+        }
+        
+        .health-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .ndvi-visualization {
+            background: linear-gradient(to right, #a50026, #d73027, #f46d43, #fdae61, #fee08b, #ffffbf, #d9ef8b, #a6d96a, #66bd63, #1a9850, #006837);
+            height: 100px;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+        
+        .recommendations {
+            background-color: var(--light-blue);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .recommendations h3 {
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .recommendations ul {
+            list-style: none;
+        }
+        
+        .recommendations li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .recommendations i {
+            color: var(--ag-green);
+            margin-right: 0.8rem;
+            margin-top: 0.2rem;
+        }
+        
+        .data-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .comparison-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .comparison-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .good {
+            color: var(--ag-green);
+        }
+        
+        .fair {
+            color: var(--ag-yellow);
+        }
+        
+        .poor {
+            color: var(--nasa-red);
+        }
+        
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .indicator-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .indicator-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            padding: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .ndvi-header {
+            background: linear-gradient(to right, #a50026, #d73027, #f46d43, #fdae61, #fee08b, #ffffbf, #d9ef8b, #a6d96a, #66bd63, #1a9850, #006837);
+        }
+        
+        .evi-header {
+            background: linear-gradient(to right, #2b83ba, #abdda4, #ffffbf, #fdae61, #d7191c);
+        }
+        
+        .lai-header {
+            background: linear-gradient(to right, #f7f7f7, #d9f0a3, #78c679, #238443, #006837);
+        }
+        
+        .card-header i {
+            font-size: 2rem;
+            margin-right: 1rem;
+        }
+        
+        .card-content {
+            padding: 1.5rem;
+        }
+        
+        .card-content h3 {
+            color: var(--nasa-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-content p {
+            margin-bottom: 1.5rem;
+            color: var(--dark-gray);
+        }
+        
+        .value-scale {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .ndvi-scale {
+            background: linear-gradient(to right, #a50026, #d73027, #f46d43, #fdae61, #fee08b, #ffffbf, #d9ef8b, #a6d96a, #66bd63, #1a9850, #006837);
+        }
+        
+        .evi-scale {
+            background: linear-gradient(to right, #2b83ba, #abdda4, #ffffbf, #fdae61, #d7191c);
+        }
+        
+        .lai-scale {
+            background: linear-gradient(to right, #f7f7f7, #d9f0a3, #78c679, #238443, #006837);
+        }
+        
+        .applications {
+            background-color: var(--light-gray);
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            background-color: #e0e0e0;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            margin: 0 0.2rem;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: var(--nasa-blue);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .app-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .app-card h3 {
+            color: var(--ag-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .app-card i {
+            margin-right: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .data-demo {
+            text-align: center;
+        }
+        
+        .demo-container {
+            background-color: var(--light-blue);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        
+        .ndvi-image {
+            width: 100%;
+            max-width: 800px;
+            height: 300px;
+            margin: 0 auto;
+            background: linear-gradient(to right, #a50026, #d73027, #f46d43, #fdae61, #fee08b, #ffffbf, #d9ef8b, #a6d96a, #66bd63, #1a9850, #006837);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+        
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+        
+        .timeline-item {
+            flex: 0 0 auto;
+            width: 200px;
+            margin-right: 1rem;
+            text-align: center;
+        }
+        
+        .timeline-color {
+            height: 30px;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .resources {
+            background-color: var(--light-gray);
+        }
+        
+        .resource-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .resource-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .resource-card i {
+            font-size: 3rem;
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .resource-card h3 {
+            margin-bottom: 1rem;
+            color: var(--nasa-blue);
+        }
+        
+        footer {
+            background-color: var(--dark-gray);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            text-align: left;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--nasa-red);
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0.5rem;
+            }
+            
+            .language-selector {
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+            
+            .hero {
+                padding: 3rem 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 3rem 1rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 0.5rem;
+                border-radius: 4px;
+            }
+            
+            .upload-container {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                <li><a href="#" data-translate="nav_satellite">Satellite Imagery</a></li>
+                <li><a href="#" class="active" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#" data-translate="nav_climate">Climate Data</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="#" data-translate="nav_cases">Case Studies</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1 data-translate="hero_title">Crop Health Monitoring</h1>
+        <p data-translate="hero_desc">Utilize NASA satellite data to monitor vegetation health, detect stress early, and optimize crop management practices.</p>
+        <a href="#indicators" class="btn" data-translate="hero_btn1">Explore Health Indicators</a>
+        <a href="#applications" class="btn btn-outline" data-translate="hero_btn2">View Applications</a>
+    </section>
+
+    <section id="upload" class="section">
+        <div class="container">
+            <h2 class="section-title" data-translate="upload_title">Analyze Your Crop Health</h2>
+            <p class="intro-text" data-translate="upload_desc">Upload a photo of your crops to get a detailed health analysis using NASA's NDVI technology and satellite data comparisons.</p>
+            
+            <div class="upload-container" id="upload-area">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3 data-translate="upload_subtitle">Upload Crop Image</h3>
+                <p class="upload-text" data-translate="upload_instruction">Drag & drop your image here or click to browse</p>
+                <label for="file-input" class="upload-btn" data-translate="upload_btn">Select Image</label>
+                <input type="file" id="file-input" accept="image/*">
+                <p data-translate="upload_formats">Supported formats: JPG, PNG, WebP (Max 10MB)</p>
+                
+                <div class="image-preview" id="image-preview">
+                    <img src="" alt="Preview" class="preview-image" id="preview-img">
+                    <div style="margin-top: 1rem;">
+                        <button id="analyze-btn" class="btn btn-green" data-translate="analyze_btn">Analyze Crop Health</button>
+                        <button id="change-image" class="btn btn-outline" style="color: #333; border-color: #333; margin-left: 1rem;" data-translate="change_btn">Change Image</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analysis-section" id="analysis-section">
+                <h2 class="section-title" data-translate="analysis_title">Crop Health Analysis</h2>
+                
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <div class="analysis-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h3 data-translate="health_title">Overall Health Score</h3>
+                        <div class="health-indicator">
+                            <div class="health-marker" id="health-marker" style="left: 75%;"></div>
+                        </div>
+                        <div class="health-labels">
+                            <span data-translate="health_poor">Poor</span>
+                            <span data-translate="health_fair">Fair</span>
+                            <span data-translate="health_good">Good</span>
+                            <span data-translate="health_excellent">Excellent</span>
+                        </div>
+                        <p id="health-score" class="comparison-value good">75%</p>
+                        <p data-translate="health_desc">Based on vegetation density and color analysis</p>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <div class="analysis-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <h3 data-translate="ndvi_title">NDVI Estimate</h3>
+                        <div class="ndvi-visualization">
+                            NDVI: 0.68
+                        </div>
+                        <p data-translate="ndvi_desc">Normalized Difference Vegetation Index estimate from your image</p>
+                        <p><strong data-translate="ndvi_interpretation">Interpretation:</strong> <span data-translate="ndvi_healthy">Healthy vegetation</span></p>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <div class="analysis-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 data-translate="comparison_title">NASA Satellite Comparison</h3>
+                        <p data-translate="comparison_desc">Your field compared to regional satellite data</p>
+                        <div class="data-comparison">
+                            <div class="comparison-card">
+                                <h4 data-translate="your_field">Your Field</h4>
+                                <p class="comparison-value good">0.68</p>
+                                <p>NDVI</p>
+                            </div>
+                            <div class="comparison-card">
+                                <h4 data-translate="regional_avg">Regional Avg</h4>
+                                <p class="comparison-value fair">0.59</p>
+                                <p>NDVI</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recommendations">
+                    <h3><i class="fas fa-clipboard-list"></i> <span data-translate="recommendations_title">Recommendations</span></h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> <span data-translate="rec1">Your crops show healthy vegetation with good chlorophyll content</span></li>
+                        <li><i class="fas fa-tint"></i> <span data-translate="rec2">Consider irrigation if no rainfall is expected in the next 5-7 days</span></li>
+                        <li><i class="fas fa-seedling"></i> <span data-translate="rec3">Monitor for signs of nutrient deficiency in the coming weeks</span></li>
+                        <li><i class="fas fa-satellite"></i> <span data-translate="rec4">Check satellite data weekly for regional comparison</span></li>
+                    </ul>
+                </div>
+                
+                <div style="text-align: center; margin-top: 3rem;">
+                    <button id="new-analysis" class="btn" data-translate="new_analysis">Analyze Another Image</button>
+                    <button class="btn btn-outline" style="color: #333; border-color: #333; margin-left: 1rem;" data-translate="save_report">Save Report</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="section" style="background-color: var(--light-gray);">
+        <div class="container">
+            <h2 class="section-title" data-translate="how_title">How Crop Health Monitoring Works</h2>
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <div class="analysis-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3 data-translate="step1_title">1. Image Upload</h3>
+                    <p data-translate="step1_desc">Upload a clear photo of your crops taken during daylight hours. The image should show the crop canopy clearly.</p>
+                </div>
+                
+                <div class="analysis-card">
+                    <div class="analysis-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 data-translate="step2_title">2. Algorithm Analysis</h3>
+                    <p data-translate="step2_desc">Our algorithms analyze the image to estimate vegetation indices similar to NASA's satellite-based NDVI calculations.</p>
+                </div>
+                
+                <div class="analysis-card">
+                    <div class="analysis-icon">
+                        <i class="fas fa-satellite"></i>
+                    </div>
+                    <h3 data-translate="step3_title">3. NASA Data Integration</h3>
+                    <p data-translate="step3_desc">Your results are compared with regional satellite data from NASA's Landsat and MODIS missions for context.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="indicators" class="section">
+        <div class="container">
+            <h2 class="section-title" data-translate="indicators_title">Key Vegetation Health Indicators</h2>
+            <p class="intro-text" data-translate="indicators_desc">NASA satellites provide several vegetation indices that help farmers monitor crop health, identify problem areas, and make data-driven decisions.</p>
+            
+            <div class="indicators-grid">
+                <div class="indicator-card">
+                    <div class="card-header ndvi-header">
+                        <i class="fas fa-leaf"></i>
+                        <h2>NDVI</h2>
+                    </div>
+                    <div class="card-content">
+                        <h3 data-translate="ndvi_full">Normalized Difference Vegetation Index</h3>
+                        <p data-translate="ndvi_desc_full">NDVI measures the difference between near-infrared (which vegetation strongly reflects) and red light (which vegetation absorbs). It's the most widely used index for vegetation health monitoring.</p>
+                        <div class="value-scale ndvi-scale">
+                            <span>-1</span>
+                            <span>0</span>
+                            <span>+1</span>
+                        </div>
+                        <p><strong data-translate="healthy_veg">Healthy vegetation:</strong> 0.3 to 0.8</p>
+                        <p><strong data-translate="stressed_veg">Stressed vegetation:</strong> 0.1 to 0.3</p>
+                        <p><strong data-translate="bare_soil">Bare soil:</strong> 0 to 0.1</p>
+                        <a href="#" class="btn" data-translate="learn_more">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="indicator-card">
+                    <div class="card-header evi-header">
+                        <i class="fas fa-seedling"></i>
+                        <h2>EVI</h2>
+                    </div>
+                    <div class="card-content">
+                        <h3 data-translate="evi_full">Enhanced Vegetation Index</h3>
+                        <p data-translate="evi_desc_full">EVI improves on NDVI by optimizing the vegetation signal with improved sensitivity in high biomass regions and improved vegetation monitoring through a decoupling of the canopy background signal.</p>
+                        <div class="value-scale evi-scale">
+                            <span>-1</span>
+                            <span>0</span>
+                            <span>+1</span>
+                        </div>
+                        <p><strong data-translate="better_areas">Better in areas with:</strong> <span data-translate="high_biomass">High biomass</span></p>
+                        <p><strong data-translate="reduces_noise">Reduces background noise:</strong> <span data-translate="yes">Yes</span></p>
+                        <p><strong data-translate="atmospheric_res">Atmospheric resistance:</strong> <span data-translate="improved">Improved</span></p>
+                        <a href="#" class="btn" data-translate="learn_more">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="indicator-card">
+                    <div class="card-header lai-header">
+                        <i class="fas fa-layer-group"></i>
+                        <h2>LAI</h2>
+                    </div>
+                    <div class="card-content">
+                        <h3 data-translate="lai_full">Leaf Area Index</h3>
+                        <p data-translate="lai_desc_full">LAI measures the total one-sided leaf area per unit ground surface area. It's a key parameter for predicting photosynthetic primary production and evapotranspiration in agricultural canopies.</p>
+                        <div class="value-scale lai-scale">
+                            <span>0</span>
+                            <span>5</span>
+                            <span>10+</span>
+                        </div>
+                        <p><strong data-translate="typical_crops">Typical crops:</strong> 1 to 6</p>
+                        <p><strong data-translate="dense_forests">Dense forests:</strong> 8 to 10</p>
+                        <p><strong data-translate="key_for">Key for:</strong> <span data-translate="growth_monitoring">Growth monitoring</span></p>
+                        <a href="#" class="btn" data-translate="learn_more">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="applications" class="section applications">
+        <div class="container">
+            <h2 class="section-title" data-translate="applications_title">Crop Health Applications</h2>
+            <p class="intro-text" data-translate="applications_desc">NASA's vegetation data enables numerous applications that help farmers optimize their operations and increase yields.</p>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="stress-detection" data-translate="tab_stress">Stress Detection</div>
+                <div class="tab" data-tab="growth-monitoring" data-translate="tab_growth">Growth Monitoring</div>
+                <div class="tab" data-tab="precision-ag" data-translate="tab_precision">Precision Agriculture</div>
+                <div class="tab" data-tab="yield-prediction" data-translate="tab_yield">Yield Prediction</div>
+            </div>
+            
+            <div class="tab-content active" id="stress-detection-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-tint-slash"></i> <span data-translate="water_stress">Water Stress</span></h3>
+                        <p data-translate="water_stress_desc">Identify areas experiencing water stress before visible symptoms appear. Early detection allows for targeted irrigation, conserving water and energy while maintaining crop health.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-bug"></i> <span data-translate="pest_infestation">Pest Infestation</span></h3>
+                        <p data-translate="pest_desc">Detect subtle changes in plant health that may indicate pest problems. Early identification helps contain outbreaks and reduce crop damage with minimal pesticide use.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-vial"></i> <span data-translate="nutrient_deficiency">Nutrient Deficiency</span></h3>
+                        <p data-translate="nutrient_desc">Monitor vegetation vigor to identify nutrient deficiencies. Targeted fertilizer application reduces input costs and environmental impact while maximizing yield potential.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="growth-monitoring-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-ruler-combined"></i> <span data-translate="development_tracking">Development Tracking</span></h3>
+                        <p data-translate="development_desc">Monitor crop development through the growing season, comparing progress to historical averages and identifying potential issues before they impact yield.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-calendar-alt"></i> <span data-translate="growth_stage">Growth Stage Analysis</span></h3>
+                        <p data-translate="growth_stage_desc">Determine critical growth stages for optimal management decisions such as irrigation scheduling, fertilizer application, and harvest planning.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-chart-line"></i> <span data-translate="biomass">Biomass Accumulation</span></h3>
+                        <p data-translate="biomass_desc">Track biomass accumulation throughout the season to predict yield potential and identify areas needing additional inputs or management adjustments.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="precision-ag-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-map-marked-alt"></i> <span data-translate="zonal_mgmt">Zonal Management</span></h3>
+                        <p data-translate="zonal_desc">Create management zones based on vegetation vigor, soil properties, and historical performance for variable rate application of inputs.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-syringe"></i> <span data-translate="variable_rate">Variable Rate Technology</span></h3>
+                        <p data-translate="variable_desc">Apply fertilizers, pesticides, and water only where needed, reducing input costs and environmental impact while maintaining optimal crop health.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-tasks"></i> <span data-translate="treatment_efficacy">Treatment Efficacy</span></h3>
+                        <p data-translate="treatment_desc">Monitor the effectiveness of management practices and adjust strategies in real-time based on vegetation response captured by satellite data.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="yield-prediction-content">
+                <div class="app-grid">
+                    <div class="app-card">
+                        <h3><i class="fas fa-weight-hanging"></i> <span data-translate="yield_forecast">Yield Forecasting</span></h3>
+                        <p data-translate="yield_desc">Combine vegetation indices with weather data and historical yields to create accurate yield prediction models for better harvest planning and marketing decisions.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-exclamation-triangle"></i> <span data-translate="risk_assessment">Risk Assessment</span></h3>
+                        <p data-translate="risk_desc">Identify areas at risk of yield reduction early in the season, allowing for mitigation strategies to be implemented before significant losses occur.</p>
+                    </div>
+                    <div class="app-card">
+                        <h3><i class="fas fa-chart-bar"></i> <span data-translate="yield_mapping">Yield Mapping</span></h3>
+                        <p data-translate="yield_map_desc">Create yield variability maps to understand field performance patterns and make informed decisions for future seasons.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section data-demo">
+        <div class="container">
+            <h2 class="section-title" data-translate="ndvi_action">NDVI in Action</h2>
+            <p data-translate="ndvi_desc_action">See how NDVI data can visualize crop health across a field</p>
+            
+            <div class="demo-container">
+                <div class="ndvi-image">
+                    NDVI Field Health Analysis
+                </div>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #a50026;"></div>
+                        <p data-translate="week1">Week 1<br>Poor Health</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #d73027;"></div>
+                        <p data-translate="week2">Week 2<br>Stress</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #f46d43;"></div>
+                        <p data-translate="week3">Week 3<br>Moderate</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #fdae61;"></div>
+                        <p data-translate="week4">Week 4<br>Fair</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #fee08b;"></div>
+                        <p data-translate="week5">Week 5<br>Good</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #ffffbf;"></div>
+                        <p data-translate="week6">Week 6<br>Very Good</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-color" style="background-color: #d9ef8b;"></div>
+                        <p data-translate="week7">Week 7<br>Excellent</p>
+                    </div>
+                </div>
+                
+                <a href="#" class="btn btn-green" style="margin-top: 2rem;" data-translate="try_ndvi">Try NDVI Tool</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section resources">
+        <div class="container">
+            <h2 class="section-title" data-translate="resources_title">Data Resources & Tools</h2>
+            <p data-translate="resources_desc">Access NASA's crop health monitoring data through these platforms</p>
+            
+            <div class="resource-cards">
+                <div class="resource-card">
+                    <i class="fas fa-globe-americas"></i>
+                    <h3 data-translate="resource1_title">NASA Earthdata</h3>
+                    <p data-translate="resource1_desc">Comprehensive access to NASA's Earth science data collections, including vegetation indices</p>
+                    <a href="#" class="btn" data-translate="access_data">Access Data</a>
+                </div>
+                
+                <div class="resource-card">
+                    <i class="fas fa-tools"></i>
+                    <h3 data-translate="resource2_title">Crop Health Dashboard</h3>
+                    <p data-translate="resource2_desc">Interactive tools for visualizing and analyzing vegetation health data for your fields</p>
+                    <a href="#" class="btn" data-translate="explore_tools">Explore Tools</a>
+                </div>
+                
+                <div class="resource-card">
+                    <i class="fas fa-book"></i>
+                    <h3 data-translate="resource3_title">Learning Resources</h3>
+                    <p data-translate="resource3_desc">Tutorials, case studies, and best practices for using NASA data in agriculture</p>
+                    <a href="#" class="btn" data-translate="learn_more">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 data-translate="footer_title">NASA Farm Navigators</h3>
+                <p data-translate="footer_desc">Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.</p>
+            </div>
+            <div class="footer-section">
+                <h3 data-translate="footer_links">Quick Links</h3>
+                <p><a href="#" data-translate="footer_data">Data Sources</a></p>
+                <p><a href="#" data-translate="footer_tools">Farm Tools</a></p>
+                <p><a href="#" data-translate="footer_tutorials">Tutorials</a></p>
+                <p><a href="#" data-translate="footer_cases">Case Studies</a></p>
+            </div>
+            <div class="footer-section">
+                <h3 data-translate="footer_contact">Contact Us</h3>
+                <p>Email: info@nasafarmnavigators.org</p>
+                <p>Phone: (800) 555-1234</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 NASA Farm Navigators. This is a conceptual project.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Translation data
+        const translations = {
+            en: {
+                // Navigation
+                "nav_home": "Home",
+                "nav_satellite": "Satellite Imagery",
+                "nav_crop": "Crop Health",
+                "nav_climate": "Climate Data",
+                "nav_tools": "Tools",
+                "nav_cases": "Case Studies",
+                
+                // Hero section
+                "hero_title": "Crop Health Monitoring",
+                "hero_desc": "Utilize NASA satellite data to monitor vegetation health, detect stress early, and optimize crop management practices.",
+                "hero_btn1": "Explore Health Indicators",
+                "hero_btn2": "View Applications",
+                
+                // Upload section
+                "upload_title": "Analyze Your Crop Health",
+                "upload_desc": "Upload a photo of your crops to get a detailed health analysis using NASA's NDVI technology and satellite data comparisons.",
+                "upload_subtitle": "Upload Crop Image",
+                "upload_instruction": "Drag & drop your image here or click to browse",
+                "upload_btn": "Select Image",
+                "upload_formats": "Supported formats: JPG, PNG, WebP (Max 10MB)",
+                "analyze_btn": "Analyze Crop Health",
+                "change_btn": "Change Image",
+                
+                // Analysis section
+                "analysis_title": "Crop Health Analysis",
+                "health_title": "Overall Health Score",
+                "health_poor": "Poor",
+                "health_fair": "Fair",
+                "health_good": "Good",
+                "health_excellent": "Excellent",
+                "health_desc": "Based on vegetation density and color analysis",
+                "ndvi_title": "NDVI Estimate",
+                "ndvi_desc": "Normalized Difference Vegetation Index estimate from your image",
+                "ndvi_interpretation": "Interpretation:",
+                "ndvi_healthy": "Healthy vegetation",
+                "comparison_title": "NASA Satellite Comparison",
+                "comparison_desc": "Your field compared to regional satellite data",
+                "your_field": "Your Field",
+                "regional_avg": "Regional Avg",
+                
+                // Recommendations
+                "recommendations_title": "Recommendations",
+                "rec1": "Your crops show healthy vegetation with good chlorophyll content",
+                "rec2": "Consider irrigation if no rainfall is expected in the next 5-7 days",
+                "rec3": "Monitor for signs of nutrient deficiency in the coming weeks",
+                "rec4": "Check satellite data weekly for regional comparison",
+                "new_analysis": "Analyze Another Image",
+                "save_report": "Save Report",
+                
+                // How it works
+                "how_title": "How Crop Health Monitoring Works",
+                "step1_title": "1. Image Upload",
+                "step1_desc": "Upload a clear photo of your crops taken during daylight hours. The image should show the crop canopy clearly.",
+                "step2_title": "2. Algorithm Analysis",
+                "step2_desc": "Our algorithms analyze the image to estimate vegetation indices similar to NASA's satellite-based NDVI calculations.",
+                "step3_title": "3. NASA Data Integration",
+                "step3_desc": "Your results are compared with regional satellite data from NASA's Landsat and MODIS missions for context.",
+                
+                // Indicators section
+                "indicators_title": "Key Vegetation Health Indicators",
+                "indicators_desc": "NASA satellites provide several vegetation indices that help farmers monitor crop health, identify problem areas, and make data-driven decisions.",
+                "ndvi_full": "Normalized Difference Vegetation Index",
+                "ndvi_desc_full": "NDVI measures the difference between near-infrared (which vegetation strongly reflects) and red light (which vegetation absorbs). It's the most widely used index for vegetation health monitoring.",
+                "healthy_veg": "Healthy vegetation:",
+                "stressed_veg": "Stressed vegetation:",
+                "bare_soil": "Bare soil:",
+                "evi_full": "Enhanced Vegetation Index",
+                "evi_desc_full": "EVI improves on NDVI by optimizing the vegetation signal with improved sensitivity in high biomass regions and improved vegetation monitoring through a decoupling of the canopy background signal.",
+                "better_areas": "Better in areas with:",
+                "high_biomass": "High biomass",
+                "reduces_noise": "Reduces background noise:",
+                "yes": "Yes",
+                "atmospheric_res": "Atmospheric resistance:",
+                "improved": "Improved",
+                "lai_full": "Leaf Area Index",
+                "lai_desc_full": "LAI measures the total one-sided leaf area per unit ground surface area. It's a key parameter for predicting photosynthetic primary production and evapotranspiration in agricultural canopies.",
+                "typical_crops": "Typical crops:",
+                "dense_forests": "Dense forests:",
+                "key_for": "Key for:",
+                "growth_monitoring": "Growth monitoring",
+                "learn_more": "Learn More",
+                
+                // Applications section
+                "applications_title": "Crop Health Applications",
+                "applications_desc": "NASA's vegetation data enables numerous applications that help farmers optimize their operations and increase yields.",
+                "tab_stress": "Stress Detection",
+                "tab_growth": "Growth Monitoring",
+                "tab_precision": "Precision Agriculture",
+                "tab_yield": "Yield Prediction",
+                "water_stress": "Water Stress",
+                "water_stress_desc": "Identify areas experiencing water stress before visible symptoms appear. Early detection allows for targeted irrigation, conserving water and energy while maintaining crop health.",
+                "pest_infestation": "Pest Infestation",
+                "pest_desc": "Detect subtle changes in plant health that may indicate pest problems. Early identification helps contain outbreaks and reduce crop damage with minimal pesticide use.",
+                "nutrient_deficiency": "Nutrient Deficiency",
+                "nutrient_desc": "Monitor vegetation vigor to identify nutrient deficiencies. Targeted fertilizer application reduces input costs and environmental impact while maximizing yield potential.",
+                "development_tracking": "Development Tracking",
+                "development_desc": "Monitor crop development through the growing season, comparing progress to historical averages and identifying potential issues before they impact yield.",
+                "growth_stage": "Growth Stage Analysis",
+                "growth_stage_desc": "Determine critical growth stages for optimal management decisions such as irrigation scheduling, fertilizer application, and harvest planning.",
+                "biomass": "Biomass Accumulation",
+                "biomass_desc": "Track biomass accumulation throughout the season to predict yield potential and identify areas needing additional inputs or management adjustments.",
+                "zonal_mgmt": "Zonal Management",
+                "zonal_desc": "Create management zones based on vegetation vigor, soil properties, and historical performance for variable rate application of inputs.",
+                "variable_rate": "Variable Rate Technology",
+                "variable_desc": "Apply fertilizers, pesticides, and water only where needed, reducing input costs and environmental impact while maintaining optimal crop health.",
+                "treatment_efficacy": "Treatment Efficacy",
+                "treatment_desc": "Monitor the effectiveness of management practices and adjust strategies in real-time based on vegetation response captured by satellite data.",
+                "yield_forecast": "Yield Forecasting",
+                "yield_desc": "Combine vegetation indices with weather data and historical yields to create accurate yield prediction models for better harvest planning and marketing decisions.",
+                "risk_assessment": "Risk Assessment",
+                "risk_desc": "Identify areas at risk of yield reduction early in the season, allowing for mitigation strategies to be implemented before significant losses occur.",
+                "yield_mapping": "Yield Mapping",
+                "yield_map_desc": "Create yield variability maps to understand field performance patterns and make informed decisions for future seasons.",
+                
+                // NDVI Demo
+                "ndvi_action": "NDVI in Action",
+                "ndvi_desc_action": "See how NDVI data can visualize crop health across a field",
+                "week1": "Week 1<br>Poor Health",
+                "week2": "Week 2<br>Stress",
+                "week3": "Week 3<br>Moderate",
+                "week4": "Week 4<br>Fair",
+                "week5": "Week 5<br>Good",
+                "week6": "Week 6<br>Very Good",
+                "week7": "Week 7<br>Excellent",
+                "try_ndvi": "Try NDVI Tool",
+                
+                // Resources
+                "resources_title": "Data Resources & Tools",
+                "resources_desc": "Access NASA's crop health monitoring data through these platforms",
+                "resource1_title": "NASA Earthdata",
+                "resource1_desc": "Comprehensive access to NASA's Earth science data collections, including vegetation indices",
+                "resource2_title": "Crop Health Dashboard",
+                "resource2_desc": "Interactive tools for visualizing and analyzing vegetation health data for your fields",
+                "resource3_title": "Learning Resources",
+                "resource3_desc": "Tutorials, case studies, and best practices for using NASA data in agriculture",
+                "access_data": "Access Data",
+                "explore_tools": "Explore Tools",
+                
+                // Footer
+                "footer_title": "NASA Farm Navigators",
+                "footer_desc": "Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.",
+                "footer_links": "Quick Links",
+                "footer_data": "Data Sources",
+                "footer_tools": "Farm Tools",
+                "footer_tutorials": "Tutorials",
+                "footer_cases": "Case Studies",
+                "footer_contact": "Contact Us"
+            },
+            te: {
+                // Navigation
+                "nav_home": "హోమ్",
+                "nav_satellite": "ఉపగ్రహ చిత్రాలు",
+                "nav_crop": "పంట ఆరోగ్యం",
+                "nav_climate": "వాతావరణ డేటా",
+                "nav_tools": "సాధనాలు",
+                "nav_cases": "కేస్ స్టడీస్",
+                
+                // Hero section
+                "hero_title": "పంట ఆరోగ్య పర్యవేక్షణ",
+                "hero_desc": "నాసా ఉపగ్రహ డేటాను ఉపయోగించి వృక్షసంపద ఆరోగ్యాన్ని పర్యవేక్షించండి, ఒత్తిడిని ముందుగానే గుర్తించండి మరియు పంట నిర్వహణ పద్ధతులను ఆప్టిమైజ్ చేయండి.",
+                "hero_btn1": "ఆరోగ్య సూచికలను అన్వేషించండి",
+                "hero_btn2": "అనువర్తనాలను వీక్షించండి",
+                
+                // Upload section
+                "upload_title": "మీ పంట ఆరోగ్యాన్ని విశ్లేషించండి",
+                "upload_desc": "నాసా యొక్క NDVI టెక్నాలజీ మరియు ఉపగ్రహ డేటా పోలికలను ఉపయోగించి వివరణాత్మక ఆరోగ్య విశ్లేషణ పొందడానికి మీ పంటల ఫోటోను అప్లోడ్ చేయండి.",
+                "upload_subtitle": "పంట చిత్రాన్ని అప్లోడ్ చేయండి",
+                "upload_instruction": "మీ చిత్రాన్ని ఇక్కడ డ్రాగ్ & డ్రాప్ చేయండి లేదా బ్రౌజ్ చేయడానికి క్లిక్ చేయండి",
+                "upload_btn": "చిత్రాన్ని ఎంచుకోండి",
+                "upload_formats": "సహాయక ఫార్మాట్లు: JPG, PNG, WebP (గరిష్టంగా 10MB)",
+                "analyze_btn": "పంట ఆరోగ్యాన్ని విశ్లేషించండి",
+                "change_btn": "చిత్రాన్ని మార్చండి",
+                
+                // Analysis section
+                "analysis_title": "పంట ఆరోగ్య విశ్లేషణ",
+                "health_title": "మొత్తం ఆరోగ్య స్కోరు",
+                "health_poor": "పేలవమైన",
+                "health_fair": "న్యాయమైన",
+                "health_good": "మంచి",
+                "health_excellent": "అద్భుతమైన",
+                "health_desc": "వృక్షసంపద సాంద్రత మరియు రంగు విశ్లేషణ ఆధారంగా",
+                "ndvi_title": "NDVI అంచనా",
+                "ndvi_desc": "మీ చిత్రం నుండి సాధారణీకరించిన వ్యత్యాస వృక్షసంపద సూచిక అంచనా",
+                "ndvi_interpretation": "వ్యాఖ్యానం:",
+                "ndvi_healthy": "ఆరోగ్యకరమైన వృక్షసంపద",
+                "comparison_title": "నాసా ఉపగ్రహ పోలిక",
+                "comparison_desc": "ప్రాంతీయ ఉపగ్రహ డేటాతో మీ ఫీల్డ్ పోలిక",
+                "your_field": "మీ ఫీల్డ్",
+                "regional_avg": "ప్రాంతీయ సగటు",
+                
+                // Recommendations
+                "recommendations_title": "సిఫార్సులు",
+                "rec1": "మీ పంటలు మంచి క్లోరోఫిల్ కంటెంట్తో ఆరోగ్యకరమైన వృక్షసంపదను చూపుతున్నాయి",
+                "rec2": "తదుపరి 5-7 రోజుల్లో వర్షపాతం ఆశించనట్లయితే నీటిపారుదలను పరిగణించండి",
+                "rec3": "రాబోయే వారాల్లో పోషకాహార లోపం సంకేతాలను పర్యవేక్షించండి",
+                "rec4": "ప్రాంతీయ పోలిక కోసం వారానికి ఒకసారి ఉపగ్రహ డేటాను తనిఖీ చేయండి",
+                "new_analysis": "మరొక చిత్రాన్ని విశ్లేషించండి",
+                "save_report": "నివేదికను సేవ్ చేయండి",
+                
+                // How it works
+                "how_title": "పంట ఆరోగ్య పర్యవేక్షణ ఎలా పని చేస్తుంది",
+                "step1_title": "1. చిత్ర అప్లోడ్",
+                "step1_desc": "పగటి వేళల్లో తీసిన మీ పంటల స్పష్టమైన ఫోటోను అప్లోడ్ చేయండి. చిత్రం పంట కెనోపీని స్పష్టంగా చూపించాలి.",
+                "step2_title": "2. అల్గోరిథం విశ్లేషణ",
+                "step2_desc": "నాసా యొక్క ఉపగ్రహ-ఆధారిత NDVI లెక్కలకు సమానమైన వృక్షసంపద సూచికలను అంచనా వేయడానికి మా అల్గోరిథమ్లు చిత్రాన్ని విశ్లేషిస్తాయి.",
+                "step3_title": "3. నాసా డేటా ఇంటిగ్రేషన్",
+                "step3_desc": "సందర్భం కోసం మీ ఫలితాలు నాసా యొక్క ల్యాండ్సాట్ మరియు MODIS మిషన్ల నుండి ప్రాంతీయ ఉపగ్రహ డేటాతో పోల్చబడతాయి.",
+                
+                // Indicators section
+                "indicators_title": "ప్రధాన వృక్షసంపద ఆరోగ్య సూచికలు",
+                "indicators_desc": "నాసా ఉపగ్రహాలు పంట ఆరోగ్యాన్ని పర్యవేక్షించడానికి, సమస్యా ప్రాంతాలను గుర్తించడానికి మరియు డేటా-ఆధారిత నిర్ణయాలు తీసుకోవడానికి సహాయపడే అనేక వృక్షసంపద సూచికలను అందిస్తాయి.",
+                "ndvi_full": "సాధారణీకరించిన వ్యత్యాస వృక్షసంపద సూచిక",
+                "ndvi_desc_full": "NDVI నియర్-ఇన్ఫ్రారెడ్ (వృక్షసంపద బలంగా ప్రతిబింబిస్తుంది) మరియు ఎరుపు కాంతి (వృక్షసంపద గ్రహిస్తుంది) మధ్య వ్యత్యాసాన్ని కొలుస్తుంది. ఇది వృక్షసంపద ఆరోగ్య పర్యవేక్షణ కోసం అత్యంత విస్తృతంగా ఉపయోగించే సూచిక.",
+                "healthy_veg": "ఆరోగ్యకరమైన వృక్షసంపద:",
+                "stressed_veg": "ఒత్తిడికి గురైన వృక్షసంపద:",
+                "bare_soil": "బేర్ నేల:",
+                "evi_full": "ఎన్హాన్స్డ్ వెజిటేషన్ ఇండెక్స్",
+                "evi_desc_full": "EVI అధిక బయోమాస్ ప్రాంతాలలో మెరుగైన సున్నితత్వంతో వృక్షసంపద సిగ్నల్ను ఆప్టిమైజ్ చేయడం ద్వారా మరియు కెనోపీ బ్యాక్గ్రౌండ్ సిగ్నల్ డికప్లింగ్ ద్వారా మెరుగైన వృక్షసంపద పర్యవేక్షణతో NDVIపై మెరుగుపరుస్తుంది.",
+                "better_areas": "మెరుగైన ప్రాంతాలు:",
+                "high_biomass": "అధిక బయోమాస్",
+                "reduces_noise": "బ్యాక్గ్రౌండ్ శబ్దాన్ని తగ్గిస్తుంది:",
+                "yes": "అవును",
+                "atmospheric_res": "వాతావరణ నిరోధకత:",
+                "improved": "మెరుగుపరచబడింది",
+                "lai_full": "లీఫ్ ఏరియా ఇండెక్స్",
+                "lai_desc_full": "LAI ప్రతి యూనిట్ గ్రౌండ్ ఉపరితల ప్రదేశానికి మొత్తం ఒక-వైపు ఆకు ప్రదేశాన్ని కొలుస్తుంది. వ్యవసాయ కెనోపీలలో కిరణజన్య సంబంధిత ప్రాథమిక ఉత్పత్తి మరియు బాష్పీభవనాన్ని అంచనా వేయడానికి ఇది ఒక కీ పారామీటర్.",
+                "typical_crops": "సాధారణ పంటలు:",
+                "dense_forests": "దట్టమైన అడవులు:",
+                "key_for": "కీ:",
+                "growth_monitoring": "వృద్ధి పర్యవేక్షణ",
+                "learn_more": "మరింత తెలుసుకోండి",
+                
+                // Applications section
+                "applications_title": "పంట ఆరోగ్య అనువర్తనాలు",
+                "applications_desc": "నాసా యొక్క వృక్షసంపద డేటా వ్యవసాయదారులు తమ కార్యకలాపాలను ఆప్టిమైజ్ చేయడానికి మరియు దిగుబడిని పెంచడానికి సహాయపడే అనేక అనువర్తనాలను సాధ్యం చేస్తుంది.",
+                "tab_stress": "ఒత్తిడి గుర్తింపు",
+                "tab_growth": "వృద్ధి పర్యవేక్షణ",
+                "tab_precision": "ప్రెసిషన్ వ్యవసాయం",
+                "tab_yield": "దిగుబడి అంచనా",
+                "water_stress": "నీటి ఒత్తిడి",
+                "water_stress_desc": "దృశ్యమాన లక్షణాలు కనిపించే ముందే నీటి ఒత్తిడిని అనుభవిస్తున్న ప్రాంతాలను గుర్తించండి. ప్రారంభ గుర్తింపు లక్ష్యంగా నీటిపారుదలను అనుమతిస్తుంది, నీరు మరియు శక్తిని పరిరక్షిస్తుంది మరియు పంట ఆరోగ్యాన్ని నిర్వహిస్తుంది.",
+                "pest_infestation": "కీటకాల దాడి",
+                "pest_desc": "కీటక సమస్యలను సూచించే మొక్కల ఆరోగ్యంలో సూక్ష్మమైన మార్పులను గుర్తించండి. ప్రారంభ గుర్తింపు ప్రకోపనలను నియంత్రించడానికి మరియు కనిష్ట పురుగుమందు వినియోగంతో పంట నష్టాన్ని తగ్గించడానికి సహాయపడుతుంది.",
+                "nutrient_deficiency": "పోషకాహార లోపం",
+                "nutrient_desc": "పోషకాహార లోపాలను గుర్తించడానికి వృక్షసంపద శక్తిని పర్యవేక్షించండి. లక్ష్యంగా ఎరువు అప్లికేషన్ ఇన్పుట్ ఖర్చులు మరియు పర్యావరణ ప్రభావాన్ని తగ్గిస్తుంది మరియు దిగుబడి సామర్థ్యాన్ని గరిష్టంగా పెంచుతుంది.",
+                "development_tracking": "అభివృద్ధి ట్రాకింగ్",
+                "development_desc": "చారిత్రక సగటుతో పోల్చి పంట అభివృద్ధిని పెరుగుతున్న సీజన్లో పర్యవేక్షించండి మరియు అవి దిగుబడిని ప్రభావితం చేయడానికి ముందు సంభావ్య సమస్యలను గుర్తించండి.",
+                "growth_stage": "వృద్ధి దశ విశ్లేషణ",
+                "growth_stage_desc": "నీటిపారుదల షెడ్యూలింగ్, ఎరువు అప్లికేషన్ మరియు పంట సమావేశం వంటి సరైన నిర్వహణ నిర్ణయాల కోసం క్లిష్టమైన వృద్ధి దశలను నిర్ణయించండి.",
+                "biomass": "బయోమాస్ సంచయన",
+                "biomass_desc": "దిగుబడి సామర్థ్యాన్ని అంచనా వేయడానికి మరియు అదనపు ఇన్పుట్లు లేదా నిర్వహణ సర్దుబాట్లు అవసరమయ్యే ప్రాంతాలను గుర్తించడానికి సీజన్ అంతటా బయోమాస్ సంచయనాన్ని ట్రాక్ చేయండి.",
+                "zonal_mgmt": "జోనల్ నిర్వహణ",
+                "zonal_desc": "ఇన్పుట్ల యొక్క వేరియబుల్ రేట్ అప్లికేషన్ కోసం వృక్షసంపద శక్తి, నేల లక్షణాలు మరియు చారిత్రక పనితీరు ఆధారంగా నిర్వహణ జోన్లను సృష్టించండి.",
+                "variable_rate": "వేరియబుల్ రేట్ టెక్నాలజీ",
+                "variable_desc": "అవసరమైన చోట మాత్రమే ఎరువులు, పురుగుమందులు మరియు నీటిని వర్తింపజేయండి, ఇన్పుట్ ఖర్చులు మరియు పర్యావరణ ప్రభావాన్ని తగ్గిస్తుంది మరియు సరైన పంట ఆరోగ్యాన్ని నిర్వహిస్తుంది.",
+                "treatment_efficacy": "చికిత్స ప్రభావం",
+                "treatment_desc": "నిర్వహణ పద్ధతుల ప్రభావాన్ని పర్యవేక్షించండి మరియు ఉపగ్రహ డేటా ద్వారా సంగ్రహించబడిన వృక్షసంపద ప్రతిస్పందన ఆధారంగా నిజ-సమయంలో వ్యూహాలను సర్దుబాటు చేయండి.",
+                "yield_forecast": "దిగుబడి పూర్వానుమానం",
+                "yield_desc": "మంచి పంట సమావేశం మరియు మార్కెటింగ్ నిర్ణయాల కోసం ఖచ్చితమైన దిగుబడి అంచనా మోడల్స్ సృష్టించడానికి వృక్షసంపద సూచికలను వాతావరణ డేటా మరియు చారిత్రక దిగుబడులతో కలపండి.",
+                "risk_assessment": "రిస్క్ అసెస్మెంట్",
+                "risk_desc": "సీజన్ ప్రారంభంలోనే దిగుబడి తగ్గుదలకు గురైన ప్రాంతాలను గుర్తించండి, గణనీయమైన నష్టాలు సంభవించే ముందు తగ్గించే వ్యూహాలను అమలు చేయడానికి అనుమతిస్తుంది.",
+                "yield_mapping": "దిగుబడి మ్యాపింగ్",
+                "yield_map_desc": "ఫీల్డ్ పనితీరు నమూనాలను అర్థం చేసుకోవడానికి మరియు భవిష్యత్ సీజన్ల కోసం సమాచారంతో కూడిన నిర్ణయాలు తీసుకోవడానికి దిగుబడి వైవిధ్యం మ్యాప్లను సృష్టించండి.",
+                
+                // NDVI Demo
+                "ndvi_action": "NDVI చర్యలో",
+                "ndvi_desc_action": "ఫీల్డ్ అంతటా పంట ఆరోగ్యాన్ని NDVI డేటా ఎలా విజువలైజ్ చేయగలదో చూడండి",
+                "week1": "వారం 1<br>పేలవమైన ఆరోగ్యం",
+                "week2": "వారం 2<br>ఒత్తిడి",
+                "week3": "వారం 3<br>మధ్యస్థం",
+                "week4": "వారం 4<br>న్యాయమైనది",
+                "week5": "వారం 5<br>మంచిది",
+                "week6": "వారం 6<br>చాలా మంచిది",
+                "week7": "వారం 7<br>అద్భుతమైనది",
+                "try_ndvi": "NDVI సాధనాన్ని ప్రయత్నించండి",
+                
+                // Resources
+                "resources_title": "డేటా వనరులు & సాధనాలు",
+                "resources_desc": "ఈ ప్లాట్ఫారమ్ల ద్వారా నాసా యొక్క పంట ఆరోగ్య పర్యవేక్షణ డేటాను యాక్సెస్ చేయండి",
+                "resource1_title": "నాసా ఎర్త్డేటా",
+                "resource1_desc": "వృక్షసంపద సూచికలతో సహా నాసా యొక్క ఎర్త్ సైన్స్ డేటా సేకరణలకు సమగ్ర ప్రవేశం",
+                "resource2_title": "పంట ఆరోగ్య డాష్బోర్డ్",
+                "resource2_desc": "మీ ఫీల్డ్ల కోసం వృక్షసంపద ఆరోగ్య డేటాను విజువలైజ్ చేయడానికి మరియు విశ్లేషించడానికి ఇంటరాక్టివ్ సాధనాలు",
+                "resource3_title": "నేర్చుకునే వనరులు",
+                "resource3_desc": "వ్యవసాయంలో నాసా డేటాను ఉపయోగించడానికి ట్యుటోరియల్స్, కేస్ స్టడీస్ మరియు ఉత్తమ పద్ధతులు",
+                "access_data": "డేటాను యాక్సెస్ చేయండి",
+                "explore_tools": "సాధనాలను అన్వేషించండి",
+                
+                // Footer
+                "footer_title": "నాసా ఫార్మ్ నావిగేటర్స్",
+                "footer_desc": "వ్యవసాయ పద్ధతులను మెరుగుపరచడానికి మరియు ప్రపంచవ్యాప్తంగా రైతులకు మద్దతు ఇవ్వడానికి నాసా యొక్క ఎర్త్ ఆబ్జర్వేషన్ డేటాను ఉపయోగించడం.",
+                "footer_links": "త్వరిత లింకులు",
+                "footer_data": "డేటా మూలాలు",
+                "footer_tools": "ఫార్మ్ సాధనాలు",
+                "footer_tutorials": "ట్యుటోరియల్స్",
+                "footer_cases": "కేస్ స్టడీస్",
+                "footer_contact": "మమ్మల్ని సంప్రదించండి"
+            },
+            ta: {
+                // Navigation
+                "nav_home": "முகப்பு",
+                "nav_satellite": "செயற்கைக்கோள் படங்கள்",
+                "nav_crop": "பயிர் சுகாதாரம்",
+                "nav_climate": "காலநிலை தரவு",
+                "nav_tools": "கருவிகள்",
+                "nav_cases": "வழக்கு ஆய்வுகள்",
+                
+                // Hero section
+                "hero_title": "பயிர் சுகாதார கண்காணிப்பு",
+                "hero_desc": "தாவரங்களின் சுகாதாரத்தை கண்காணிக்க, மன அழுத்தத்தை ஆரம்பத்திலேயே கண்டறிய, மற்றும் பயிர் மேலாண்மை நடைமுறைகளை மேம்படுத்த நாசா செயற்கைக்கோள் தரவைப் பயன்படுத்தவும்.",
+                "hero_btn1": "சுகாதார குறிகாட்டிகளை ஆராயுங்கள்",
+                "hero_btn2": "பயன்பாடுகளைக் காண்க",
+                
+                // Upload section
+                "upload_title": "உங்கள் பயிர் சுகாதாரத்தை பகுப்பாய்வு செய்யுங்கள்",
+                "upload_desc": "நாசாவின் NDVI தொழில்நுட்பம் மற்றும் செயற்கைக்கோள் தரவு ஒப்பீடுகளைப் பயன்படுத்தி விரிவான சுகாதார பகுப்பாய்வைப் பெற உங்கள் பயிர்களின் புகைப்படத்தை பதிவேற்றவும்.",
+                "upload_subtitle": "பயிர் படத்தை பதிவேற்றவும்",
+                "upload_instruction": "உங்கள் படத்தை இங்கே இழுத்து விடவும் அல்லது உலாவ கிளிக் செய்யவும்",
+                "upload_btn": "படத்தைத் தேர்ந்தெடுக்கவும்",
+                "upload_formats": "ஆதரவு வடிவங்கள்: JPG, PNG, WebP (அதிகபட்சம் 10MB)",
+                "analyze_btn": "பயிர் சுகாதாரத்தை பகுப்பாய்வு செய்யுங்கள்",
+                "change_btn": "படத்தை மாற்றவும்",
+                
+                // Analysis section
+                "analysis_title": "பயிர் சுகாதார பகுப்பாய்வு",
+                "health_title": "மொத்த சுகாதார மதிப்பெண்",
+                "health_poor": "மோசமான",
+                "health_fair": "நியாயமான",
+                "health_good": "நல்ல",
+                "health_excellent": "சிறந்த",
+                "health_desc": "தாவர அடர்த்தி மற்றும் நிற பகுப்பாய்வின் அடிப்படையில்",
+                "ndvi_title": "NDVI மதிப்பீடு",
+                "ndvi_desc": "உங்கள் படத்திலிருந்து இயல்பாக்கப்பட்ட வேறுபாடு தாவர குறியீட்டு மதிப்பீடு",
+                "ndvi_interpretation": "விளக்கம்:",
+                "ndvi_healthy": "ஆரோக்கியமான தாவரங்கள்",
+                "comparison_title": "நாசா செயற்கைக்கோள் ஒப்பீடு",
+                "comparison_desc": "பிராந்திய செயற்கைக்கோள் தரவுடன் உங்கள் வயல் ஒப்பிடப்பட்டது",
+                "your_field": "உங்கள் வயல்",
+                "regional_avg": "பிராந்திய சராசரி",
+                
+                // Recommendations
+                "recommendations_title": "பரிந்துரைகள்",
+                "rec1": "உங்கள் பயிர்கள் நல்ல குளோரோபில் உள்ளடக்கத்துடன் ஆரோக்கியமான தாவரங்களைக் காட்டுகின்றன",
+                "rec2": "அடுத்த 5-7 நாட்களில் மழை எதிர்பார்க்கப்படாவிட்டால் பாசனத்தைக் கருத்தில் கொள்ளவும்",
+                "rec3": "வரும் வாரங்களில் ஊட்டச்சத்து குறைபாடு அறிகுறிகளை கண்காணிக்கவும்",
+                "rec4": "பிராந்திய ஒப்பீட்டிற்காக வாராந்திர செயற்கைக்கோள் தரவை சரிபார்க்கவும்",
+                "new_analysis": "மற்றொரு படத்தை பகுப்பாய்வு செய்யுங்கள்",
+                "save_report": "அறிக்கையை சேமிக்கவும்",
+                
+                // How it works
+                "how_title": "பயிர் சுகாதார கண்காணிப்பு எவ்வாறு செயல்படுகிறது",
+                "step1_title": "1. படம் பதிவேற்றம்",
+                "step1_desc": "பகல் நேரத்தில் எடுக்கப்பட்ட உங்கள் பயிர்களின் தெளிவான புகைப்படத்தை பதிவேற்றவும். படம் பயிர் கவிப்பை தெளிவாகக் காட்ட வேண்டும்.",
+                "step2_title": "2. அல்காரிதம் பகுப்பாய்வு",
+                "step2_desc": "நாசாவின் செயற்கைக்கோள்-அடிப்படையிலான NDVI கணக்கீடுகளைப் போன்ற தாவர குறியீடுகளை மதிப்பிட எங்கள் அல்காரிதம்கள் படத்தை பகுப்பாய்வு செய்கின்றன.",
+                "step3_title": "3. நாசா தரவு ஒருங்கிணைப்பு",
+                "step3_desc": "சூழலுக்காக உங்கள் முடிவுகள் நாசாவின் லேண்ட்சாட் மற்றும் MODIS பணிகளிலிருந்து பிராந்திய செயற்கைக்கோள் தரவுடன் ஒப்பிடப்படுகின்றன.",
+                
+                // Indicators section
+                "indicators_title": "முக்கிய தாவர சுகாதார குறிகாட்டிகள்",
+                "indicators_desc": "நாசா செயற்கைக்கோள்கள் பயிர் சுகாதாரத்தை கண்காணிக்க, சிக்கல் பகுதிகளை அடையாளம் காண மற்றும் தரவு-அடிப்படையிலான முடிவுகளை எடுக்க உதவும் பல தாவர குறியீடுகளை வழங்குகின்றன.",
+                "ndvi_full": "இயல்பாக்கப்பட்ட வேறுபாடு தாவர குறியீடு",
+                "ndvi_desc_full": "NDVI அருகிலுள்ள-அகச்சிவப்பு (தாவரங்கள் வலுவாக பிரதிபலிக்கும்) மற்றும் சிவப்பு ஒளி (தாவரங்கள் உறிஞ்சும்) இடையே உள்ள வித்தியாசத்தை அளவிடுகிறது. இது தாவர சுகாதார கண்காணிப்புக்கு மிகவும் பரவலாகப் பயன்படுத்தப்படும் குறியீடாகும்.",
+                "healthy_veg": "ஆரோக்கியமான தாவரங்கள்:",
+                "stressed_veg": "மன அழுத்தத்தில் உள்ள தாவரங்கள்:",
+                "bare_soil": "வெற்று மண்:",
+                "evi_full": "மேம்படுத்தப்பட்ட தாவர குறியீடு",
+                "evi_desc_full": "EVI அதிக உயிர்ப்பொருள் பகுதிகளில் மேம்படுத்தப்பட்ட உணர்திறன் மூலம் தாவர சமிக்ஞையை மேம்படுத்துவதன் மூலம் மற்றும் கவிப்பு பின்னணி சமிக்ஞையின் இணைப்பை நீக்குவதன் மூலம் மேம்படுத்தப்பட்ட தாவர கண்காணிப்பு மூலம் NDVI ஐ மேம்படுத்துகிறது.",
+                "better_areas": "சிறந்த பகுதிகள்:",
+                "high_biomass": "அதிக உயிர்ப்பொருள்",
+                "reduces_noise": "பின்னணி சத்தத்தை குறைக்கிறது:",
+                "yes": "ஆம்",
+                "atmospheric_res": "வளிமண்டல எதிர்ப்பு:",
+                "improved": "மேம்படுத்தப்பட்டது",
+                "lai_full": "இலைப் பரப்பளவுக் குறியீடு",
+                "lai_desc_full": "LAI ஒரு யூனிட் நிலப்பரப்பு பரப்பளவிற்கு மொத்த ஒரு-பக்க இலைப் பரப்பளவை அளவிடுகிறது. விவசாய கவிப்புகளில் ஒளிச்சேர்க்கை முதன்மை உற்பத்தி மற்றும் நீராவிப்போக்குவரத்தை கணிக்க இது ஒரு முக்கிய அளவுருவாகும்.",
+                "typical_crops": "வழக்கமான பயிர்கள்:",
+                "dense_forests": "அடர்ந்த காடுகள்:",
+                "key_for": "முக்கியம்:",
+                "growth_monitoring": "வளர்ச்சி கண்காணிப்பு",
+                "learn_more": "மேலும் அறிக",
+                
+                // Applications section
+                "applications_title": "பயிர் சுகாதார பயன்பாடுகள்",
+                "applications_desc": "நாசாவின் தாவர தரவு விவசாயிகள் தங்கள் செயல்பாடுகளை மேம்படுத்தவும் மகசூலை அதிகரிக்கவும் உதவும் பல பயன்பாடுகளை சாத்தியமாக்குகிறது.",
+                "tab_stress": "மன அழுத்தம் கண்டறிதல்",
+                "tab_growth": "வளர்ச்சி கண்காணிப்பு",
+                "tab_precision": "துல்லிய விவசாயம்",
+                "tab_yield": "மகசூல் கணிப்பு",
+                "water_stress": "நீர் மன அழுத்தம்",
+                "water_stress_desc": "கண்ணுக்குத் தெரியும் அறிகுறிகள் தோன்றும் முன்பே நீர் மன அழுத்தத்தை அனுபவிக்கும் பகுதிகளை அடையாளம் காணவும். ஆரம்பகால கண்டறிதல் இலக்கு பாசனத்தை அனுமதிக்கிறது, நீர் மற்றும் ஆற்றலைப் பாதுகாக்கிறது மற்றும் பயிர் சுகாதாரத்தை பராமரிக்கிறது.",
+                "pest_infestation": "பூச்சி பாதிப்பு",
+                "pest_desc": "பூச்சி சிக்கல்களைக் குறிக்கக்கூடிய தாவர சுகாதாரத்தில் நுண்ணிய மாற்றங்களைக் கண்டறியவும். ஆரம்பகால அடையாளம் காணுதல் கட்டுப்பாடுகளைக் கட்டுப்படுத்தவும் குறைந்தபட்ச பூச்சிக்கொல்லி பயன்படுத்தி பயிர் சேதத்தைக் குறைக்கவும் உதவுகிறது.",
+                "nutrient_deficiency": "ஊட்டச்சத்து குறைபாடு",
+                "nutrient_desc": "ஊட்டச்சத்து குறைபாடுகளை அடையாளம் காண தாவர வலிமையை கண்காணிக்கவும். இலக்கு உரப் பயன்பாடு உள்ளீட்டு செலவுகள் மற்றும் சுற்றுச்சூழல் தாக்கத்தைக் குறைக்கிறது மற்றும் மகசூல் திறனை அதிகரிக்கிறது.",
+                "development_tracking": "வளர்ச்சி கண்காணிப்பு",
+                "development_desc": "வரலாற்று சராசரிகளுடன் முன்னேற்றத்தை ஒப்பிட்டு, வளரும் பருவத்தில் பயிர் வளர்ச்சியைக் கண்காணிக்கவும், அவை மகசூலை பாதிக்கும் முன்பு சாத்தியமான சிக்கல்களை அடையாளம் காணவும்.",
+                "growth_stage": "வளர்ச்சி நிலை பகுப்பாய்வு",
+                "growth_stage_desc": "பாசன திட்டமிடல், உரப் பயன்பாடு மற்றும் அறுவடை திட்டமிடல் போன்ற உகந்த மேலாண்மை முடிவுகளுக்கு முக்கியமான வளர்ச்சி நிலைகளைத் தீர்மானிக்கவும்.",
+                "biomass": "உயிர்ப்பொருள் சேகரிப்பு",
+                "biomass_desc": "மகசூல் திறனை கணிக்க மற்றும் கூடுதல் உள்ளீடுகள் அல்லது மேலாண்மை சரிசெய்தல்கள் தேவைப்படும் பகுதிகளை அடையாளம் காண பருவம் முழுவதும் உயிர்ப்பொருள் சேகரிப்பைக் கண்காணிக்கவும்.",
+                "zonal_mgmt": "மண்டல மேலாண்மை",
+                "zonal_desc": "உள்ளீடுகளின் மாறி விகித பயன்பாட்டிற்காக தாவர வலிமை, மண் பண்புகள் மற்றும் வரலாற்று செயல்திறன் ஆகியவற்றின் அடிப்படையில் மேலாண்மை மண்டலங்களை உருவாக்கவும்.",
+                "variable_rate": "மாறி விகித தொழில்நுட்பம்",
+                "variable_desc": "தேவைப்படும் இடங்களில் மட்டுமே உரங்கள், பூச்சிக்கொல்லிகள் மற்றும் நீரைப் பயன்படுத்துங்கள், உள்ளீட்டு செலவுகள் மற்றும் சுற்றுச்சூழல் தாக்கத்தைக் குறைக்கிறது மற்றும் உகந்த பயிர் சுகாதாரத்தை பராமரிக்கிறது.",
+                "treatment_efficacy": "சிகிச்சை திறன்",
+                "treatment_desc": "மேலாண்மை நடைமுறைகளின் செயல்திறனைக் கண்காணிக்கவும், செயற்கைக்கோள் தரவு மூலம் பிடிக்கப்பட்ட தாவர பதிலின் அடிப்படையில் நிகழ் நேரத்தில் உத்திகளை சரிசெய்யவும்.",
+                "yield_forecast": "மகசூல் முன்னறிவிப்பு",
+                "yield_desc": "சிறந்த அறுவடை திட்டமிடல் மற்றும் சந்தைப்படுத்தல் முடிவுகளுக்கு துல்லியமான மகசூல் கணிப்பு மாதிரிகளை உருவாக்க தாவர குறியீடுகளை வானிலை தரவு மற்றும் வரலாற்று மகசூல்களுடன் இணைக்கவும்.",
+                "risk_assessment": "இடர் மதிப்பீடு",
+                "risk_desc": "பருவத்தின் ஆரம்பத்திலேயே மகசூல் குறைவுக்கு ஆளாகக்கூடிய பகுதிகளை அடையாளம் காணவும், குறிப்பிடத்தக்க இழப்புகள் ஏற்படுவதற்கு முன்பே தணிப்பு உத்திகளை செயல்படுத்த அனுமதிக்கவும்.",
+                "yield_mapping": "மகசூல் வரைபடமாக்கம்",
+                "yield_map_desc": "வயல் செயல்திறன் வடிவங்களைப் புரிந்துகொள்வதற்கும் எதிர்கால பருவங்களுக்கு தகவலறிந்த முடிவுகளை எடுப்பதற்கும் மகசூல் மாறுபாட்டு வரைபடங்களை உருவாக்கவும்.",
+                
+                // NDVI Demo
+                "ndvi_action": "NDVI செயலில்",
+                "ndvi_desc_action": "ஒரு வயலில் பயிர் சுகாதாரத்தை NDVI தரவு எவ்வாறு காட்சிப்படுத்த முடியும் என்பதைக் காண்க",
+                "week1": "வாரம் 1<br>மோசமான சுகாதாரம்",
+                "week2": "வாரம் 2<br>மன அழுத்தம்",
+                "week3": "வாரம் 3<br>மிதமான",
+                "week4": "வாரம் 4<br>நியாயமான",
+                "week5": "வாரம் 5<br>நல்ல",
+                "week6": "வாரம் 6<br>மிக நல்ல",
+                "week7": "வாரம் 7<br>சிறந்த",
+                "try_ndvi": "NDVI கருவியை முயற்சிக்கவும்",
+                
+                // Resources
+                "resources_title": "தரவு வளங்கள் & கருவிகள்",
+                "resources_desc": "இந்த தளங்கள் மூலம் நாசாவின் பயிர் சுகாதார கண்காணிப்பு தரவை அணுகவும்",
+                "resource1_title": "நாசா எர்த்தாடா",
+                "resource1_desc": "தாவர குறியீடுகள் உட்பட நாசாவின் பூமி அறிவியல் தரவு சேகரிப்புகளுக்கு விரிவான அணுகல்",
+                "resource2_title": "பயிர் சுகாதார டாஷ்போர்டு",
+                "resource2_desc": "உங்கள் வயல்களுக்கான தாவர சுகாதார தரவை காட்சிப்படுத்த மற்றும் பகுப்பாய்வு செய்ய ஊடாடும் கருவிகள்",
+                "resource3_title": "கற்றல் வளங்கள்",
+                "resource3_desc": "விவசாயத்தில் நாசா தரவைப் பயன்படுத்துவதற்கான பயிற்சிகள், வழக்கு ஆய்வுகள் மற்றும் சிறந்த நடைமுறைகள்",
+                "access_data": "தரவை அணுகவும்",
+                "explore_tools": "கருவிகளை ஆராயவும்",
+                
+                // Footer
+                "footer_title": "நாசா பண்ணை வழிகாட்டிகள்",
+                "footer_desc": "விவசாய முறைகளை மேம்படுத்தவும் உலகெங்கிலும் உள்ள விவசாயிகளுக்கு ஆதரவளிக்கவும் நாசாவின் பூமி கண்காணிப்பு தரவுகளைப் பயன்படுத்துதல்.",
+                "footer_links": "விரைவு இணைப்புகள்",
+                "footer_data": "தரவு மூலங்கள்",
+                "footer_tools": "பண்ணை கருவிகள்",
+                "footer_tutorials": "பயிற்சிகள்",
+                "footer_cases": "வழக்கு ஆய்வுகள்",
+                "footer_contact": "எங்களை தொடர்பு கொள்ள"
+            },
+            kn: {
+                // Navigation
+                "nav_home": "ಮುಖಪುಟ",
+                "nav_satellite": "ಉಪಗ್ರಹ ಚಿತ್ರಗಳು",
+                "nav_crop": "ಬೆಳೆ ಆರೋಗ್ಯ",
+                "nav_climate": "ಹವಾಮಾನ ಡೇಟಾ",
+                "nav_tools": "ಉಪಕರಣಗಳು",
+                "nav_cases": "ಕೇಸ್ ಸ್ಟಡೀಸ್",
+                
+                // Hero section
+                "hero_title": "ಬೆಳೆ ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆ",
+                "hero_desc": "ನಾಸಾ ಉಪಗ್ರಹ ಡೇಟಾವನ್ನು ಬಳಸಿಕೊಂಡು ಸಸ್ಯಸಂಪತ್ತಿನ ಆರೋಗ್ಯವನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ, ಒತ್ತಡವನ್ನು ಆರಂಭದಲ್ಲಿ ಪತ್ತೆಹಚ್ಚಿ ಮತ್ತು ಬೆಳೆ ನಿರ್ವಹಣಾ ಪದ್ಧತಿಗಳನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಿ.",
+                "hero_btn1": "ಆರೋಗ್ಯ ಸೂಚಕಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                "hero_btn2": "ಅನ್ವಯಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+                
+                // Upload section
+                "upload_title": "ನಿಮ್ಮ ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                "upload_desc": "ನಾಸಾದ NDVI ತಂತ್ರಜ್ಞಾನ ಮತ್ತು ಉಪಗ್ರಹ ಡೇಟಾ ಹೋಲಿಕೆಗಳನ್ನು ಬಳಸಿಕೊಂಡು ವಿವರವಾದ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಣೆ ಪಡೆಯಲು ನಿಮ್ಮ ಬೆಳೆಗಳ ಫೋಟೋವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ.",
+                "upload_subtitle": "ಬೆಳೆ ಚಿತ್ರವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ",
+                "upload_instruction": "ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಎಳೆದು ಬಿಡಿ ಅಥವಾ ಬ್ರೌಸ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
+                "upload_btn": "ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                "upload_formats": "ಬೆಂಬಲಿತ ಫಾರ್ಮ್ಯಾಟ್ಗಳು: JPG, PNG, WebP (ಗರಿಷ್ಠ 10MB)",
+                "analyze_btn": "ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                "change_btn": "ಚಿತ್ರವನ್ನು ಬದಲಾಯಿಸಿ",
+                
+                // Analysis section
+                "analysis_title": "ಬೆಳೆ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಣೆ",
+                "health_title": "ಒಟ್ಟಾರೆ ಆರೋಗ್ಯ ಸ್ಕೋರ್",
+                "health_poor": "ಕಳಪೆ",
+                "health_fair": "ನ್ಯಾಯೋಚಿತ",
+                "health_good": "ಒಳ್ಳೆಯದು",
+                "health_excellent": "ಅತ್ಯುತ್ತಮ",
+                "health_desc": "ಸಸ್ಯಸಂಪತ್ತಿನ ಸಾಂದ್ರತೆ ಮತ್ತು ಬಣ್ಣ ವಿಶ್ಲೇಷಣೆಯ ಆಧಾರದ ಮೇಲೆ",
+                "ndvi_title": "NDVI ಅಂದಾಜು",
+                "ndvi_desc": "ನಿಮ್ಮ ಚಿತ್ರದಿಂದ ಸಾಮಾನ್ಯೀಕರಿಸಿದ ವ್ಯತ್ಯಾಸ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ ಅಂದಾಜು",
+                "ndvi_interpretation": "ವ್ಯಾಖ್ಯಾನ:",
+                "ndvi_healthy": "ಆರೋಗ್ಯಕರ ಸಸ್ಯಸಂಪತ್ತು",
+                "comparison_title": "ನಾಸಾ ಉಪಗ್ರಹ ಹೋಲಿಕೆ",
+                "comparison_desc": "ಪ್ರಾದೇಶಿಕ ಉಪಗ್ರಹ ಡೇಟಾದೊಂದಿಗೆ ನಿಮ್ಮ ಫೀಲ್ಡ್ ಹೋಲಿಕೆ",
+                "your_field": "ನಿಮ್ಮ ಫೀಲ್ಡ್",
+                "regional_avg": "ಪ್ರಾದೇಶಿಕ ಸರಾಸರಿ",
+                
+                // Recommendations
+                "recommendations_title": "ಶಿಫಾರಸುಗಳು",
+                "rec1": "ನಿಮ್ಮ ಬೆಳೆಗಳು ಉತ್ತಮ ಕ್ಲೋರೋಫಿಲ್ ಅಂಶದೊಂದಿಗೆ ಆರೋಗ್ಯಕರ ಸಸ್ಯಸಂಪತ್ತನ್ನು ತೋರಿಸುತ್ತವೆ",
+                "rec2": "ಮುಂದಿನ 5-7 ದಿನಗಳಲ್ಲಿ ಮಳೆ ನಿರೀಕ್ಷಿಸದಿದ್ದರೆ ನೀರಾವರಿಯನ್ನು ಪರಿಗಣಿಸಿ",
+                "rec3": "ಬರಲಿರುವ ವಾರಗಳಲ್ಲಿ ಪೋಷಕಾಂಶದ ಕೊರತೆಯ ಚಿಹ್ನೆಗಳನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ",
+                "rec4": "ಪ್ರಾದೇಶಿಕ ಹೋಲಿಕೆಗಾಗಿ ವಾರಕ್ಕೊಮ್ಮೆ ಉಪಗ್ರಹ ಡೇಟಾವನ್ನು ಪರಿಶೀಲಿಸಿ",
+                "new_analysis": "ಮತ್ತೊಂದು ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
+                "save_report": "ವರದಿಯನ್ನು ಉಳಿಸಿ",
+                
+                // How it works
+                "how_title": "ಬೆಳೆ ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆ ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ",
+                "step1_title": "1. ಚಿತ್ರ ಅಪ್ಲೋಡ್",
+                "step1_desc": "ಹಗಲು ಸಮಯದಲ್ಲಿ ತೆಗೆದ ನಿಮ್ಮ ಬೆಳೆಗಳ ಸ್ಪಷ್ಟ ಫೋಟೋವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ. ಚಿತ್ರವು ಬೆಳೆ ಕ್ಯಾನೋಪಿಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ತೋರಿಸಬೇಕು.",
+                "step2_title": "2. ಅಲ್ಗಾರಿದಮ್ ವಿಶ್ಲೇಷಣೆ",
+                "step2_desc": "ನಾಸಾದ ಉಪಗ್ರಹ-ಆಧಾರಿತ NDVI ಲೆಕ್ಕಾಚಾರಗಳಿಗೆ ಸಮಾನವಾದ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳನ್ನು ಅಂದಾಜು ಮಾಡಲು ನಮ್ಮ ಅಲ್ಗಾರಿದಮ್ಗಳು ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸುತ್ತವೆ.",
+                "step3_title": "3. ನಾಸಾ ಡೇಟಾ ಏಕೀಕರಣ",
+                "step3_desc": "ಸಂದರ್ಭಕ್ಕಾಗಿ ನಿಮ್ಮ ಫಲಿತಾಂಶಗಳನ್ನು ನಾಸಾದ ಲ್ಯಾಂಡ್ಸ್ಯಾಟ್ ಮತ್ತು MODIS ಮಿಷನ್ಗಳಿಂದ ಪ್ರಾದೇಶಿಕ ಉಪಗ್ರಹ ಡೇಟಾದೊಂದಿಗೆ ಹೋಲಿಸಲಾಗುತ್ತದೆ.",
+                
+                // Indicators section
+                "indicators_title": "ಪ್ರಮುಖ ಸಸ್ಯಸಂಪತ್ತು ಆರೋಗ್ಯ ಸೂಚಕಗಳು",
+                "indicators_desc": "ನಾಸಾ ಉಪಗ್ರಹಗಳು ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಲು, ಸಮಸ್ಯಾ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಲು ಮತ್ತು ಡೇಟಾ-ಆಧಾರಿತ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುವ ಹಲವಾರು ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳನ್ನು ಒದಗಿಸುತ್ತವೆ.",
+                "ndvi_full": "ಸಾಮಾನ್ಯೀಕರಿಸಿದ ವ್ಯತ್ಯಾಸ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ",
+                "ndvi_desc_full": "NDVI ನಿಯರ್-ಇನ್ಫ್ರಾರೆಡ್ (ಸಸ್ಯಸಂಪತ್ತು ಬಲವಾಗಿ ಪ್ರತಿಫಲಿಸುತ್ತದೆ) ಮತ್ತು ಕೆಂಪು ಬೆಳಕು (ಸಸ್ಯಸಂಪತ್ತು ಹೀರಿಕೊಳ್ಳುತ್ತದೆ) ನಡುವಿನ ವ್ಯತ್ಯಾಸವನ್ನು ಅಳೆಯುತ್ತದೆ. ಇದು ಸಸ್ಯಸಂಪತ್ತು ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆಗೆ ಅತ್ಯಂತ ವ್ಯಾಪಕವಾಗಿ ಬಳಸುವ ಸೂಚ್ಯಂಕವಾಗಿದೆ.",
+                "healthy_veg": "ಆರೋಗ್ಯಕರ ಸಸ್ಯಸಂಪತ್ತು:",
+                "stressed_veg": "ಒತ್ತಡಕ್ಕೊಳಗಾದ ಸಸ್ಯಸಂಪತ್ತು:",
+                "bare_soil": "ಬರಿ ಮಣ್ಣು:",
+                "evi_full": "ವರ್ಧಿತ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕ",
+                "evi_desc_full": "EVI ಹೆಚ್ಚಿನ ಬಯೋಮಾಸ್ ಪ್ರದೇಶಗಳಲ್ಲಿ ಮೇಲ್ಮೈ ಸಂವೇದನಶೀಲತೆಯೊಂದಿಗೆ ಸಸ್ಯಸಂಪತ್ತು ಸಂಕೇತವನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳುವ ಮೂಲಕ ಮತ್ತು ಕ್ಯಾನೋಪಿ ಹಿನ್ನೆಲೆ ಸಂಕೇತದ ವಿಘಟನೆಯ ಮೂಲಕ ಮೇಲ್ಮೈ ಸಸ್ಯಸಂಪತ್ತು ಮೇಲ್ವಿಚಾರಣೆಯೊಂದಿಗೆ NDVI ಅನ್ನು ಮೇಲ್ಮೈಗೊಳಿಸುತ್ತದೆ.",
+                "better_areas": "ಉತ್ತಮ ಪ್ರದೇಶಗಳು:",
+                "high_biomass": "ಹೆಚ್ಚಿನ ಬಯೋಮಾಸ್",
+                "reduces_noise": "ಹಿನ್ನೆಲೆ ಶಬ್ದವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ:",
+                "yes": "ಹೌದು",
+                "atmospheric_res": "ವಾತಾವರಣ ಪ್ರತಿರೋಧ:",
+                "improved": "ಮೇಲ್ಮೈಗೊಳಿಸಲಾಗಿದೆ",
+                "lai_full": "ಎಲೆ ಪ್ರದೇಶ ಸೂಚ್ಯಂಕ",
+                "lai_desc_full": "LAI ಯೂನಿಟ್ ನೆಲದ ಮೇಲ್ಮೈ ಪ್ರದೇಶಕ್ಕೆ ಒಟ್ಟು ಒಂದು-ಬದಿಯ ಎಲೆ ಪ್ರದೇಶವನ್ನು ಅಳೆಯುತ್ತದೆ. ಕೃಷಿ ಕ್ಯಾನೋಪಿಗಳಲ್ಲಿ ಪ್ರಕಾಶಸಂಶ್ಲೇಷಣೆ ಪ್ರಾಥಮಿಕ ಉತ್ಪಾದನೆ ಮತ್ತು ಬಾಷ್ಪೀಭವನವನ್ನು ಊಹಿಸಲು ಇದು ಒಂದು ಪ್ರಮುಖ ನಿಯತಾಂಕವಾಗಿದೆ.",
+                "typical_crops": "ಸಾಮಾನ್ಯ ಬೆಳೆಗಳು:",
+                "dense_forests": "ದಟ್ಟವಾದ ಕಾಡುಗಳು:",
+                "key_for": "ಪ್ರಮುಖ:",
+                "growth_monitoring": "ಬೆಳವಣಿಗೆ ಮೇಲ್ವಿಚಾರಣೆ",
+                "learn_more": "ಹೆಚ್ಚು ತಿಳಿಯಿರಿ",
+                
+                // Applications section
+                "applications_title": "ಬೆಳೆ ಆರೋಗ್ಯ ಅನ್ವಯಗಳು",
+                "applications_desc": "ನಾಸಾದ ಸಸ್ಯಸಂಪತ್ತು ಡೇಟಾ ರೈತರು ತಮ್ಮ ಕಾರ್ಯಾಚರಣೆಗಳನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಲು ಮತ್ತು ಇಳುವರಿಯನ್ನು ಹೆಚ್ಚಿಸಲು ಸಹಾಯ ಮಾಡುವ ಹಲವಾರು ಅನ್ವಯಗಳನ್ನು ಸಾಧ್ಯವಾಗಿಸುತ್ತದೆ.",
+                "tab_stress": "ಒತ್ತಡ ಪತ್ತೆ",
+                "tab_growth": "ಬೆಳವಣಿಗೆ ಮೇಲ್ವಿಚಾರಣೆ",
+                "tab_precision": "ನಿಖರ ಕೃಷಿ",
+                "tab_yield": "ಇಳುವರಿ ಮುನ್ಸೂಚನೆ",
+                "water_stress": "ನೀರಿನ ಒತ್ತಡ",
+                "water_stress_desc": "ದೃಶ್ಯಮಾನ ರೋಗಲಕ್ಷಣಗಳು ಕಾಣಿಸಿಕೊಳ್ಳುವ ಮೊದಲೇ ನೀರಿನ ಒತ್ತಡವನ್ನು ಅನುಭವಿಸುವ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಿ. ಆರಂಭಿಕ ಪತ್ತೆಹಚ್ಚುವಿಕೆ ಗುರಿ ನೀರಾವರಿಯನ್ನು ಅನುಮತಿಸುತ್ತದೆ, ನೀರು ಮತ್ತು ಶಕ್ತಿಯನ್ನು ಉಳಿಸುತ್ತದೆ ಮತ್ತು ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ.",
+                "pest_infestation": "ಕೀಟ ಸೋಂಕು",
+                "pest_desc": "ಕೀಟ ಸಮಸ್ಯೆಗಳನ್ನು ಸೂಚಿಸಬಹುದಾದ ಸಸ್ಯ ಆರೋಗ್ಯದಲ್ಲಿ ಸೂಕ್ಷ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಿ. ಆರಂಭಿಕ ಗುರುತಿಸುವಿಕೆ ಸೋಂಕುಗಳನ್ನು ನಿಯಂತ್ರಿಸಲು ಮತ್ತು ಕನಿಷ್ಠ ಕೀಟನಾಶಕ ಬಳಕೆಯೊಂದಿಗೆ ಬೆಳೆ ಹಾನಿಯನ್ನು ಕಡಿಮೆ ಮಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+                "nutrient_deficiency": "ಪೋಷಕಾಂಶದ ಕೊರತೆ",
+                "nutrient_desc": "ಪೋಷಕಾಂಶದ ಕೊರತೆಗಳನ್ನು ಗುರುತಿಸಲು ಸಸ್ಯಸಂಪತ್ತಿನ ಚೈತನ್ಯವನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ. ಗುರಿ ಗೊಬ್ಬರ ಅನ್ವಯವು ಇನ್ಪುಟ್ ವೆಚ್ಚಗಳು ಮತ್ತು ಪರಿಸರ ಪರಿಣಾಮವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ ಮತ್ತು ಇಳುವರಿ ಸಾಮರ್ಥ್ಯವನ್ನು ಗರಿಷ್ಠಗೊಳಿಸುತ್ತದೆ.",
+                "development_tracking": "ಅಭಿವೃದ್ಧಿ ಟ್ರ್ಯಾಕಿಂಗ್",
+                "development_desc": "ಚಾರಿತ್ರಿಕ ಸರಾಸರಿಗಳೊಂದಿಗೆ ಪ್ರಗತಿಯನ್ನು ಹೋಲಿಸಿ, ಬೆಳೆಯುವ ಋತುವಿನಲ್ಲಿ ಬೆಳೆ ಅಭಿವೃದ್ಧಿಯನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ ಮತ್ತು ಅವು ಇಳುವರಿಯನ್ನು ಪರಿಣಾಮ ಬೀರುವ ಮೊದಲು ಸಂಭಾವ್ಯ ಸಮಸ್ಯೆಗಳನ್ನು ಗುರುತಿಸಿ.",
+                "growth_stage": "ಬೆಳವಣಿಗೆ ಹಂತ ವಿಶ್ಲೇಷಣೆ",
+                "growth_stage_desc": "ನೀರಾವರಿ ಶೆಡ್ಯೂಲಿಂಗ್, ಗೊಬ್ಬರ ಅನ್ವಯ ಮತ್ತು ಕೊಯ್ಲು ಯೋಜನೆ ಮುಂತಾದ ಸೂಕ್ತ ನಿರ್ವಹಣಾ ನಿರ್ಧಾರಗಳಿಗೆ ನಿರ್ಣಾಯಕ ಬೆಳವಣಿಗೆ ಹಂತಗಳನ್ನು ನಿರ್ಧರಿಸಿ.",
+                "biomass": "ಬಯೋಮಾಸ್ ಸಂಗ್ರಹಣೆ",
+                "biomass_desc": "ಇಳುವರಿ ಸಾಮರ್ಥ್ಯವನ್ನು ಊಹಿಸಲು ಮತ್ತು ಹೆಚ್ಚುವರಿ ಇನ್ಪುಟ್ಗಳು ಅಥವಾ ನಿರ್ವಹಣಾ ಹೊಂದಾಣಿಕೆಗಳು ಅಗತ್ಯವಿರುವ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಲು ಋತುಮಾನದುದ್ದಕ್ಕೂ ಬಯೋಮಾಸ್ ಸಂಗ್ರಹಣೆಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.",
+                "zonal_mgmt": "ವಲಯ ನಿರ್ವಹಣೆ",
+                "zonal_desc": "ಇನ್ಪುಟ್ಗಳ ವೇರಿಯಬಲ್ ರೇಟ್ ಅನ್ವಯಕ್ಕಾಗಿ ಸಸ್ಯಸಂಪತ್ತಿನ ಚೈತನ್ಯ, ಮಣ್ಣಿನ ಗುಣಲಕ್ಷಣಗಳು ಮತ್ತು ಐತಿಹಾಸಿಕ ಕಾರ್ಯಕ್ಷಮತೆಯ ಆಧಾರದ ಮೇಲೆ ನಿರ್ವಹಣಾ ವಲಯಗಳನ್ನು ರಚಿಸಿ.",
+                "variable_rate": "ವೇರಿಯಬಲ್ ರೇಟ್ ತಂತ್ರಜ್ಞಾನ",
+                "variable_desc": "ಅಗತ್ಯವಿರುವ ಸ್ಥಳಗಳಲ್ಲಿ ಮಾತ್ರ ಗೊಬ್ಬರಗಳು, ಕೀಟನಾಶಕಗಳು ಮತ್ತು ನೀರನ್ನು ಅನ್ವಯಿಸಿ, ಇನ್ಪುಟ್ ವೆಚ್ಚಗಳು ಮತ್ತು ಪರಿಸರ ಪರಿಣಾಮವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ ಮತ್ತು ಸೂಕ್ತ ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ.",
+                "treatment_efficacy": "ಚಿಕಿತ್ಸಾ ಪರಿಣಾಮಕಾರಿತ್ವ",
+                "treatment_desc": "ನಿರ್ವಹಣಾ ಪದ್ಧತಿಗಳ ಪರಿಣಾಮಕಾರಿತ್ವವನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ ಮತ್ತು ಉಪಗ್ರಹ ಡೇಟಾ ಮೂಲಕ ಸೆರೆಹಿಡಿದ ಸಸ್ಯಸಂಪತ್ತಿನ ಪ್ರತಿಕ್ರಿಯೆಯ ಆಧಾರದ ಮೇಲೆ ನೈಜ-ಸಮಯದಲ್ಲಿ ತಂತ್ರಗಳನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಿ.",
+                "yield_forecast": "ಇಳುವರಿ ಮುನ್ಸೂಚನೆ",
+                "yield_desc": "ಉತ್ತಮ ಕೊಯ್ಲು ಯೋಜನೆ ಮತ್ತು ಮಾರುಕಟ್ಟೆ ನಿರ್ಧಾರಗಳಿಗಾಗಿ ನಿಖರವಾದ ಇಳುವರಿ ಮುನ್ಸೂಚನೆ ಮಾದರಿಗಳನ್ನು ರಚಿಸಲು ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳನ್ನು ಹವಾಮಾನ ಡೇಟಾ ಮತ್ತು ಐತಿಹಾಸಿಕ ಇಳುವರಿಗಳೊಂದಿಗೆ ಸಂಯೋಜಿಸಿ.",
+                "risk_assessment": "ಅಪಾಯ ಮೌಲ್ಯಮಾಪನ",
+                "risk_desc": "ಋತುವಿನ ಆರಂಭದಲ್ಲಿ ಇಳುವರಿ ಕಡಿತದ ಅಪಾಯವಿರುವ ಪ್ರದೇಶಗಳನ್ನು ಗುರುತಿಸಿ, ಗಮನಾರ್ಹ ನಷ್ಟಗಳು ಸಂಭವಿಸುವ ಮೊದಲು ತಗ್ಗಿಸುವ ತಂತ್ರಗಳನ್ನು ಅನುಷ್ಠಾನಗೊಳಿಸಲು ಅನುಮತಿಸಿ.",
+                "yield_mapping": "ಇಳುವರಿ ಮ್ಯಾಪಿಂಗ್",
+                "yield_map_desc": "ಫೀಲ್ಡ್ ಕಾರ್ಯಕ್ಷಮತೆ ಮಾದರಿಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಮತ್ತು ಭವಿಷ್ಯದ ಋತುಗಳಿಗಾಗಿ ಮಾಹಿತಿ ಆಧಾರಿತ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಇಳುವರಿ ವ್ಯತ್ಯಾಸ ನಕ್ಷೆಗಳನ್ನು ರಚಿಸಿ.",
+                
+                // NDVI Demo
+                "ndvi_action": "NDVI ಕ್ರಿಯೆಯಲ್ಲಿ",
+                "ndvi_desc_action": "ಫೀಲ್ಡ್ ಅಡ್ಡಲಾಗಿ ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು NDVI ಡೇಟಾ ಹೇಗೆ ದೃಶ್ಯೀಕರಿಸಬಹುದು ಎಂದು ನೋಡಿ",
+                "week1": "ವಾರ 1<br>ಕಳಪೆ ಆರೋಗ್ಯ",
+                "week2": "ವಾರ 2<br>ಒತ್ತಡ",
+                "week3": "ವಾರ 3<br>ಮಧ್ಯಮ",
+                "week4": "ವಾರ 4<br>ನ್ಯಾಯೋಚಿತ",
+                "week5": "ವಾರ 5<br>ಒಳ್ಳೆಯದು",
+                "week6": "ವಾರ 6<br>ಬಹಳ ಒಳ್ಳೆಯದು",
+                "week7": "ವಾರ 7<br>ಅತ್ಯುತ್ತಮ",
+                "try_ndvi": "NDVI ಉಪಕರಣವನ್ನು ಪ್ರಯತ್ನಿಸಿ",
+                
+                // Resources
+                "resources_title": "ಡೇಟಾ ಸಂಪನ್ಮೂಲಗಳು & ಉಪಕರಣಗಳು",
+                "resources_desc": "ಈ ವೇದಿಕೆಗಳ ಮೂಲಕ ನಾಸಾದ ಬೆಳೆ ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆ ಡೇಟಾವನ್ನು ಪ್ರವೇಶಿಸಿ",
+                "resource1_title": "ನಾಸಾ ಅರ್ಥಡೇಟಾ",
+                "resource1_desc": "ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳು ಸೇರಿದಂತೆ ನಾಸಾದ ಅರ್ಥ್ ಸೈನ್ಸ್ ಡೇಟಾ ಸಂಗ್ರಹಗಳಿಗೆ ಸಮಗ್ರ ಪ್ರವೇಶ",
+                "resource2_title": "ಬೆಳೆ ಆರೋಗ್ಯ ಡ್ಯಾಶ್ಬೋರ್ಡ್",
+                "resource2_desc": "ನಿಮ್ಮ ಫೀಲ್ಡ್ಗಳಿಗಾಗಿ ಸಸ್ಯಸಂಪತ್ತು ಆರೋಗ್ಯ ಡೇಟಾವನ್ನು ದೃಶ್ಯೀಕರಿಸಲು ಮತ್ತು ವಿಶ್ಲೇಷಿಸಲು ಸಂವಾದಾತ್ಮಕ ಉಪಕರಣಗಳು",
+                "resource3_title": "ಕಲಿಕೆ ಸಂಪನ್ಮೂಲಗಳು",
+                "resource3_desc": "ಕೃಷಿಯಲ್ಲಿ ನಾಸಾ ಡೇಟಾವನ್ನು ಬಳಸಲು ಟ್ಯುಟೋರಿಯಲ್ಗಳು, ಕೇಸ್ ಸ್ಟಡೀಸ್ ಮತ್ತು ಉತ್ತಮ ಅಭ್ಯಾಸಗಳು",
+                "access_data": "ಡೇಟಾವನ್ನು ಪ್ರವೇಶಿಸಿ",
+                "explore_tools": "ಉಪಕರಣಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                
+                // Footer
+                "footer_title": "ನಾಸಾ ಫಾರ್ಮ್ ನ್ಯಾವಿಗೇಟರ್ಸ್",
+                "footer_desc": "ಕೃಷಿ ಪದ್ಧತಿಗಳನ್ನು ಮುಂದುವರಿಸಲು ಮತ್ತು ವಿಶ್ವದಾದ್ಯಂತ ರೈತರಿಗೆ ಬೆಂಬಲ ನೀಡಲು ನಾಸಾದ ಭೂಮಿ ವೀಕ್ಷಣೆ ಡೇಟಾವನ್ನು ಬಳಸಿಕೊಳ್ಳುವುದು.",
+                "footer_links": "ತ್ವರಿತ ಲಿಂಕ್ಗಳು",
+                "footer_data": "ಡೇಟಾ ಮೂಲಗಳು",
+                "footer_tools": "ಫಾರ್ಮ್ ಉಪಕರಣಗಳು",
+                "footer_tutorials": "ಟ್ಯುಟೋರಿಯಲ್ಗಳು",
+                "footer_cases": "ಕೇಸ್ ಸ್ಟಡೀಸ್",
+                "footer_contact": "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ"
+            },
+            ml: {
+                // Navigation
+                "nav_home": "ഹോം",
+                "nav_satellite": "ഉപഗ്രഹ ചിത്രങ്ങൾ",
+                "nav_crop": "കൃഷി ആരോഗ്യം",
+                "nav_climate": "കാലാവസ്ഥാ ഡേറ്റ",
+                "nav_tools": "ഉപകരണങ്ങൾ",
+                "nav_cases": "കേസ് പഠനങ്ങൾ",
+                
+                // Hero section
+                "hero_title": "കൃഷി ആരോഗ്യ നിരീക്ഷണം",
+                "hero_desc": "നാസ ഉപഗ്രഹ ഡേറ്റ ഉപയോഗിച്ച് സസ്യആരോഗ്യം നിരീക്ഷിക്കുക, സമ്മർദ്ദം ആദ്യം തന്നെ കണ്ടെത്തുക, കൃഷി മാനേജ്മെന്റ് രീതികൾ ഒപ്റ്റിമൈസ് ചെയ്യുക.",
+                "hero_btn1": "ആരോഗ്യ സൂചകങ്ങൾ പര്യവേക്ഷണം ചെയ്യുക",
+                "hero_btn2": "ആപ്ലിക്കേഷനുകൾ കാണുക",
+                
+                // Upload section
+                "upload_title": "നിങ്ങളുടെ കൃഷി ആരോഗ്യം വിശകലനം ചെയ്യുക",
+                "upload_desc": "നാസയുടെ NDVI ടെക്നോളജിയും ഉപഗ്രഹ ഡേറ്റ താരതമ്യങ്ങളും ഉപയോഗിച്ച് വിശദമായ ആരോഗ്യ വിശകലനം നേടുന്നതിന് നിങ്ങളുടെ കൃഷിയുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.",
+                "upload_subtitle": "കൃഷി ചിത്രം അപ്‌ലോഡ് ചെയ്യുക",
+                "upload_instruction": "നിങ്ങളുടെ ചിത്രം ഇവിടെ വലിച്ചിടുക അല്ലെങ്കിൽ ബ്രൗസ് ചെയ്യാൻ ക്ലിക്ക് ചെയ്യുക",
+                "upload_btn": "ചിത്രം തിരഞ്ഞെടുക്കുക",
+                "upload_formats": "പിന്തുണയ്ക്കുന്ന ഫോർമാറ്റുകൾ: JPG, PNG, WebP (പരമാവധി 10MB)",
+                "analyze_btn": "കൃഷി ആരോഗ്യം വിശകലനം ചെയ്യുക",
+                "change_btn": "ചിത്രം മാറ്റുക",
+                
+                // Analysis section
+                "analysis_title": "കൃഷി ആരോഗ്യ വിശകലനം",
+                "health_title": "മൊത്തം ആരോഗ്യ സ്കോർ",
+                "health_poor": "മോശം",
+                "health_fair": "നല്ലത്",
+                "health_good": "നല്ലത്",
+                "health_excellent": "മികച്ചത്",
+                "health_desc": "സസ്യസാന്ദ്രതയും നിറ വിശകലനവും അടിസ്ഥാനമാക്കി",
+                "ndvi_title": "NDVI കണക്കാക്കൽ",
+                "ndvi_desc": "നിങ്ങളുടെ ചിത്രത്തിൽ നിന്നുള്ള സാധാരണീകരിച്ച വ്യത്യാസ സസ്യസൂചിക കണക്കാക്കൽ",
+                "ndvi_interpretation": "വ്യാഖ്യാനം:",
+                "ndvi_healthy": "ആരോഗ്യകരമായ സസ്യങ്ങൾ",
+                "comparison_title": "നാസ ഉപഗ്രഹ താരതമ്യം",
+                "comparison_desc": "പ്രാദേശിക ഉപഗ്രഹ ഡേറ്റയുമായി നിങ്ങളുടെ ഫീൽഡ് താരതമ്യം ചെയ്തു",
+                "your_field": "നിങ്ങളുടെ ഫീൽഡ്",
+                "regional_avg": "പ്രാദേശിക ശരാശരി",
+                
+                // Recommendations
+                "recommendations_title": "ശുപാർശകൾ",
+                "rec1": "നിങ്ങളുടെ കൃഷികൾ നല്ല ക്ലോറോഫിൽ ഉള്ളടക്കത്തോടെ ആരോഗ്യകരമായ സസ്യങ്ങൾ കാണിക്കുന്നു",
+                "rec2": "അടുത്ത 5-7 ദിവസത്തിനുള്ളിൽ മഴ പ്രതീക്ഷിക്കാത്തതാണെങ്കിൽ ജലസേചനം പരിഗണിക്കുക",
+                "rec3": "വരാനിരിക്കുന്ന ആഴ്ചകളിൽ പോഷകാംശ കുറവിന്റെ അടയാളങ്ങൾ നിരീക്ഷിക്കുക",
+                "rec4": "പ്രാദേശിക താരതമ്യത്തിനായി ആഴ്ചതോറും ഉപഗ്രഹ ഡേറ്റ പരിശോധിക്കുക",
+                "new_analysis": "മറ്റൊരു ചിത്രം വിശകലനം ചെയ്യുക",
+                "save_report": "റിപ്പോർട്ട് സംരക്ഷിക്കുക",
+                
+                // How it works
+                "how_title": "കൃഷി ആരോഗ്യ നിരീക്ഷണം എങ്ങനെ പ്രവർത്തിക്കുന്നു",
+                "step1_title": "1. ചിത്രം അപ്‌ലോഡ് ചെയ്യുക",
+                "step1_desc": "പകൽ സമയത്ത് എടുത്ത നിങ്ങളുടെ കൃഷിയുടെ വ്യക്തമായ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക. ചിത്രം കൃഷി കനോപ്പി വ്യക്തമായി കാണിക്കണം.",
+                "step2_title": "2. അൽഗോരിതം വിശകലനം",
+                "step2_desc": "നാസയുടെ ഉപഗ്രഹ-അടിസ്ഥാനത്തിലുള്ള NDVI കണക്കുകൂട്ടലുകൾക്ക് സമാനമായ സസ്യസൂചികകൾ കണക്കാക്കാൻ ഞങ്ങളുടെ അൽഗോരിതങ്ങൾ ചിത്രം വിശകലനം ചെയ്യുന്നു.",
+                "step3_title": "3. നാസ ഡേറ്റ ഇന്റഗ്രേഷൻ",
+                "step3_desc": "സന്ദർഭത്തിനായി നിങ്ങളുടെ ഫലങ്ങൾ നാസയുടെ ലാൻഡ്സാറ്റ്, MODIS മിഷനുകളിൽ നിന്നുള്ള പ്രാദേശിക ഉപഗ്രഹ ഡേറ്റയുമായി താരതമ്യം ചെയ്യുന്നു.",
+                
+                // Indicators section
+                "indicators_title": "പ്രധാന സസ്യആരോഗ്യ സൂചകങ്ങൾ",
+                "indicators_desc": "നാസ ഉപഗ്രഹങ്ങൾ കൃഷി ആരോഗ്യം നിരീക്ഷിക്കാനും, പ്രശ്നമേഖലകൾ കണ്ടെത്താനും, ഡേറ്റ-അടിസ്ഥാന തീരുമാനങ്ങൾ എടുക്കാനും സഹായിക്കുന്ന നിരവധി സസ്യസൂചികകൾ നൽകുന്നു.",
+                "ndvi_full": "സാധാരണീകരിച്ച വ്യത്യാസ സസ്യസൂചിക",
+                "ndvi_desc_full": "NDVI അടുത്ത-ഇൻഫ്രാറെഡ് (സസ്യങ്ങൾ ശക്തമായി പ്രതിഫലിപ്പിക്കുന്നു) ചുവപ്പ് വെളിച്ചം (സസ്യങ്ങൾ ആഗിരണം ചെയ്യുന്നു) എന്നിവയുടെ വ്യത്യാസം അളക്കുന്നു. സസ്യആരോഗ്യ നിരീക്ഷണത്തിനായി ഇതാണ് ഏറ്റവും വ്യാപകമായി ഉപയോഗിക്കുന്ന സൂചിക.",
+                "healthy_veg": "ആരോഗ്യകരമായ സസ്യങ്ങൾ:",
+                "stressed_veg": "സമ്മർദ്ദത്തിലുള്ള സസ്യങ്ങൾ:",
+                "bare_soil": "വെറും മണ്ണ്:",
+                "evi_full": "വർദ്ധിപ്പിച്ച സസ്യസൂചിക",
+                "evi_desc_full": "EVI ഉയർന്ന ബയോമാസ് പ്രദേശങ്ങളിൽ മെച്ചപ്പെട്ട സംവേദനക്ഷമതയോടെ സസ്യ സിഗ്നൽ ഒപ്റ്റിമൈസ് ചെയ്തും കനോപ്പി പശ്ചാത്തല സിഗ്നൽ വിഘടിപ്പിച്ചും മെച്ചപ്പെട്ട സസ്യ നിരീക്ഷണത്തിലൂടെ NDVI-യെ മെച്ചപ്പെടുത്തുന്നു.",
+                "better_areas": "മെച്ചപ്പെട്ട പ്രദേശങ്ങൾ:",
+                "high_biomass": "ഉയർന്ന ബയോമാസ്",
+                "reduces_noise": "പശ്ചാത്തല ശബ്ദം കുറയ്ക്കുന്നു:",
+                "yes": "അതെ",
+                "atmospheric_res": "അന്തരീക്ഷ പ്രതിരോധം:",
+                "improved": "മെച്ചപ്പെടുത്തി",
+                "lai_full": "ഇല പ്രദേശ സൂചിക",
+                "lai_desc_full": "LAI യൂണിറ്റ് നിലം ഉപരിതല പ്രദേശത്തിന് ആകെ ഒരു-വശത്തെ ഇല പ്രദേശം അളക്കുന്നു. കാർഷിക കനോപ്പികളിൽ പ്രകാശസംശ്ലേഷണ പ്രാഥമിക ഉത്പാദനവും ബാഷ്പീകരണവും പ്രവചിക്കുന്നതിനുള്ള ഒരു പ്രധാന പാരാമീറ്ററാണിത്.",
+                "typical_crops": "സാധാരണ കൃഷികൾ:",
+                "dense_forests": "ദട്ടമായ കാടുകൾ:",
+                "key_for": "പ്രധാനം:",
+                "growth_monitoring": "വളർച്ച നിരീക്ഷണം",
+                "learn_more": "കൂടുതൽ അറിയുക",
+                
+                // Applications section
+                "applications_title": "കൃഷി ആരോഗ്യ ആപ്ലിക്കേഷനുകൾ",
+                "applications_desc": "നാസയുടെ സസ്യ ഡേറ്റ കർഷകർക്ക് അവരുടെ പ്രവർത്തനങ്ങൾ ഒപ്റ്റിമൈസ് ചെയ്യാനും വിളവ് വർദ്ധിപ്പിക്കാനും സഹായിക്കുന്ന നിരവധി ആപ്ലിക്കേഷനുകൾ സാധ്യമാക്കുന്നു.",
+                "tab_stress": "സമ്മർദ്ദം കണ്ടെത്തൽ",
+                "tab_growth": "വളർച്ച നിരീക്ഷണം",
+                "tab_precision": "പ്രിസിഷൻ കൃഷി",
+                "tab_yield": "വിളവ് പ്രവചനം",
+                "water_stress": "ജല സമ്മർദ്ദം",
+                "water_stress_desc": "ദൃശ്യമാകുന്ന ലക്ഷണങ്ങൾ കാണുന്നതിന് മുമ്പ് ജല സമ്മർദ്ദം അനുഭവിക്കുന്ന പ്രദേശങ്ങൾ കണ്ടെത്തുക. ആദ്യകാല കണ്ടെത്തൽ ലക്ഷ്യം ജലസേചനം അനുവദിക്കുന്നു, ജലവും ഊർജ്ജവും സംരക്ഷിക്കുന്നു, കൃഷി ആരോഗ്യം നിലനിർത്തുന്നു.",
+                "pest_infestation": "കീട ബാധ",
+                "pest_desc": "കീട പ്രശ്നങ്ങൾ സൂചിപ്പിക്കാവുന്ന സസ്യ ആരോഗ്യത്തിലെ സൂക്ഷ്മമായ മാറ്റങ്ങൾ കണ്ടെത്തുക. ആദ്യകാല കണ്ടെത്തൽ ബാധകൾ നിയന്ത്രിക്കാനും കുറഞ്ഞ കീടനാശിനി ഉപയോഗത്തോടെ കൃഷി നഷ്ടം കുറയ്ക്കാനും സഹായിക്കുന്നു.",
+                "nutrient_deficiency": "പോഷകാംശ കുറവ്",
+                "nutrient_desc": "പോഷകാംശ കുറവുകൾ കണ്ടെത്താൻ സസ്യശക്തി നിരീക്ഷിക്കുക. ലക്ഷ്യം രാസവളം പ്രയോഗം ഇൻപുട്ട് ചെലവുകളും പരിസ്ഥിതി ആഘാതവും കുറയ്ക്കുന്നു, വിളവ് സാധ്യത പരമാവധി ആക്കുന്നു.",
+                "development_tracking": "വികസനം ട്രാക്കിംഗ്",
+                "development_desc": "ചരിത്രപരമായ ശരാശരികളുമായി പുരോഗതി താരതമ്യം ചെയ്ത് വളരുന്ന സീസണിൽ കൃഷി വികസനം നിരീക്ഷിക്കുക, അവ വിളവിനെ ബാധിക്കുന്നതിന് മുമ്പ് സാധ്യമായ പ്രശ്നങ്ങൾ കണ്ടെത്തുക.",
+                "growth_stage": "വളർച്ചാ ഘട്ടം വിശകലനം",
+                "growth_stage_desc": "ജലസേചന ഷെഡ്യൂളിംഗ്, രാസവളം പ്രയോഗം, വിളവെടുപ്പ് ആസൂത്രണം തുടങ്ങിയ ഒപ്റ്റിമൽ മാനേജ്മെന്റ് തീരുമാനങ്ങൾക്കായി നിർണായക വളർച്ചാ ഘട്ടങ്ങൾ നിർണ്ണയിക്കുക.",
+                "biomass": "ബയോമാസ് സഞ്ചയനം",
+                "biomass_desc": "വിളവ് സാധ്യത പ്രവചിക്കാനും അധിക ഇൻപുട്ടുകൾ അല്ലെങ്കിൽ മാനേജ്മെന്റ് ക്രമീകരണങ്ങൾ ആവശ്യമുള്ള പ്രദേശങ്ങൾ കണ്ടെത്താനും സീസണിലുടനീളം ബയോമാസ് സഞ്ചയനം ട്രാക്ക് ചെയ്യുക.",
+                "zonal_mgmt": "മേഖലാ മാനേജ്മെന്റ്",
+                "zonal_desc": "ഇൻപുട്ടുകളുടെ വേരിയബിൾ റേറ്റ് പ്രയോഗത്തിനായി സസ്യശക്തി, മണ്ണ് ഗുണങ്ങൾ, ചരിത്രപരമായ പ്രകടനം എന്നിവയെ അടിസ്ഥാനമാക്കി മാനേജ്മെന്റ് മേഖലകൾ സൃഷ്ടിക്കുക.",
+                "variable_rate": "വേരിയബിൾ റേറ്റ് ടെക്നോളജി",
+                "variable_desc": "ആവശ്യമുള്ളിടത്ത് മാത്രം രാസവളങ്ങൾ, കീടനാശിനികൾ, ജലം എന്നിവ പ്രയോഗിക്കുക, ഇൻപുട്ട് ചെലവുകളും പരിസ്ഥിതി ആഘാതവും കുറയ്ക്കുന്നു, ഒപ്റ്റിമൽ കൃഷി ആരോഗ്യം നിലനിർത്തുന്നു.",
+                "treatment_efficacy": "ചികിത്സാ ഫലപ്രാപ്തി",
+                "treatment_desc": "മാനേജ്മെന്റ് പ്രക്ടീസുകളുടെ ഫലപ്രാപ്തി നിരീക്ഷിക്കുക, ഉപഗ്രഹ ഡേറ്റ വഴി പിടിച്ചെടുത്ത സസ്യ പ്രതികരണത്തിന്റെ അടിസ്ഥാനത്തിൽ റിയൽ-ടൈമിൽ തന്ത്രങ്ങൾ ക്രമീകരിക്കുക.",
+                "yield_forecast": "വിളവ് പൂർവാനുമാനം",
+                "yield_desc": "നല്ല വിളവെടുപ്പ് ആസൂത്രണത്തിനും മാർക്കറ്റിംഗ് തീരുമാനങ്ങൾക്കും കൃത്യമായ വിളവ് പ്രവചന മോഡലുകൾ സൃഷ്ടിക്കാൻ സസ്യസൂചികകൾ കാലാവസ്ഥാ ഡേറ്റയും ചരിത്രപരമായ വിളവുകളും സംയോജിപ്പിക്കുക.",
+                "risk_assessment": "റിസ്ക് അസസ്മെന്റ്",
+                "risk_desc": "സീസണിന്റെ തുടക്കത്തിൽ തന്നെ വിളവ് കുറയുന്നതിന് സാധ്യതയുള്ള പ്രദേശങ്ങൾ കണ്ടെത്തുക, ഗണനീയമായ നഷ്ടം സംഭവിക്കുന്നതിന് മുമ്പ് ലഘൂകരണ തന്ത്രങ്ങൾ നടപ്പിലാക്കാൻ അനുവദിക്കുക.",
+                "yield_mapping": "വിളവ് മാപ്പിംഗ്",
+                "yield_map_desc": "ഫീൽഡ് പ്രകടന പാറ്റേണുകൾ മനസ്സിലാക്കാനും ഭാവി സീസണുകൾക്കായി വിവരങ്ങളിലൂടെയുള്ള തീരുമാനങ്ങൾ എടുക്കാനും വിളവ് വ്യതിയാന മാപ്പുകൾ സൃഷ്ടിക്കുക.",
+                
+                // NDVI Demo
+                "ndvi_action": "NDVI പ്രവർത്തനത്തിൽ",
+                "ndvi_desc_action": "ഒരു ഫീൽഡിലുടനീളം കൃഷി ആരോഗ്യം NDVI ഡേറ്റ എങ്ങനെ വിഷ്വലൈസ് ചെയ്യാമെന്ന് കാണുക",
+                "week1": "ആഴ്ച 1<br>മോശം ആരോഗ്യം",
+                "week2": "ആഴ്ച 2<br>സമ്മർദ്ദം",
+                "week3": "ആഴ്ച 3<br>മിതമായ",
+                "week4": "ആഴ്ച 4<br>നല്ലത്",
+                "week5": "ആഴ്ച 5<br>നല്ലത്",
+                "week6": "ആഴ്ച 6<br>വളരെ നല്ലത്",
+                "week7": "ആഴ്ച 7<br>മികച്ചത്",
+                "try_ndvi": "NDVI ഉപകരണം പരീക്ഷിക്കുക",
+                
+                // Resources
+                "resources_title": "ഡേറ്റാ വിഭവങ്ങളും ഉപകരണങ്ങളും",
+                "resources_desc": "ഈ പ്ലാറ്റ്ഫോമുകൾ വഴി നാസയുടെ കൃഷി ആരോഗ്യ നിരീക്ഷണ ഡേറ്റ ആക്‌സസ് ചെയ്യുക",
+                "resource1_title": "നാസ എർത്ത്ഡാറ്റ",
+                "resource1_desc": "സസ്യസൂചികകൾ ഉൾപ്പെടെ നാസയുടെ എർത്ത് സയൻസ് ഡേറ്റാ ശേഖരണങ്ങളിലേക്ക് സമഗ്രമായ ആക്‌സസ്",
+                "resource2_title": "കൃഷി ആരോഗ്യ ഡാഷ്ബോർഡ്",
+                "resource2_desc": "നിങ്ങളുടെ ഫീൽഡുകൾക്കായി സസ്യആരോഗ്യ ഡേറ്റ വിഷ്വലൈസ് ചെയ്യാനും വിശകലനം ചെയ്യാനും ഇന്ററാക്ടീവ് ഉപകരണങ്ങൾ",
+                "resource3_title": "പഠന വിഭവങ്ങൾ",
+                "resource3_desc": "കൃഷിയിൽ നാസ ഡേറ്റ ഉപയോഗിക്കുന്നതിനുള്ള ട്യൂട്ടോറിയലുകൾ, കേസ് പഠനങ്ങൾ, മികച്ച പ്രക്ടീസുകൾ",
+                "access_data": "ഡേറ്റ ആക്‌സസ് ചെയ്യുക",
+                "explore_tools": "ഉപകരണങ്ങൾ പര്യവേക്ഷണം ചെയ്യുക",
+                
+                // Footer
+                "footer_title": "നാസ ഫാം നാവിഗേറ്റർസ്",
+                "footer_desc": "കാർഷിക രീതികൾ മുന്നോട്ട് കൊണ്ടുപോകാനും ലോകമെമ്പാടുമുള്ള കർഷകരെ പിന്തുണയ്ക്കാനും നാസയുടെ ഭൂമി നിരീക്ഷണ ഡേറ്റ ഉപയോഗിക്കുന്നു.",
+                "footer_links": "ദ്രുത ലിങ്കുകൾ",
+                "footer_data": "ഡേറ്റാ സ്രോതസ്സുകൾ",
+                "footer_tools": "ഫാം ഉപകരണങ്ങൾ",
+                "footer_tutorials": "ട്യൂട്ടോറിയലുകൾ",
+                "footer_cases": "കേസ് പഠനങ്ങൾ",
+                "footer_contact": "ഞങ്ങളെ ബന്ധപ്പെടുക"
+            },
+            hi: {
+                // Navigation
+                "nav_home": "होम",
+                "nav_satellite": "सैटेलाइट इमेजरी",
+                "nav_crop": "फसल स्वास्थ्य",
+                "nav_climate": "जलवायु डेटा",
+                "nav_tools": "टूल्स",
+                "nav_cases": "केस स्टडीज",
+                
+                // Hero section
+                "hero_title": "फसल स्वास्थ्य मॉनिटरिंग",
+                "hero_desc": "नासा सैटेलाइट डेटा का उपयोग करके वनस्पति स्वास्थ्य की निगरानी करें, तनाव का शीघ्र पता लगाएं और फसल प्रबंधन प्रथाओं को अनुकूलित करें।",
+                "hero_btn1": "स्वास्थ्य संकेतकों का अन्वेषण करें",
+                "hero_btn2": "एप्लिकेशन देखें",
+                
+                // Upload section
+                "upload_title": "अपनी फसल के स्वास्थ्य का विश्लेषण करें",
+                "upload_desc": "नासा की NDVI तकनीक और सैटेलाइट डेटा तुलनाओं का उपयोग करके विस्तृत स्वास्थ्य विश्लेषण प्राप्त करने के लिए अपनी फसलों की एक तस्वीर अपलोड करें।",
+                "upload_subtitle": "फसल छवि अपलोड करें",
+                "upload_instruction": "अपनी छवि को यहां खींचें और छोड़ें या ब्राउज़ करने के लिए क्लिक करें",
+                "upload_btn": "छवि चुनें",
+                "upload_formats": "समर्थित प्रारूप: JPG, PNG, WebP (अधिकतम 10MB)",
+                "analyze_btn": "फसल स्वास्थ्य का विश्लेषण करें",
+                "change_btn": "छवि बदलें",
+                
+                // Analysis section
+                "analysis_title": "फसल स्वास्थ्य विश्लेषण",
+                "health_title": "समग्र स्वास्थ्य स्कोर",
+                "health_poor": "खराब",
+                "health_fair": "उचित",
+                "health_good": "अच्छा",
+                "health_excellent": "उत्कृष्ट",
+                "health_desc": "वनस्पति घनत्व और रंग विश्लेषण के आधार पर",
+                "ndvi_title": "NDVI अनुमान",
+                "ndvi_desc": "आपकी छवि से सामान्यीकृत अंतर वनस्पति सूचकांक अनुमान",
+                "ndvi_interpretation": "व्याख्या:",
+                "ndvi_healthy": "स्वस्थ वनस्पति",
+                "comparison_title": "नासा सैटेलाइट तुलना",
+                "comparison_desc": "क्षेत्रीय सैटेलाइट डेटा के साथ आपके खेत की तुलना",
+                "your_field": "आपका खेत",
+                "regional_avg": "क्षेत्रीय औसत",
+                
+                // Recommendations
+                "recommendations_title": "सिफारिशें",
+                "rec1": "आपकी फसलें अच्छी क्लोरोफिल सामग्री के साथ स्वस्थ वनस्पति दिखाती हैं",
+                "rec2": "यदि अगले 5-7 दिनों में बारिश की उम्मीद नहीं है तो सिंचाई पर विचार करें",
+                "rec3": "आने वाले हफ्तों में पोषक तत्वों की कमी के संकेतों पर नजर रखें",
+                "rec4": "क्षेत्रीय तुलना के लिए साप्ताहिक सैटेलाइट डेटा जांचें",
+                "new_analysis": "एक और छवि का विश्लेषण करें",
+                "save_report": "रिपोर्ट सहेजें",
+                
+                // How it works
+                "how_title": "फसल स्वास्थ्य मॉनिटरिंग कैसे काम करती है",
+                "step1_title": "1. छवि अपलोड",
+                "step1_desc": "दिन के समय ली गई अपनी फसलों की एक स्पष्ट तस्वीर अपलोड करें। छवि में फसल कैनोपी स्पष्ट रूप से दिखनी चाहिए।",
+                "step2_title": "2. एल्गोरिदम विश्लेषण",
+                "step2_desc": "नासा के सैटेलाइट-आधारित NDVI गणनाओं के समान वनस्पति सूचकांकों का अनुमान लगाने के लिए हमारे एल्गोरिदम छवि का विश्लेषण करते हैं।",
+                "step3_title": "3. नासा डेटा एकीकरण",
+                "step3_desc": "संदर्भ के लिए आपके परिणामों की तुलना नासा के लैंडसैट और MODIS मिशनों से क्षेत्रीय सैटेलाइट डेटा के साथ की जाती है।",
+                
+                // Indicators section
+                "indicators_title": "प्रमुख वनस्पति स्वास्थ्य संकेतक",
+                "indicators_desc": "नासा उपग्रह कई वनस्पति सूचकांक प्रदान करते हैं जो किसानों को फसल स्वास्थ्य की निगरानी करने, समस्या क्षेत्रों की पहचान करने और डेटा-आधारित निर्णय लेने में मदद करते हैं।",
+                "ndvi_full": "सामान्यीकृत अंतर वनस्पति सूचकांक",
+                "ndvi_desc_full": "NDVI नियर-इन्फ्रारेड (जिसे वनस्पति दृढ़ता से परावर्तित करती है) और लाल प्रकाश (जिसे वनस्पति अवशोषित करती है) के बीच के अंतर को मापता है। यह वनस्पति स्वास्थ्य निगरानी के लिए सबसे व्यापक रूप से उपयोग किया जाने वाला सूचकांक है।",
+                "healthy_veg": "स्वस्थ वनस्पति:",
+                "stressed_veg": "तनावग्रस्त वनस्पति:",
+                "bare_soil": "नंगी मिट्टी:",
+                "evi_full": "वर्धित वनस्पति सूचकांक",
+                "evi_desc_full": "EVI उच्च बायोमास क्षेत्रों में बेहतर संवेदनशीलता के साथ वनस्पति संकेत को अनुकूलित करके और कैनोपी पृष्ठभूमि संकेत के विघटन के माध्यम से बेहतर वनस्पति निगरानी के साथ NDVI में सुधार करता है।",
+                "better_areas": "बेहतर क्षेत्र:",
+                "high_biomass": "उच्च बायोमास",
+                "reduces_noise": "पृष्ठभूमि शोर कम करता है:",
+                "yes": "हां",
+                "atmospheric_res": "वायुमंडलीय प्रतिरोध:",
+                "improved": "सुधारा गया",
+                "lai_full": "पत्ती क्षेत्र सूचकांक",
+                "lai_desc_full": "LAI प्रति इकाई जमीन की सतह क्षेत्र में कुल एक-तरफा पत्ती क्षेत्र को मापता है। कृषि कैनोपी में प्रकाश संश्लेषण प्राथमिक उत्पादन और वाष्पोत्सर्जन की भविष्यवाणी करने के लिए यह एक महत्वपूर्ण पैरामीटर है।",
+                "typical_crops": "सामान्य फसलें:",
+                "dense_forests": "घने जंगल:",
+                "key_for": "मुख्य:",
+                "growth_monitoring": "विकास निगरानी",
+                "learn_more": "अधिक जानें",
+                
+                // Applications section
+                "applications_title": "फसल स्वास्थ्य अनुप्रयोग",
+                "applications_desc": "नासा का वनस्पति डेटा किसानों को अपने संचालन को अनुकूलित करने और उपज बढ़ाने में मदद करने वाले कई अनुप्रयोगों को सक्षम बनाता है।",
+                "tab_stress": "तनाव पहचान",
+                "tab_growth": "विकास निगरानी",
+                "tab_precision": "परिशुद्ध कृषि",
+                "tab_yield": "उपज पूर्वानुमान",
+                "water_stress": "जल तनाव",
+                "water_stress_desc": "दृश्यमान लक्षण दिखाई देने से पहले जल तनाव का अनुभव कर रहे क्षेत्रों की पहचान करें। प्रारंभिक पहचान लक्षित सिंचाई की अनुमति देती है, पानी और ऊर्जा की बचत करते हुए फसल स्वास्थ्य बनाए रखती है।",
+                "pest_infestation": "कीट संक्रमण",
+                "pest_desc": "पौधे के स्वास्थ्य में सूक्ष्म परिवर्तनों का पता लगाएं जो कीट समस्याओं का संकेत दे सकते हैं। प्रारंभिक पहचान प्रकोपों को नियंत्रित करने और न्यूनतम कीटनाशक उपयोग के साथ फसल क्षति को कम करने में मदद करती है।",
+                "nutrient_deficiency": "पोषक तत्वों की कमी",
+                "nutrient_desc": "पोषक तत्वों की कमी की पहचान करने के लिए वनस्पति की मजबूती की निगरानी करें। लक्षित उर्वरक अनुप्रयोग इनपुट लागत और पर्यावरणीय प्रभाव को कम करते हुए उपज क्षमता को अधिकतम करता है।",
+                "development_tracking": "विकास ट्रैकिंग",
+                "development_desc": "ऐतिहासिक औसत के साथ प्रगति की तुलना करते हुए बढ़ते मौसम में फसल विकास की निगरानी करें और उपज को प्रभावित करने से पहले संभावित मुद्दों की पहचान करें।",
+                "growth_stage": "विकास चरण विश्लेषण",
+                "growth_stage_desc": "सिंचाई शेड्यूलिंग, उर्वरक अनुप्रयोग और फसल की योजना जैसे इष्टतम प्रबंधन निर्णयों के लिए महत्वपूर्ण विकास चरणों का निर्धारण करें।",
+                "biomass": "बायोमास संचय",
+                "biomass_desc": "उपज क्षमता की भविष्यवाणी करने और अतिरिक्त इनपुट या प्रबंधन समायोजन की आवश्यकता वाले क्षेत्रों की पहचान करने के लिए मौसम भर बायोमास संचय को ट्रैक करें।",
+                "zonal_mgmt": "क्षेत्रीय प्रबंधन",
+                "zonal_desc": "इनपुट्स के परिवर्तनशील दर अनुप्रयोग के लिए वनस्पति की मजबूती, मिट्टी के गुणों और ऐतिहासिक प्रदर्शन के आधार पर प्रबंधन क्षेत्र बनाएं।",
+                "variable_rate": "परिवर्तनशील दर प्रौद्योगिकी",
+                "variable_desc": "उर्वरकों, कीटनाशकों और पानी को केवल आवश्यक स्थानों पर लगाएं, इनपुट लागत और पर्यावरणीय प्रभाव को कम करते हुए इष्टतम फसल स्वास्थ्य बनाए रखें।",
+                "treatment_efficacy": "उपचार प्रभावकारिता",
+                "treatment_desc": "प्रबंधन प्रथाओं की प्रभावशीलता की निगरानी करें और उपग्रह डेटा द्वारा कैप्चर किए गए वनस्पति प्रतिक्रिया के आधार पर वास्तविक समय में रणनीतियों को समायोजित करें।",
+                "yield_forecast": "उपज पूर्वानुमान",
+                "yield_desc": "बेहतर फसल योजना और विपणन निर्णयों के लिए सटीक उपज पूर्वानुमान मॉडल बनाने के लिए वनस्पति सूचकांकों को मौसम डेटा और ऐतिहासिक उपज के साथ जोड़ें।",
+                "risk_assessment": "जोखिम मूल्यांकन",
+                "risk_desc": "मौसम की शुरुआत में ही उपज में कमी के जोखिम वाले क्षेत्रों की पहचान करें, महत्वपूर्ण नुकसान होने से पहले शमन रणनीतियों को लागू करने की अनुमति दें।",
+                "yield_mapping": "उपज मानचित्रण",
+                "yield_map_desc": "खेत प्रदर्शन पैटर्न को समझने और भविष्य के मौसमों के लिए सूचित निर्णय लेने के लिए उपज परिवर्तनशीलता मानचित्र बनाएं।",
+                
+                // NDVI Demo
+                "ndvi_action": "NDVI कार्य में",
+                "ndvi_desc_action": "देखें कि कैसे NDVI डेटा एक खेत में फसल के स्वास्थ्य को दृश्यमान बना सकता है",
+                "week1": "सप्ताह 1<br>खराब स्वास्थ्य",
+                "week2": "सप्ताह 2<br>तनाव",
+                "week3": "सप्ताह 3<br>मध्यम",
+                "week4": "सप्ताह 4<br>उचित",
+                "week5": "सप्ताह 5<br>अच्छा",
+                "week6": "सप्ताह 6<br>बहुत अच्छा",
+                "week7": "सप्ताह 7<br>उत्कृष्ट",
+                "try_ndvi": "NDVI टूल आज़माएं",
+                
+                // Resources
+                "resources_title": "डेटा संसाधन और टूल्स",
+                "resources_desc": "इन प्लेटफार्मों के माध्यम से नासा के फसल स्वास्थ्य निगरानी डेटा तक पहुंचें",
+                "resource1_title": "नासा अर्थडेटा",
+                "resource1_desc": "वनस्पति सूचकांकों सहित नासा के अर्थ साइंस डेटा संग्रहों तक व्यापक पहुंच",
+                "resource2_title": "फसल स्वास्थ्य डैशबोर्ड",
+                "resource2_desc": "आपके खेतों के लिए वनस्पति स्वास्थ्य डेटा को विज़ुअलाइज़ और विश्लेषण करने के लिए इंटरैक्टिव टूल्स",
+                "resource3_title": "सीखने के संसाधन",
+                "resource3_desc": "कृषि में नासा डेटा का उपयोग करने के लिए ट्यूटोरियल, केस स्टडीज और सर्वोत्तम प्रथाएं",
+                "access_data": "डेटा एक्सेस करें",
+                "explore_tools": "टूल्स एक्सप्लोर करें",
+                
+                // Footer
+                "footer_title": "नासा फार्म नेविगेटर्स",
+                "footer_desc": "कृषि पद्धतियों को आगे बढ़ाने और दुनिया भर के किसानों का समर्थन करने के लिए नासा के अर्थ ऑब्जर्वेशन डेटा का उपयोग करना।",
+                "footer_links": "क्विक लिंक्स",
+                "footer_data": "डेटा स्रोत",
+                "footer_tools": "फार्म टूल्स",
+                "footer_tutorials": "ट्यूटोरियल",
+                "footer_cases": "केस स्टडीज",
+                "footer_contact": "हमसे संपर्क करें"
+            }
+        };
+
+        // Language management
+        let currentLang = 'en';
+
+        // Function to change language
+        function changeLanguage(lang) {
+            currentLang = lang;
+            
+            // Update all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update current language display
+            document.getElementById('currentLang').textContent = 
+                document.querySelector(`.language-dropdown a[data-lang="${lang}"]`).textContent;
+            
+            // Update active language in dropdown
+            document.querySelectorAll('.language-dropdown a').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('data-lang') === lang);
+            });
+            
+            // Close dropdown
+            document.getElementById('languageDropdown').classList.remove('show');
+            
+            // Save preference to localStorage
+            localStorage.setItem('preferredLang', lang);
+        }
+
+        // Initialize language on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for saved language preference
+            const savedLang = localStorage.getItem('preferredLang');
+            if (savedLang && translations[savedLang]) {
+                changeLanguage(savedLang);
+            }
+            
+            // Tab functionality for applications
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+            
+            // Simple animation for cards when they come into view
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all cards for animation
+            document.querySelectorAll('.indicator-card, .app-card, .resource-card, .analysis-card').forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+            
+            // Language dropdown functionality
+            document.getElementById('languageBtn').addEventListener('click', function() {
+                document.getElementById('languageDropdown').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.language-selector')) {
+                    document.getElementById('languageDropdown').classList.remove('show');
+                }
+            });
+            
+            // Language selection
+            document.querySelectorAll('.language-dropdown a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+            
+            // File upload functionality
+            const fileInput = document.getElementById('file-input');
+            const uploadArea = document.getElementById('upload-area');
+            const imagePreview = document.getElementById('image-preview');
+            const previewImg = document.getElementById('preview-img');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const changeImageBtn = document.getElementById('change-image');
+            const analysisSection = document.getElementById('analysis-section');
+            const newAnalysisBtn = document.getElementById('new-analysis');
+            const healthMarker = document.getElementById('health-marker');
+            const healthScore = document.getElementById('health-score');
+
+            // Event Listeners
+            fileInput.addEventListener('change', handleFileSelect);
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+            analyzeBtn.addEventListener('click', analyzeImage);
+            changeImageBtn.addEventListener('click', resetUpload);
+            newAnalysisBtn.addEventListener('click', resetUpload);
+
+            // File selection handler
+            function handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.type.match('image.*')) {
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            previewImg.src = e.target.result;
+                            imagePreview.style.display = 'block';
+                        }
+                        
+                        reader.readAsDataURL(file);
+                    } else {
+                        alert('Please select an image file (JPEG, PNG, etc.)');
+                    }
+                }
+            }
+
+            // Drag and drop handlers
+            function handleDragOver(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.add('dragover');
+            }
+
+            function handleDragLeave(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.remove('dragover');
+            }
+
+            function handleDrop(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length) {
+                    fileInput.files = files;
+                    handleFileSelect({ target: { files: files } });
+                }
+            }
+
+            // Analyze image function (simulated)
+            function analyzeImage() {
+                // Show loading state
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (translations[currentLang] && translations[currentLang]['analyzing'] ? translations[currentLang]['analyzing'] : 'Analyzing...');
+                analyzeBtn.disabled = true;
+                
+                // Simulate analysis delay
+                setTimeout(() => {
+                    // Show analysis section
+                    analysisSection.style.display = 'block';
+                    
+                    // Scroll to analysis
+                    analysisSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Simulate different health scores (for demo purposes)
+                    const scores = [65, 72, 78, 82, 75, 69];
+                    const randomScore = scores[Math.floor(Math.random() * scores.length)];
+                    
+                    // Update health indicator
+                    healthMarker.style.left = `${randomScore}%`;
+                    healthScore.textContent = `${randomScore}%`;
+                    
+                    // Update color based on score
+                    if (randomScore >= 80) {
+                        healthScore.className = 'comparison-value good';
+                    } else if (randomScore >= 60) {
+                        healthScore.className = 'comparison-value fair';
+                    } else {
+                        healthScore.className = 'comparison-value poor';
+                    }
+                    
+                    // Reset button
+                    analyzeBtn.innerHTML = translations[currentLang] && translations[currentLang]['analyze_btn'] ? translations[currentLang]['analyze_btn'] : 'Analyze Crop Health';
+                    analyzeBtn.disabled = false;
+                }, 2000);
+            }
+
+            // Reset upload interface
+            function resetUpload() {
+                fileInput.value = '';
+                imagePreview.style.display = 'none';
+                analysisSection.style.display = 'none';
+                uploadArea.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Community</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --nasa-blue: #0b3d91;
+            --nasa-red: #fc3d21;
+            --light-blue: #e8f4fd;
+            --dark-blue: #082b68;
+            --green: #2e7d32;
+            --light-green: #e8f5e9;
+            --orange: #ef6c00;
+            --light-orange: #fff3e0;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: var(--nasa-red);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f5f7fa;
+        }
+
+        .language-dropdown a.active {
+            background-color: var(--nasa-blue);
+            color: white;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(11, 61, 145, 0.8), rgba(11, 61, 145, 0.9)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--nasa-red);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #e0351a;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--nasa-blue);
+            font-size: 2rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .feature-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .feature-content {
+            padding: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--nasa-blue);
+        }
+
+        .community-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 4rem;
+        }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .community-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+
+        .community-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .community-icon {
+            font-size: 3rem;
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+
+        .community-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--nasa-blue);
+        }
+
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .testimonial-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1.5rem;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-right: 1rem;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .author-info h4 {
+            color: var(--nasa-blue);
+        }
+
+        .author-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .events {
+            background-color: var(--light-blue);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .event-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .event-date {
+            display: inline-block;
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .event-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--nasa-blue);
+        }
+
+        .resources {
+            margin-bottom: 4rem;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .resource-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .resource-icon {
+            font-size: 2.5rem;
+            color: var(--nasa-blue);
+            margin-bottom: 1rem;
+        }
+
+        .resource-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--nasa-blue);
+        }
+
+        .cta-section {
+            background: linear-gradient(rgba(11, 61, 145, 0.9), rgba(11, 61, 145, 0.8)), url('https://images.unsplash.com/photo-1586771107445-d3ca888129ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 3rem;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        footer {
+            background-color: var(--nasa-blue);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links a {
+            color: white;
+            margin: 0 1rem;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin: 0 0.5rem;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .social-icons a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav li {
+                margin: 0.25rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home" data-translate="nav_home">Home</a></li>
+                <li><a href="crop_data_explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="hero">
+        <div class="container">
+            <h1 data-translate="hero_title">Join Our Sustainable Farming Community</h1>
+            <p data-translate="hero_subtitle">Connect with farmers, share knowledge, and learn how NASA data can transform your agricultural practices for a sustainable future.</p>
+            <a href="#join" class="btn" data-translate="join_btn">Join Community</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-img" style="background-image: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80');"></div>
+                <div class="feature-content">
+                    <h3 class="feature-title" data-translate="feature1_title">Knowledge Sharing</h3>
+                    <p data-translate="feature1_desc">Exchange best practices, success stories, and challenges with farmers from around the world using our community platform.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-img" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80');"></div>
+                <div class="feature-content">
+                    <h3 class="feature-title" data-translate="feature2_title">NASA Data Integration</h3>
+                    <p data-translate="feature2_desc">Learn how to use satellite imagery, climate data, and soil moisture information to make informed farming decisions.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-img" style="background-image: url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80');"></div>
+                <div class="feature-content">
+                    <h3 class="feature-title" data-translate="feature3_title">Sustainable Practices</h3>
+                    <p data-translate="feature3_desc">Discover innovative conservation methods that preserve resources, maintain biodiversity, and ensure long-term viability.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="community-section">
+            <h2 class="section-title" data-translate="community_title">Community Features</h2>
+            <p class="section-subtitle" data-translate="community_subtitle">Our platform offers various ways to connect, learn, and grow together.</p>
+            
+            <div class="community-grid">
+                <div class="community-card" style="background-color: var(--light-blue);">
+                    <div class="community-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="community-title" data-translate="community1_title">Farmer Forums</h3>
+                    <p data-translate="community1_desc">Discuss challenges and solutions with fellow farmers in dedicated topic-based forums.</p>
+                </div>
+                <div class="community-card" style="background-color: var(--light-green);">
+                    <div class="community-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="community-title" data-translate="community2_title">Expert Webinars</h3>
+                    <p data-translate="community2_desc">Learn from agricultural scientists, NASA experts, and successful farmers in live sessions.</p>
+                </div>
+                <div class="community-card" style="background-color: var(--light-orange);">
+                    <div class="community-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="community-title" data-translate="community3_title">Local Groups</h3>
+                    <p data-translate="community3_desc">Connect with farmers in your region to share location-specific insights and practices.</p>
+                </div>
+                <div class="community-card" style="background-color: #f0f7ff;">
+                    <div class="community-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3 class="community-title" data-translate="community4_title">Success Stories</h3>
+                    <p data-translate="community4_desc">Read and share inspiring stories of farmers who have transformed their practices.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="testimonials">
+           <div class="testimonial-card">
+                <div class="testimonial-text" data-translate="testimonial1_text">
+                    "Using NASA's soil moisture data helped me reduce water usage by 30% while maintaining crop yields. This community showed me how to interpret the data for my specific crops."
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background-image: url('https://randomuser.me/api/portraits/men/32.jpg');"></div>
+                    <div class="author-info">
+                        <h4 data-translate="testimonial1_name">Rajesh Kumar</h4>
+                        <p data-translate="testimonial1_location">Wheat Farmer, Punjab</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-text" data-translate="testimonial1_text">
+                    "Using NASA's soil moisture data helped me reduce water usage by 30% while maintaining crop yields. This community showed me how to interpret the data for my specific crops."
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background-image: url('https://randomuser.me/api/portraits/men/32.jpg');"></div>
+                    <div class="author-info">
+                        <h4 data-translate="testimonial1_name">Rajesh Kumar</h4>
+                        <p data-translate="testimonial1_location">Wheat Farmer, Punjab</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-text" data-translate="testimonial2_text">
+                    "The NDVI maps from Landsat helped me identify nutrient-deficient areas in my field. Through the community forums, I learned how to address these issues sustainably."
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background-image: url('https://randomuser.me/api/portraits/women/44.jpg');"></div>
+                    <div class="author-info">
+                        <h4 data-translate="testimonial2_name">Priya Sharma</h4>
+                        <p data-translate="testimonial2_location">Organic Farmer, Karnataka</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-text" data-translate="testimonial3_text">
+                    "Connecting with other farmers facing similar climate challenges has been invaluable. Together, we're adapting our practices using NASA climate data."
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background-image: url('https://randomuser.me/api/portraits/men/68.jpg');"></div>
+                    <div class="author-info">
+                        <h4 data-translate="testimonial3_name">Anand Patel</h4>
+                        <p data-translate="testimonial3_location">Cotton Farmer, Gujarat</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="events">
+            <h2 class="section-title" data-translate="events_title">Upcoming Events</h2>
+            <p class="section-subtitle" data-translate="events_subtitle">Join our webinars, workshops, and community meetups.</p>
+            
+            <div class="event-list">
+                <div class="event-card">
+                    <div class="event-date" data-translate="event1_date">July 25, 2023</div>
+                    <h3 class="event-title" data-translate="event1_title">Interpreting Landsat Imagery for Crop Health</h3>
+                    <p data-translate="event1_desc">Learn how to use NASA's Landsat data to monitor crop development and identify issues early.</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-date" data-translate="event2_date">August 5, 2023</div>
+                    <h3 class="event-title" data-translate="event2_title">Water Management with SMAP Data</h3>
+                    <p data-translate="event2_desc">Discover how soil moisture data can optimize irrigation and conserve water resources.</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-date" data-translate="event3_date">August 15, 2023</div>
+                    <h3 class="event-title" data-translate="event3_title">Regional Farmer Meetup: North India</h3>
+                    <p data-translate="event3_desc">Connect with farmers from your region to share experiences and localized solutions.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="resources">
+            <h2 class="section-title" data-translate="resources_title">Learning Resources</h2>
+            <p class="section-subtitle" data-translate="resources_subtitle">Access tutorials, guides, and tools to enhance your farming practices.</p>
+            
+            <div class="resource-grid">
+                <div class="resource-card">
+                    <div class="resource-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="resource-title" data-translate="resource1_title">Tutorials</h3>
+                    <p data-translate="resource1_desc">Step-by-step guides on using NASA data for agriculture.</p>
+                </div>
+                <div class="resource-card">
+                    <div class="resource-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="resource-title" data-translate="resource2_title">Video Library</h3>
+                    <p data-translate="resource2_desc">Recorded webinars and instructional videos.</p>
+                </div>
+                <div class="resource-card">
+                    <div class="resource-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="resource-title" data-translate="resource3_title">Tools & Calculators</h3>
+                    <p data-translate="resource3_desc">Interactive tools to help with decision making.</p>
+                </div>
+                <div class="resource-card">
+                    <div class="resource-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <h3 class="resource-title" data-translate="resource4_title">Case Studies</h3>
+                    <p data-translate="resource4_desc">Real-world examples of successful implementations.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section" id="join">
+            <h2 data-translate="cta_title">Ready to Join Our Community?</h2>
+            <p data-translate="cta_subtitle">Become part of a growing network of farmers using technology and data for sustainable agriculture.</p>
+            <a href="#" class="btn" data-translate="cta_btn">Sign Up Now</a>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+            <div class="footer-links">
+                <a href="#" data-translate="footer_about">About Us</a>
+                <a href="#" data-translate="footer_contact">Contact</a>
+                <a href="#" data-translate="footer_privacy">Privacy Policy</a>
+                <a href="#" data-translate="footer_terms">Terms of Service</a>
+            </div>
+            <p data-translate="footer_text">NASA Farm Navigators - Empowering farmers with satellite data and analytics</p>
+            <p data-translate="copyright">© 2023 NASA Farm Navigators. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Language translation functionality
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                hero_title: "Join Our Sustainable Farming Community",
+                hero_subtitle: "Connect with farmers, share knowledge, and learn how NASA data can transform your agricultural practices for a sustainable future.",
+                join_btn: "Join Community",
+                feature1_title: "Knowledge Sharing",
+                feature1_desc: "Exchange best practices, success stories, and challenges with farmers from around the world using our community platform.",
+                feature2_title: "NASA Data Integration",
+                feature2_desc: "Learn how to use satellite imagery, climate data, and soil moisture information to make informed farming decisions.",
+                feature3_title: "Sustainable Practices",
+                feature3_desc: "Discover innovative conservation methods that preserve resources, maintain biodiversity, and ensure long-term viability.",
+                community_title: "Community Features",
+                community_subtitle: "Our platform offers various ways to connect, learn, and grow together.",
+                community1_title: "Farmer Forums",
+                community1_desc: "Discuss challenges and solutions with fellow farmers in dedicated topic-based forums.",
+                community2_title: "Expert Webinars",
+                community2_desc: "Learn from agricultural scientists, NASA experts, and successful farmers in live sessions.",
+                community3_title: "Local Groups",
+                community3_desc: "Connect with farmers in your region to share location-specific insights and practices.",
+                community4_title: "Success Stories",
+                community4_desc: "Read and share inspiring stories of farmers who have transformed their practices.",
+                testimonials_title: "What Farmers Say",
+                testimonials_subtitle: "Hear from community members who have benefited from NASA data and sustainable practices.",
+                testimonial1_text: "Using NASA's soil moisture data helped me reduce water usage by 30% while maintaining crop yields. This community showed me how to interpret the data for my specific crops.",
+                testimonial1_name: "Rajesh Kumar",
+                testimonial1_location: "Wheat Farmer, Punjab",
+                testimonial2_text: "The NDVI maps from Landsat helped me identify nutrient-deficient areas in my field. Through the community forums, I learned how to address these issues sustainably.",
+                testimonial2_name: "Priya Sharma",
+                testimonial2_location: "Organic Farmer, Karnataka",
+                testimonial3_text: "Connecting with other farmers facing similar climate challenges has been invaluable. Together, we're adapting our practices using NASA climate data.",
+                testimonial3_name: "Anand Patel",
+                testimonial3_location: "Cotton Farmer, Gujarat",
+                events_title: "Upcoming Events",
+                events_subtitle: "Join our webinars, workshops, and community meetups.",
+                event1_date: "July 25, 2023",
+                event1_title: "Interpreting Landsat Imagery for Crop Health",
+                event1_desc: "Learn how to use NASA's Landsat data to monitor crop development and identify issues early.",
+                event2_date: "August 5, 2023",
+                event2_title: "Water Management with SMAP Data",
+                event2_desc: "Discover how soil moisture data can optimize irrigation and conserve water resources.",
+                event3_date: "August 15, 2023",
+                event3_title: "Regional Farmer Meetup: North India",
+                event3_desc: "Connect with farmers from your region to share experiences and localized solutions.",
+                resources_title: "Learning Resources",
+                resources_subtitle: "Access tutorials, guides, and tools to enhance your farming practices.",
+                resource1_title: "Tutorials",
+                resource1_desc: "Step-by-step guides on using NASA data for agriculture.",
+                resource2_title: "Video Library",
+                resource2_desc: "Recorded webinars and instructional videos.",
+                resource3_title: "Tools & Calculators",
+                resource3_desc: "Interactive tools to help with decision making.",
+                resource4_title: "Case Studies",
+                resource4_desc: "Real-world examples of successful implementations.",
+                cta_title: "Ready to Join Our Community?",
+                cta_subtitle: "Become part of a growing network of farmers using technology and data for sustainable agriculture.",
+                cta_btn: "Sign Up Now",
+                footer_about: "About Us",
+                footer_contact: "Contact",
+                footer_privacy: "Privacy Policy",
+                footer_terms: "Terms of Service",
+                footer_text: "NASA Farm Navigators - Empowering farmers with satellite data and analytics",
+                copyright: "© 2023 NASA Farm Navigators. All rights reserved."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                hero_title: "మా సస్టైనబుల్ ఫార్మింగ్ కమ్యూనిటీలో చేరండి",
+                hero_subtitle: "రైతులతో కనెక్ట్ అవ్వండి, జ్ఞానాన్ని పంచుకోండి మరియు నాసా డేటా మీ వ్యవసాయ పద్ధతులను సస్టైనబుల్ ఫ్యూచర్ కోసం ఎలా మార్చగలదో నేర్చుకోండి.",
+                join_btn: "కమ్యూనిటీలో చేరండి",
+                feature1_title: "జ్ఞాన షేరింగ్",
+                feature1_desc: "మా కమ్యూనిటీ ప్లాట్ఫారమ్ని ఉపయోగించి ప్రపంచంలోని రైతులతో ఉత్తమ పద్ధతులు, విజయ కథనాలు మరియు సవాళ్లను మార్పిడి చేయండి.",
+                feature2_title: "నాసా డేటా ఇంటిగ్రేషన్",
+                feature2_desc: "సమాచారం ఉన్న వ్యవసాయ నిర్ణయాలు తీసుకోవడానికి ఉపగ్రహ ఇమేజరీ, వాతావరణ డేటా మరియు నేల తేమ సమాచారాన్ని ఎలా ఉపయోగించాలో నేర్చుకోండి.",
+                feature3_title: "సస్టైనబుల్ ప్రాక్టీసెస్",
+                feature3_desc: "వనరులను సంరక్షించే, జీవవైవిధ్యాన్ని నిర్వహించే మరియు దీర్ఘకాలిక వ్యవహార్యతను నిర్ధారించే నవీన సంరక్షణ పద్ధతులను కనుగొనండి.",
+                community_title: "కమ్యూనిటీ ఫీచర్లు",
+                community_subtitle: "మా ప్లాట్ఫారమ్ కనెక్ట్ అవ్వడానికి, నేర్చుకోవడానికి మరియు కలిసి వృద్ధి చెందడానికి వివిధ మార్గాలను అందిస్తుంది.",
+                community1_title: "ఫార్మర్ ఫోరమ్స్",
+                community1_desc: "డెడికేటెడ్ టాపిక్-బేస్డ్ ఫోరమ్లలో సహ రైతులతో సవాళ్లు మరియు పరిష్కారాలను చర్చించండి.",
+                community2_title: "ఎక్స్పర్ట్ వెబినార్లు",
+                community2_desc: "వ్యవసాయ శాస్త్రవేత్తలు, నాసా నిపుణులు మరియు విజయవంతమైన రైతుల నుండి లైవ్ సెషన్లలో నేర్చుకోండి.",
+                community3_title: "లోకల్ గ్రూప్స్",
+                community3_desc: "లొకేషన్-స్పెసిఫిక్ ఇన్సైట్స్ మరియు ప్రాక్టీసెస్ను షేర్ చేయడానికి మీ ప్రాంతంలోని రైతులతో కనెక్ట్ అవ్వండి.",
+                community4_title: "సక్సెస్ స్టోరీస్",
+                community4_desc: "తమ పద్ధతులను మార్చిన రైతుల ప్రేరణీయమైన కథలను చదవండి మరియు షేర్ చేయండి.",
+                testimonials_title: "రైతులు ఏమి చెబుతున్నారు",
+                testimonials_subtitle: "నాసా డేటా మరియు సస్టైనబుల్ ప్రాక్టీసెస్ నుండి ప్రయోజనం పొందిన కమ్యూనిటీ సభ్యుల నుండి వినండి.",
+                testimonial1_text: "నాసా యొక్క నేల తేమ డేటాను ఉపయోగించడం వలన పంట దిగుబడిని నిర్వహించేటప్పుడు నీటి వినియోగాన్ని 30% తగ్గించడంలో నాకు సహాయపడింది. ఈ కమ్యూనిటీ నా నిర్దిష్ట పంటల కోసం డేటాను ఎలా అర్థం చేసుకోవాలో నాకు చూపించింది.",
+                testimonial1_name: "రాజేష్ కుమార్",
+                testimonial1_location: "గోధుమ రైతు, పంజాబ్",
+                testimonial2_text: "ల్యాండ్సాట్ నుండి NDVI మ్యాప్లు నా ఫీల్డ్లో పోషకాహార లోపం ఉన్న ప్రాంతాలను గుర్తించడంలో నాకు సహాయపడ్డాయి. కమ్యూనిటీ ఫోరమ్ల ద్వారా, ఈ సమస్యలను సస్టైనబుల్గా ఎలా పరిష్కరించాలో నేర్చుకున్నాను.",
+                testimonial2_name: "ప్రియ శర్మ",
+                testimonial2_location: "ఆర్గానిక్ ఫార్మర్, కర్ణాటక",
+                testimonial3_text: "ఇలాంటి వాతావరణ సవాళ్లను ఎదుర్కొంటున్న ఇతర రైతులతో కనెక్ట్ అవ్వడం అమూల్యమైనది. కలిసి, మేము నాసా వాతావరణ డేటాను ఉపయోగించి మా పద్ధతులను అనుకూలం చేసుకుంటున్నాము.",
+                testimonial3_name: "ఆనంద్ పటేల్",
+                testimonial3_location: "పత్తి రైతు, గుజరాత్",
+                events_title: "రాబోయే ఈవెంట్లు",
+                events_subtitle: "మా వెబినార్లు, వర్క్షాప్లు మరియు కమ్యూనిటీ మీటప్లలో చేరండి.",
+                event1_date: "జూలై 25, 2023",
+                event1_title: "పంట ఆరోగ్యం కోసం ల్యాండ్సాట్ ఇమేజరీని అర్థం చేసుకోవడం",
+                event1_desc: "పంట అభివృద్ధిని పర్యవేక్షించడానికి మరియు సమస్యలను ప్రారంభంలో గుర్తించడానికి నాసా యొక్క ల్యాండ్సాట్ డేటాను ఎలా ఉపయోగించాలో నేర్చుకోండి.",
+                event2_date: "ఆగస్టు 5, 2023",
+                event2_title: "SMAP డేటాతో నీటి నిర్వహణ",
+                event2_desc: "నేల తేమ డేటా నీటిపారుదలను ఎలా ఆప్టిమైజ్ చేయగలదో మరియు నీటి వనరులను ఎలా సంరక్షించగలదో కనుగొనండి.",
+                event3_date: "ఆగస్టు 15, 2023",
+                event3_title: "రీజినల్ ఫార్మర్ మీటప్: ఉత్తర భారతదేశం",
+                event3_desc: "అనుభవాలను మరియు స్థానిక పరిష్కారాలను షేర్ చేయడానికి మీ ప్రాంతం నుండి రైతులతో కనెక్ట్ అవ్వండి.",
+                resources_title: "లెర్నింగ్ రిసోర్సెస్",
+                resources_subtitle: "మీ వ్యవసాయ పద్ధతులను మెరుగుపరచడానికి ట్యుటోరియల్స్, గైడ్లు మరియు టూల్స్ను యాక్సెస్ చేయండి.",
+                resource1_title: "ట్యుటోరియల్స్",
+                resource1_desc: "వ్యవసాయం కోసం నాసా డేటాను ఉపయోగించడంపై దశలవారీ గైడ్లు.",
+                resource2_title: "వీడియో లైబ్రరీ",
+                resource2_desc: "రికార్డ్ చేయబడిన వెబినార్లు మరియు బోధనా వీడియోలు.",
+                resource3_title: "టూల్స్ & కాలిక్యులేటర్స్",
+                resource3_desc: "నిర్ణయం తీసుకోవడంలో సహాయపడే ఇంటరాక్టివ్ టూల్స్.",
+                resource4_title: "కేస్ స్టడీస్",
+                resource4_desc: "విజయవంతమైన అమలు యొక్క వాస్తవ-ప్రపంచ ఉదాహరణలు.",
+                cta_title: "మా కమ్యూనిటీలో చేరడానికి సిద్ధంగా ఉన్నారా?",
+                cta_subtitle: "సస్టైనబుల్ వ్యవసాయం కోసం టెక్నాలజీ మరియు డేటాను ఉపయోగించే రైతుల పెరుగుతున్న నెట్వర్క్లో భాగం అవ్వండి.",
+                cta_btn: "ఇప్పుడే సైన్ అప్ చేయండి",
+                footer_about: "మా గురించి",
+                footer_contact: "సంప్రదించండి",
+                footer_privacy: "గోప్యతా విధానం",
+                footer_terms: "సేవా నిబంధనలు",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ - ఉపగ్రహ డేటా మరియు విశ్లేషణలతో రైతులను సశక్తీకరించడం",
+                copyright: "© 2023 నాసా ఫార్మ్ నావిగేటర్స్. అన్ని హక్కులు ప్రత్యేకించబడినవి."
+            }
+            // Additional languages would be added here following the same pattern
+        };
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageBtn = document.getElementById('languageBtn');
+            const currentLang = document.getElementById('currentLang');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageLinks = languageDropdown.querySelectorAll('a');
+            
+            // Set initial language
+            let currentLanguage = 'en';
+            
+            // Function to change language
+            function changeLanguage(lang) {
+                currentLanguage = lang;
+                currentLang.textContent = getLanguageName(lang);
+                
+                // Update active class in dropdown
+                languageLinks.forEach(link => {
+                    if (link.getAttribute('data-lang') === lang) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Update all translatable elements
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        element.textContent = translations[lang][key];
+                    }
+                });
+            }
+            
+            // Get language name for display
+            function getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    te: 'తెలుగు',
+                    ta: 'தமிழ்',
+                    kn: 'ಕನ್ನಡ',
+                    ml: 'മലയാളം',
+                    hi: 'हिन्दी'
+                };
+                return names[lang] || 'English';
+            }
+            
+            // Add click events to language links
+            languageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

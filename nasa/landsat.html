@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Landsat Imagery Analysis</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        header {
+            background-color: #0b3d91;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #fc3d21;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 180px;
+        }
+
+        .language-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .language-dropdown a:hover {
+            background-color: #f5f7fa;
+        }
+
+        .language-dropdown a.active {
+            background-color: #0b3d91;
+            color: white;
+        }
+
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #555;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .map-container, .imagery-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .section-title {
+            padding: 1rem 1.5rem;
+            background-color: #0b3d91;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+
+        .location-info {
+            padding: 1rem 1.5rem;
+            background-color: #e8f4fd;
+            border-bottom: 1px solid #c5e1f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .coordinates {
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input, button {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #0b3d91;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #082b68;
+        }
+
+        .imagery-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .landsat-image {
+            width: 100%;
+            height: 300px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-placeholder {
+            text-align: center;
+            color: #666;
+        }
+
+        .image-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .image-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .image-control-btn {
+            flex: 1;
+            padding: 0.75rem;
+            background-color: #f5f7fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .image-control-btn:hover {
+            background-color: #e3f2fd;
+            border-color: #0b3d91;
+        }
+
+        .image-control-btn.active {
+            background-color: #0b3d91;
+            color: white;
+            border-color: #0b3d91;
+        }
+
+        .analysis-results {
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .analysis-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+        }
+
+        .indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .indicator-label {
+            font-weight: 500;
+        }
+
+        .indicator-value {
+            font-weight: 600;
+            color: #0b3d91;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #0b3d91;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .health-status {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .healthy {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .moderate {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .poor {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .landsat-info {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .landsat-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #0b3d91;
+            display: flex;
+            align-items: center;
+        }
+
+        .landsat-title i {
+            margin-right: 0.5rem;
+        }
+
+        .landsat-description {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .landsat-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background-color: #f5f7fa;
+            padding: 1.5rem;
+            border-radius: 4px;
+            border-left: 4px solid #0b3d91;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #0b3d91;
+        }
+
+        footer {
+            background-color: #0b3d91;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spectral-bands {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .band-option {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .band-option:hover {
+            border-color: #0b3d91;
+            background-color: #f0f7ff;
+        }
+
+        .band-option.selected {
+            border-color: #0b3d91;
+            background-color: #e3f2fd;
+        }
+
+        .band-name {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .band-description {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .image-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .comparison-image {
+            height: 150px;
+            background-color: #f5f7fa;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .comparison-label {
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                <li><a href="crop_data_explore.html" data-translate="nav_data">Data Explorer</a></li>
+                <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                <li><a href="#community" data-translate="nav_community">Community</a></li>
+            </ul>
+        </nav>
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title" data-translate="page_title">Landsat Imagery Analysis</h1>
+        <p class="page-subtitle" data-translate="page_subtitle">Monitor crop development using NASA's Landsat multi-spectral imagery with 30m resolution.</p>
+        
+        <div class="dashboard">
+            <div class="map-container">
+                <div class="section-title" data-translate="map_title">Select Location</div>
+                <div class="location-info">
+                    <div>
+                        <span data-translate="current_location">Current Location:</span>
+                        <span class="coordinates" id="coordinates">Acquiring location...</span>
+                    </div>
+                    <button id="useCurrentLocation" data-translate="use_current_location">Use Current Location</button>
+                </div>
+                <div id="map"></div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="dateRange" data-translate="date_label">Date Range:</label>
+                        <input type="date" id="dateRange" value="2023-07-15">
+                    </div>
+                    <div class="control-group">
+                        <label>&nbsp;</label>
+                        <button id="analyzeBtn" data-translate="analyze_btn">
+                            <span class="loading" id="analyzeLoading" style="display: none;"></span>
+                            <span id="analyzeText">Analyze Landsat Imagery</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="spectral-bands">
+                    <div class="band-option" data-band="natural">
+                        <div class="band-name" data-translate="band_natural">Natural Color</div>
+                        <div class="band-description" data-translate="band_natural_desc">True color representation</div>
+                    </div>
+                    <div class="band-option" data-band="false">
+                        <div class="band-name" data-translate="band_false">False Color</div>
+                        <div class="band-description" data-translate="band_false_desc">Vegetation in red</div>
+                    </div>
+                    <div class="band-option" data-band="ndvi">
+                        <div class="band-name" data-translate="band_ndvi">NDVI</div>
+                        <div class="band-description" data-translate="band_ndvi_desc">Vegetation health index</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="imagery-container">
+                <div class="section-title" data-translate="imagery_title">Landsat Imagery & Analysis</div>
+                <div class="imagery-content">
+                    <div class="landsat-image" id="landsatImage">
+                        <div class="image-placeholder">
+                            <i class="fas fa-satellite"></i>
+                            <div data-translate="image_placeholder">Select a location to view Landsat imagery</div>
+                        </div>
+                    </div>
+                    
+                    <div class="image-controls">
+                        <div class="image-control-btn active" data-view="current" data-translate="view_current">Current View</div>
+                        <div class="image-control-btn" data-view="previous" data-translate="view_previous">Previous Month</div>
+                        <div class="image-control-btn" data-view="composite" data-translate="view_composite">Change Detection</div>
+                    </div>
+                    
+                    <div class="analysis-results">
+                        <div class="analysis-title" data-translate="analysis_title">Crop Health Analysis</div>
+                        
+                        <div class="indicator">
+                            <span class="indicator-label" data-translate="ndvi_value">NDVI Value:</span>
+                            <span class="indicator-value" id="ndviValue">--</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="ndviProgress" style="width: 0%"></div>
+                        </div>
+                        
+                        <div class="indicator">
+                            <span class="indicator-label" data-translate="vegetation_cover">Vegetation Cover:</span>
+                            <span class="indicator-value" id="vegetationValue">--%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="vegetationProgress" style="width: 0%"></div>
+                        </div>
+                        
+                        <div class="indicator">
+                            <span class="indicator-label" data-translate="crop_health">Crop Health:</span>
+                            <span class="indicator-value" id="healthValue">--</span>
+                        </div>
+                        
+                        <div class="health-status" id="healthStatus">
+                            <span data-translate="health_unknown">No data available</span>
+                        </div>
+                        
+                        <div class="image-comparison" id="imageComparison" style="display: none;">
+                            <div>
+                                <div class="comparison-image" id="currentComparison">
+                                    <span data-translate="current_image">Current</span>
+                                </div>
+                                <div class="comparison-label" data-translate="current_date">Current</div>
+                            </div>
+                            <div>
+                                <div class="comparison-image" id="previousComparison">
+                                    <span data-translate="previous_image">Previous</span>
+                                </div>
+                                <div class="comparison-label" data-translate="previous_date">Previous Month</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="landsat-info">
+            <h2 class="landsat-title">
+                <i class="fas fa-satellite"></i>
+                <span data-translate="landsat_mission">NASA Landsat Program</span>
+            </h2>
+            <p class="landsat-description" data-translate="landsat_description">
+                The Landsat program is the longest-running enterprise for acquisition of satellite imagery of Earth. It provides multi-spectral imagery with 30-meter resolution, making it ideal for monitoring crop development, land use changes, and environmental monitoring.
+            </p>
+            
+            <div class="landsat-features">
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature1_title">Multi-Spectral Imaging</h3>
+                    <p data-translate="feature1_desc">Landsat captures data across multiple spectral bands, allowing for detailed analysis of vegetation health, water content, and soil conditions.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature2_title">30m Resolution</h3>
+                    <p data-translate="feature2_desc">With 30-meter spatial resolution, Landsat provides detailed imagery suitable for field-level agricultural monitoring and analysis.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature3_title">Regular Updates</h3>
+                    <p data-translate="feature3_desc">Landsat satellites revisit each location every 16 days, providing consistent monitoring of crop development throughout the growing season.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title" data-translate="feature4_title">Historical Archive</h3>
+                    <p data-translate="feature4_desc">With data dating back to 1972, Landsat provides an extensive historical archive for long-term trend analysis and change detection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p data-translate="footer_text">NASA Farm Navigators - Empowering farmers with satellite data and analytics</p>
+            <p data-translate="copyright">© 2023 NASA Farm Navigators. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Sample Landsat data (in a real application, this would come from NASA's API)
+        const landsatData = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [78.9629, 20.5937]
+                    },
+                    "properties": {
+                        "ndvi": 0.72,
+                        "vegetation_cover": 85,
+                        "crop_health": "Healthy",
+                        "date": "2023-07-15",
+                        "image_url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='%234caf50'/><rect x='50' y='50' width='300' height='200' fill='%232e7d32'/><circle cx='200' cy='150' r='50' fill='%231b5e20'/></svg>"
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [77.2090, 28.6139]
+                    },
+                    "properties": {
+                        "ndvi": 0.58,
+                        "vegetation_cover": 65,
+                        "crop_health": "Moderate",
+                        "date": "2023-07-15",
+                        "image_url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23ff9800'/><rect x='50' y='50' width='300' height='200' fill='%23ef6c00'/><circle cx='200' cy='150' r='50' fill='%23e65100'/></svg>"
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [72.8777, 19.0760]
+                    },
+                    "properties": {
+                        "ndvi": 0.35,
+                        "vegetation_cover": 40,
+                        "crop_health": "Poor",
+                        "date": "2023-07-15",
+                        "image_url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23f44336'/><rect x='50' y='50' width='300' height='200' fill='%23c62828'/><circle cx='200' cy='150' r='50' fill='%23b71c1c'/></svg>"
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Point",
+                        "coordinates": [80.2707, 13.0827]
+                    },
+                    "properties": {
+                        "ndvi": 0.82,
+                        "vegetation_cover": 92,
+                        "crop_health": "Very Healthy",
+                        "date": "2023-07-15",
+                        "image_url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23007e33'/><rect x='50' y='50' width='300' height='200' fill='%23005e24'/><circle cx='200' cy='150' r='50' fill='%23004d1c'/></svg>"
+                    }
+                }
+            ]
+        };
+
+        // Spectral band data
+        const spectralBands = {
+            "natural": {
+                "name": "Natural Color",
+                "description": "True color representation using visible light bands",
+                "color": "rgb(76, 175, 80)"
+            },
+            "false": {
+                "name": "False Color",
+                "description": "Near-infrared displayed as red to highlight vegetation",
+                "color": "rgb(255, 152, 0)"
+            },
+            "ndvi": {
+                "name": "NDVI",
+                "description": "Normalized Difference Vegetation Index for health assessment",
+                "color": "rgb(33, 150, 243)"
+            }
+        };
+
+        // Initialize the map
+        const map = L.map('map').setView([20.5937, 78.9629], 5); // Center on India
+        
+        // Add a tile layer (using OpenStreetMap as base)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Add a marker for the selected location
+        let marker = L.marker([20.5937, 78.9629]).addTo(map);
+        
+        // Update marker position on map click
+        map.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+        });
+        
+        // Function to update coordinates display
+        function updateCoordinates(lat, lng) {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            
+            // Store coordinates for analysis
+            window.currentLocation = { lat, lng };
+        }
+        
+        // Get current location
+        function getCurrentLocation() {
+            const coordinatesElement = document.getElementById('coordinates');
+            coordinatesElement.innerHTML = '<span class="loading"></span>Locating...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Update map and marker
+                        map.setView([lat, lng], 12);
+                        marker.setLatLng([lat, lng]);
+                        
+                        // Update coordinates display
+                        updateCoordinates(lat, lng);
+                    },
+                    function(error) {
+                        console.error('Error getting location:', error);
+                        coordinatesElement.textContent = 'Unable to get location';
+                    }
+                );
+            } else {
+                coordinatesElement.textContent = 'Geolocation not supported';
+            }
+        }
+        
+        // Generate Landsat imagery visualization
+        function generateLandsatImagery(landsatPoint, band) {
+            const landsatImage = document.getElementById('landsatImage');
+            
+            // Clear previous content
+            landsatImage.innerHTML = '';
+            
+            // Create image element
+            const img = document.createElement('img');
+            img.src = landsatPoint.properties.image_url;
+            img.alt = 'Landsat Imagery';
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            
+            // Apply band-specific styling
+            if (band === 'false') {
+                img.style.filter = 'sepia(1) hue-rotate(90deg) saturate(2)';
+            } else if (band === 'ndvi') {
+                img.style.filter = 'hue-rotate(180deg) saturate(2)';
+            }
+            
+            landsatImage.appendChild(img);
+        }
+        
+        // Update analysis results
+        function updateAnalysisResults(landsatPoint) {
+            const ndviValue = landsatPoint.properties.ndvi;
+            const vegetationCover = landsatPoint.properties.vegetation_cover;
+            const cropHealth = landsatPoint.properties.crop_health;
+            
+            // Update NDVI value and progress
+            document.getElementById('ndviValue').textContent = ndviValue.toFixed(2);
+            document.getElementById('ndviProgress').style.width = `${ndviValue * 100}%`;
+            
+            // Update vegetation cover and progress
+            document.getElementById('vegetationValue').textContent = `${vegetationCover}%`;
+            document.getElementById('vegetationProgress').style.width = `${vegetationCover}%`;
+            
+            // Update crop health
+            document.getElementById('healthValue').textContent = cropHealth;
+            
+            // Update health status
+            const healthStatus = document.getElementById('healthStatus');
+            healthStatus.textContent = cropHealth;
+            
+            if (cropHealth === 'Healthy' || cropHealth === 'Very Healthy') {
+                healthStatus.className = 'health-status healthy';
+            } else if (cropHealth === 'Moderate') {
+                healthStatus.className = 'health-status moderate';
+            } else {
+                healthStatus.className = 'health-status poor';
+            }
+        }
+        
+        // Show image comparison
+        function showImageComparison() {
+            const imageComparison = document.getElementById('imageComparison');
+            imageComparison.style.display = 'grid';
+            
+            // In a real application, you would load actual comparison images
+            // For this demo, we'll use colored placeholders
+            const currentComparison = document.getElementById('currentComparison');
+            const previousComparison = document.getElementById('previousComparison');
+            
+            currentComparison.style.backgroundColor = '#4caf50';
+            previousComparison.style.backgroundColor = '#ff9800';
+        }
+        
+        // Analyze Landsat data based on location
+        function analyzeLandsatData() {
+            if (!window.currentLocation) {
+                alert('Please select a location first');
+                return;
+            }
+            
+            // Show loading indicator
+            const analyzeLoading = document.getElementById('analyzeLoading');
+            const analyzeText = document.getElementById('analyzeText');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            analyzeLoading.style.display = 'inline-block';
+            analyzeText.textContent = 'Analyzing...';
+            analyzeBtn.disabled = true;
+            
+            // Simulate API call delay
+            setTimeout(function() {
+                // Find the closest Landsat data point
+                let closestPoint = null;
+                let minDistance = Infinity;
+                
+                landsatData.features.forEach(feature => {
+                    const pointLng = feature.geometry.coordinates[0];
+                    const pointLat = feature.geometry.coordinates[1];
+                    
+                    const distance = Math.sqrt(
+                        Math.pow(pointLat - window.currentLocation.lat, 2) + 
+                        Math.pow(pointLng - window.currentLocation.lng, 2)
+                    );
+                    
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestPoint = feature;
+                    }
+                });
+                
+                if (closestPoint) {
+                    // Get selected band
+                    const selectedBand = document.querySelector('.band-option.selected').getAttribute('data-band');
+                    
+                    // Generate imagery
+                    generateLandsatImagery(closestPoint, selectedBand);
+                    
+                    // Update analysis results
+                    updateAnalysisResults(closestPoint);
+                    
+                    // If in composite view, show comparison
+                    const currentView = document.querySelector('.image-control-btn.active').getAttribute('data-view');
+                    if (currentView === 'composite') {
+                        showImageComparison();
+                    } else {
+                        document.getElementById('imageComparison').style.display = 'none';
+                    }
+                }
+                
+                // Hide loading indicator
+                analyzeLoading.style.display = 'none';
+                analyzeText.textContent = 'Analyze Landsat Imagery';
+                analyzeBtn.disabled = false;
+            }, 2000);
+        }
+        
+        // Handle band selection
+        document.querySelectorAll('.band-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                document.querySelectorAll('.band-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // If we have a location selected, update the imagery
+                if (window.currentLocation) {
+                    analyzeLandsatData();
+                }
+            });
+        });
+        
+        // Handle view controls
+        document.querySelectorAll('.image-control-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.image-control-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // If we have a location selected, update the display
+                if (window.currentLocation) {
+                    analyzeLandsatData();
+                }
+            });
+        });
+        
+        // Language translation functionality
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_data: "Data Explorer",
+                nav_tools: "Tools",
+                nav_crop: "Crop Health",
+                nav_learn: "Learn",
+                nav_community: "Community",
+                page_title: "Landsat Imagery Analysis",
+                page_subtitle: "Monitor crop development using NASA's Landsat multi-spectral imagery with 30m resolution.",
+                map_title: "Select Location",
+                current_location: "Current Location:",
+                use_current_location: "Use Current Location",
+                date_label: "Date Range:",
+                analyze_btn: "Analyze Landsat Imagery",
+                band_natural: "Natural Color",
+                band_natural_desc: "True color representation",
+                band_false: "False Color",
+                band_false_desc: "Vegetation in red",
+                band_ndvi: "NDVI",
+                band_ndvi_desc: "Vegetation health index",
+                imagery_title: "Landsat Imagery & Analysis",
+                image_placeholder: "Select a location to view Landsat imagery",
+                view_current: "Current View",
+                view_previous: "Previous Month",
+                view_composite: "Change Detection",
+                analysis_title: "Crop Health Analysis",
+                ndvi_value: "NDVI Value:",
+                vegetation_cover: "Vegetation Cover:",
+                crop_health: "Crop Health:",
+                health_unknown: "No data available",
+                current_image: "Current",
+                previous_image: "Previous",
+                current_date: "Current",
+                previous_date: "Previous Month",
+                landsat_mission: "NASA Landsat Program",
+                landsat_description: "The Landsat program is the longest-running enterprise for acquisition of satellite imagery of Earth. It provides multi-spectral imagery with 30-meter resolution, making it ideal for monitoring crop development, land use changes, and environmental monitoring.",
+                feature1_title: "Multi-Spectral Imaging",
+                feature1_desc: "Landsat captures data across multiple spectral bands, allowing for detailed analysis of vegetation health, water content, and soil conditions.",
+                feature2_title: "30m Resolution",
+                feature2_desc: "With 30-meter spatial resolution, Landsat provides detailed imagery suitable for field-level agricultural monitoring and analysis.",
+                feature3_title: "Regular Updates",
+                feature3_desc: "Landsat satellites revisit each location every 16 days, providing consistent monitoring of crop development throughout the growing season.",
+                feature4_title: "Historical Archive",
+                feature4_desc: "With data dating back to 1972, Landsat provides an extensive historical archive for long-term trend analysis and change detection.",
+                footer_text: "NASA Farm Navigators - Empowering farmers with satellite data and analytics",
+                copyright: "© 2023 NASA Farm Navigators. All rights reserved."
+            },
+            te: {
+                nav_home: "హోమ్",
+                nav_data: "డేటా ఎక్స్ప్లోరర్",
+                nav_tools: "టూల్స్",
+                nav_crop: "పంట ఆరోగ్యం",
+                nav_learn: "నేర్చుకోండి",
+                nav_community: "కమ్యూనిటీ",
+                page_title: "ల్యాండ్సాట్ ఇమేజరీ విశ్లేషణ",
+                page_subtitle: "నాసా యొక్క ల్యాండ్సాట్ మల్టీ-స్పెక్ట్రల్ ఇమేజరీని 30m రిజల్యూషన్తో ఉపయోగించి పంట అభివృద్ధిని పర్యవేక్షించండి.",
+                map_title: "స్థానాన్ని ఎంచుకోండి",
+                current_location: "ప్రస్తుత స్థానం:",
+                use_current_location: "ప్రస్తుత స్థానాన్ని ఉపయోగించండి",
+                date_label: "తేదీ పరిధి:",
+                analyze_btn: "ల్యాండ్సాట్ ఇమేజరీని విశ్లేషించండి",
+                band_natural: "నేచురల్ కలర్",
+                band_natural_desc: "నిజమైన రంగు ప్రాతినిధ్యం",
+                band_false: "ఫాల్స్ కలర్",
+                band_false_desc: "ఎరుపు రంగులో వెజిటేషన్",
+                band_ndvi: "NDVI",
+                band_ndvi_desc: "వెజిటేషన్ హెల్త్ ఇండెక్స్",
+                imagery_title: "ల్యాండ్సాట్ ఇమేజరీ & విశ్లేషణ",
+                image_placeholder: "ల్యాండ్సాట్ ఇమేజరీని వీక్షించడానికి స్థానాన్ని ఎంచుకోండి",
+                view_current: "ప్రస్తుత వ్యూ",
+                view_previous: "గత నెల",
+                view_composite: "మార్పు డిటెక్షన్",
+                analysis_title: "పంట ఆరోగ్య విశ్లేషణ",
+                ndvi_value: "NDVI విలువ:",
+                vegetation_cover: "వెజిటేషన్ కవర్:",
+                crop_health: "పంట ఆరోగ్యం:",
+                health_unknown: "డేటా అందుబాటులో లేదు",
+                current_image: "ప్రస్తుత",
+                previous_image: "గత",
+                current_date: "ప్రస్తుత",
+                previous_date: "గత నెల",
+                landsat_mission: "నాసా ల్యాండ్సాట్ ప్రోగ్రామ్",
+                landsat_description: "ల్యాండ్సాట్ ప్రోగ్రామ్ భూమి యొక్క ఉపగ్రహ ఇమేజరీని సేకరించడానికి అతి పొడవైన ప్రోగ్రామ్. ఇది 30-మీటర్ రిజల్యూషన్తో మల్టీ-స్పెక్ట్రల్ ఇమేజరీని అందిస్తుంది, ఇది పంట అభివృద్ధి, భూమి ఉపయోగ మార్పులు మరియు పర్యావరణ పర్యవేక్షణకు సరైనది.",
+                feature1_title: "మల్టీ-స్పెక్ట్రల్ ఇమేజింగ్",
+                feature1_desc: "ల్యాండ్సాట్ బహుళ స్పెక్ట్రల్ బ్యాండ్లలో డేటాను క్యాప్చర్ చేస్తుంది, ఇది వెజిటేషన్ ఆరోగ్యం, నీటి కంటెంట్ మరియు నేల పరిస్థితుల వివరణాత్మక విశ్లేషణను అనుమతిస్తుంది.",
+                feature2_title: "30m రిజల్యూషన్",
+                feature2_desc: "30-మీటర్ స్పేషియల్ రిజల్యూషన్తో, ల్యాండ్సాట్ ఫీల్డ్-లెవల్ వ్యవసాయ పర్యవేక్షణ మరియు విశ్లేషణకు తగిన వివరణాత్మక ఇమేజరీని అందిస్తుంది.",
+                feature3_title: "నియమిత నవీకరణలు",
+                feature3_desc: "ల్యాండ్సాట్ ఉపగ్రహాలు ప్రతి 16 రోజులకు ప్రతి స్థానాన్ని మళ్లీ సందర్శిస్తాయి, పెరుగుతున్న సీజన్లో పంట అభివృద్ధిని స్థిరంగా పర్యవేక్షిస్తాయి.",
+                feature4_title: "చారిత్రక ఆర్కైవ్",
+                feature4_desc: "1972 నాటి డేటాతో, ల్యాండ్సాట్ దీర్ఘకాలిక ట్రెండ్ విశ్లేషణ మరియు మార్పు డిటెక్షన్ కోసం విస్తృతమైన చారిత్రక ఆర్కైవ్ను అందిస్తుంది.",
+                footer_text: "నాసా ఫార్మ్ నావిగేటర్స్ - ఉపగ్రహ డేటా మరియు విశ్లేషణలతో రైతులను సశక్తీకరించడం",
+                copyright: "© 2023 నాసా ఫార్మ్ నావిగేటర్స్. అన్ని హక్కులు ప్రత్యేకించబడినవి."
+            }
+            // Additional languages would be added here following the same pattern
+        };
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const languageBtn = document.getElementById('languageBtn');
+            const currentLang = document.getElementById('currentLang');
+            const languageDropdown = document.getElementById('languageDropdown');
+            const languageLinks = languageDropdown.querySelectorAll('a');
+            const useCurrentLocationBtn = document.getElementById('useCurrentLocation');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            // Set initial language
+            window.currentLanguage = 'en';
+            
+            // Function to change language
+            function changeLanguage(lang) {
+                window.currentLanguage = lang;
+                currentLang.textContent = getLanguageName(lang);
+                
+                // Update active class in dropdown
+                languageLinks.forEach(link => {
+                    if (link.getAttribute('data-lang') === lang) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // Update all translatable elements
+                document.querySelectorAll('[data-translate]').forEach(element => {
+                    const key = element.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        element.textContent = translations[lang][key];
+                    }
+                });
+            }
+            
+            // Get language name for display
+            function getLanguageName(lang) {
+                const names = {
+                    en: 'English',
+                    te: 'తెలుగు',
+                    ta: 'தமிழ்',
+                    kn: 'ಕನ್ನಡ',
+                    ml: 'മലയാളം',
+                    hi: 'हिन्दी'
+                };
+                return names[lang] || 'English';
+            }
+            
+            // Add click events to language links
+            languageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+            
+            // Get current location when button is clicked
+            useCurrentLocationBtn.addEventListener('click', getCurrentLocation);
+            
+            // Analyze Landsat data when button is clicked
+            analyzeBtn.addEventListener('click', analyzeLandsatData);
+            
+            // Initialize with current location
+            getCurrentLocation();
+            
+            // Select natural color band by default
+            document.querySelector('.band-option[data-band="natural"]').classList.add('selected');
+        });
+    </script>
+</body>
+</html>

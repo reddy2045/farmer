@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASA Data Explorer - Vegetable Planting Guide</title>
+    <style>
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, #2c7744 0%, #5a9367 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo span {
+            color: #ffd700;
+            margin-left: 5px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .language-selector {
+            position: relative;
+        }
+        
+        .language-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            min-width: 180px;
+            z-index: 1000;
+        }
+        
+        .language-dropdown a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .language-dropdown a:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .language-dropdown a.active {
+            background-color: #e9f7e9;
+            color: #2c7744;
+        }
+        
+        .language-selector:hover .language-dropdown {
+            display: block;
+        }
+        
+        /* Disease Table Styles */
+        .disease-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .disease-table th {
+            background-color: #2c7744;
+            color: white;
+            text-align: left;
+            padding: 12px 15px;
+            font-weight: 600;
+        }
+        
+        .disease-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .disease-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .disease-table tr:hover {
+            background-color: #f1f8f1;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+            
+            .disease-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" data-translate="nav_home">Home</a></li>
+                    <li><a href="data explore.html" data-translate="nav_data">Data Explorer</a></li>
+                    <li><a href="tools.html" data-translate="nav_tools">Tools</a></li>
+                    <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+                    <li><a href="#learn" data-translate="nav_learn">Learn</a></li>
+                    <li><a href="#community" data-translate="nav_community">Community</a></li>
+                </ul>
+            </nav>
+            <div class="language-selector">
+                <button class="language-btn" id="languageBtn">
+                    <span id="currentLang">English</span> ▼
+                </button>
+                <div class="language-dropdown" id="languageDropdown">
+                    <a href="#" data-lang="en" class="active">English</a>
+                    <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                    <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                    <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                    <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                    <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search for vegetables...">
+        </div>
+        
+        <div class="vegetable-grid" id="vegetableGrid">
+            <!-- Vegetables will be populated by JavaScript -->
+        </div>
+        
+        <div class="detail-view" id="detailView">
+            <!-- Detail view will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Vegetable data with planting information and diseases
+        const vegetables = [
+            {
+                id: 1,
+                name: "Tomato",
+                icon: "🍅",
+                image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60",
+                description: "Tomatoes are warm-season vegetables that are rich in vitamins and antioxidants.",
+                plantingMonths: {
+                    good: [1, 2, 10, 11, 12], // Jan, Feb, Oct, Nov, Dec
+                    fair: [3, 9], // Mar, Sep
+                    poor: [4, 5, 6, 7, 8] // Apr to Aug
+                },
+                growingTips: "Plant in well-drained soil with plenty of sunlight. Water regularly but avoid wetting leaves.",
+                harvestTime: "60-80 days after planting",
+                diseases: [
+                    {
+                        name: "Early Blight",
+                        solution: "Remove affected leaves, apply copper-based fungicide, and ensure good air circulation."
+                    },
+                    {
+                        name: "Blossom End Rot",
+                        solution: "Maintain consistent soil moisture and add calcium to the soil."
+                    },
+                    {
+                        name: "Tomato Mosaic Virus",
+                        solution: "Remove infected plants, control aphids, and use disease-resistant varieties."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                name: "Cucumber",
+                icon: "🥒",
+                image: "https://foodgardening.mequoda.com/wp-content/uploads/2020/12/iStock-478377196.jpg",
+                description: "Cucumbers are refreshing vegetables that thrive in warm weather.",
+                plantingMonths: {
+                    good: [2, 3, 7, 8, 9], // Feb, Mar, Jul, Aug, Sep
+                    fair: [1, 4, 10, 11], // Jan, Apr, Oct, Nov
+                    poor: [5, 6, 12] // May, Jun, Dec
+                },
+                growingTips: "Provide support for vines to climb. Keep soil consistently moist.",
+                harvestTime: "50-70 days after planting",
+                diseases: [
+                    {
+                        name: "Powdery Mildew",
+                        solution: "Apply sulfur-based fungicide, improve air circulation, and water at the base."
+                    },
+                    {
+                        name: "Bacterial Wilt",
+                        solution: "Control cucumber beetles and remove infected plants immediately."
+                    },
+                    {
+                        name: "Downy Mildew",
+                        solution: "Use resistant varieties and apply appropriate fungicides early."
+                    }
+                ]
+            },
+            // Rest of vegetable data remains the same...
+        ];
+
+        // Month names for display
+        const monthNames = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        ];
+
+        // Language translations
+        const translations = {
+            en: {
+                title: "ASA Data Explorer",
+                subtitle: "Vegetable Planting Guide - Find the best planting months",
+                searchPlaceholder: "Search for vegetables...",
+                description: "Description",
+                plantingGuide: "Planting Guide",
+                bestMonths: "Best Months for Planting",
+                good: "Good",
+                fair: "Fair",
+                poor: "Poor",
+                growingTips: "Growing Tips",
+                harvestTime: "Harvest Time",
+                back: "Back to Vegetables",
+                commonDiseases: "Common Diseases & Solutions",
+                diseaseName: "Disease Name",
+                solution: "Solution"
+            },
+            te: {
+                title: "ASA డేటా ఎక్స్ప్లోరర్",
+                subtitle: "కూరగాయల నాటడం గైడ్ - ఉత్తమమైన నాటే నెలలను కనుగొనండి",
+                searchPlaceholder: "కూరగాయల కోసం శోధించండి...",
+                description: "వివరణ",
+                plantingGuide: "నాటడం గైడ్",
+                bestMonths: "నాటడానికి ఉత్తమమైన నెలలు",
+                good: "మంచి",
+                fair: "సరైన",
+                poor: "చెత్త",
+                growingTips: "వృద్ధి చిట్కాలు",
+                harvestTime: "పంట సమయం",
+                back: "కూరగాయలకు తిరిగి వెళ్లండి",
+                commonDiseases: "సాధారణ వ్యాధులు & పరిష్కారాలు",
+                diseaseName: "వ్యాధి పేరు",
+                solution: "పరిష్కారం"
+            },
+            ta: {
+                title: "ASA தரவு எக்ஸ்ப்ளோரர்",
+                subtitle: "காய்கறி நடவு வழிகாட்டி - சிறந்த நடவு மாதங்களைக் கண்டறியவும்",
+                searchPlaceholder: "காய்கறிகளைத் தேடுங்கள்...",
+                description: "விளக்கம்",
+                plantingGuide: "நடவு வழிகாட்டி",
+                bestMonths: "நடவு செய்வதற்கு சிறந்த மாதங்கள்",
+                good: "நல்ல",
+                fair: "நியாயமான",
+                poor: "மோசமான",
+                growingTips: "வளரும் உதவிக்குறிப்புகள்",
+                harvestTime: "அறுவடை நேரம்",
+                back: "காய்கறிகளுக்குத் திரும்பு",
+                commonDiseases: "பொதுவான நோய்கள் & தீர்வுகள்",
+                diseaseName: "நோயின் பெயர்",
+                solution: "தீர்வு"
+            },
+            kn: {
+                title: "ASA ಡೇಟಾ ಎಕ್ಸ್ಪ್ಲೋರರ್",
+                subtitle: "ತರಕಾರಿ ನಾಟಿ ಮಾರ್ಗದರ್ಶಿ - ಅತ್ಯುತ್ತಮ ನಾಟಿ ತಿಂಗಳುಗಳನ್ನು ಹುಡುಕಿ",
+                searchPlaceholder: "ತರಕಾರಿಗಳಿಗಾಗಿ ಹುಡುಕಿ...",
+                description: "ವಿವರಣೆ",
+                plantingGuide: "ನಾಟಿ ಮಾರ್ಗದರ್ಶಿ",
+                bestMonths: "ನಾಟಿ ಮಾಡಲು ಉತ್ತಮ ತಿಂಗಳುಗಳು",
+                good: "ಒಳ್ಳೆಯದು",
+                fair: "ಸರಿಯಾದ",
+                poor: "ಕಳಪೆ",
+                growingTips: "ಬೆಳವಣಿಗೆ ಸಲಹೆಗಳು",
+                harvestTime: "ಕೊಯ್ಲು ಸಮಯ",
+                back: "ತರಕಾರಿಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+                commonDiseases: "ಸಾಮಾನ್ಯ ರೋಗಗಳು & ಪರಿಹಾರಗಳು",
+                diseaseName: "ರೋಗದ ಹೆಸರು",
+                solution: "ಪರಿಹಾರ"
+            },
+            ml: {
+                title: "ASA ഡേറ്റാ എക്സ്പ്ലോറർ",
+                subtitle: "പച്ചക്കറി നടുന്നതിനുള്ള ഗൈഡ് - മികച്ച നടുന്ന മാസങ്ങൾ കണ്ടെത്തുക",
+                searchPlaceholder: "പച്ചക്കറികൾക്കായി തിരയുക...",
+                description: "വിവരണം",
+                plantingGuide: "നടുന്നതിനുള്ള ഗൈഡ്",
+                bestMonths: "നടുന്നതിനുള്ള മികച്ച മാസങ്ങൾ",
+                good: "നല്ലത്",
+                fair: "നല്ല",
+                poor: "മോശം",
+                growingTips: "വളരുന്നതിനുള്ള ടിപ്പുകൾ",
+                harvestTime: "വിളവെടുപ്പ് സമയം",
+                back: "പച്ചക്കറികളിലേക്ക് മടങ്ങുക",
+                commonDiseases: "സാധാരണ രോഗങ്ങൾ & പരിഹാരങ്ങൾ",
+                diseaseName: "രോഗത്തിന്റെ പേര്",
+                solution: "പരിഹാരം"
+            },
+            hi: {
+                title: "ASA डेटा एक्सप्लोरर",
+                subtitle: "सब्जी लगाने की गाइड - सबसे अच्छे लगाने के महीने ढूंढें",
+                searchPlaceholder: "सब्जियों को खोजें...",
+                description: "विवरण",
+                plantingGuide: "रोपण गाइड",
+                bestMonths: "रोपण के लिए सर्वोत्तम महीने",
+                good: "अच्छा",
+                fair: "ठीक ठाक",
+                poor: "खराब",
+                growingTips: "बढ़ते टिप्स",
+                harvestTime: "फसल का समय",
+                back: "सब्जियों पर वापस जाएं",
+                commonDiseases: "सामान्य रोग और समाधान",
+                diseaseName: "रोग का नाम",
+                solution: "समाधान"
+            }
+        };
+
+        // Current language
+        let currentLang = 'en';
+
+        // DOM elements
+        const vegetableGrid = document.getElementById('vegetableGrid');
+        const detailView = document.getElementById('detailView');
+        const searchInput = document.getElementById('search');
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        // Initialize the application
+        function init() {
+            renderVegetableGrid();
+            setupEventListeners();
+        }
+
+        // Render the vegetable grid
+        function renderVegetableGrid() {
+            vegetableGrid.innerHTML = '';
+            
+            vegetables.forEach(vegetable => {
+                const card = document.createElement('div');
+                card.className = 'vegetable-card';
+                card.innerHTML = `
+                    <div class="vegetable-icon">${vegetable.icon}</div>
+                    <div class="vegetable-name">${vegetable.name}</div>
+                `;
+                card.addEventListener('click', () => showVegetableDetail(vegetable.id));
+                vegetableGrid.appendChild(card);
+            });
+        }
+
+        // Show vegetable detail view
+        function showVegetableDetail(id) {
+            const vegetable = vegetables.find(v => v.id === id);
+            if (!vegetable) return;
+            
+            // Generate month indicators
+            let monthIndicators = '';
+            for (let i = 0; i < 12; i++) {
+                let monthClass = 'month';
+                if (vegetable.plantingMonths.good.includes(i+1)) {
+                    monthClass += ' good-month';
+                } else if (vegetable.plantingMonths.fair.includes(i+1)) {
+                    monthClass += ' fair-month';
+                } else {
+                    monthClass += ' poor-month';
+                }
+                
+                monthIndicators += `<div class="${monthClass}">${monthNames[i]}</div>`;
+            }
+            
+            // Generate disease information in table format
+            let diseaseInfo = '';
+            if (vegetable.diseases && vegetable.diseases.length > 0) {
+                diseaseInfo = `
+                    <div class="info-section">
+                        <h3>${translations[currentLang].commonDiseases}</h3>
+                        <table class="disease-table">
+                            <thead>
+                                <tr>
+                                    <th>${translations[currentLang].diseaseName}</th>
+                                    <th>${translations[currentLang].solution}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${vegetable.diseases.map(disease => `
+                                    <tr>
+                                        <td>${disease.name}</td>
+                                        <td>${disease.solution}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            detailView.innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-icon">${vegetable.icon}</div>
+                    <h2 class="detail-title">${vegetable.name}</h2>
+                </div>
+                <div class="detail-content">
+                    <div>
+                        <div class="info-section">
+                            <h3>${translations[currentLang].description}</h3>
+                            <p>${vegetable.description}</p>
+                        </div>
+                        <div class="info-section">
+                            <h3>${translations[currentLang].plantingGuide}</h3>
+                            <p>${translations[currentLang].bestMonths}</p>
+                            <div class="month-grid">
+                                ${monthIndicators}
+                            </div>
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 15px; height: 15px; background: #c8e6c9; margin-right: 5px;"></div>
+                                    <span>${translations[currentLang].good}</span>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 15px; height: 15px; background: #fff9c4; margin-right: 5px;"></div>
+                                    <span>${translations[currentLang].fair}</span>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 15px; height: 15px; background: #ffcdd2; margin-right: 5px;"></div>
+                                    <span>${translations[currentLang].poor}</span>
+                                </div>
+                            </div>
+                        </div>
+                        ${diseaseInfo}
+                    </div>
+                    <div>
+                        <img src="${vegetable.image}" alt="${vegetable.name}" class="vegetable-image">
+                        <div class="info-section">
+                            <h3>${translations[currentLang].growingTips}</h3>
+                            <p>${vegetable.growingTips}</p>
+                        </div>
+                        <div class="info-section">
+                            <h3>${translations[currentLang].harvestTime}</h3>
+                            <p>${vegetable.harvestTime}</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="back-btn">${translations[currentLang].back}</button>
+            `;
+            
+            detailView.style.display = 'block';
+            
+            // Add back button event
+            detailView.querySelector('.back-btn').addEventListener('click', () => {
+                detailView.style.display = 'none';
+            });
+            
+            // Scroll to detail view
+            detailView.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Language switcher
+            langButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    langButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentLang = button.getAttribute('data-lang');
+                    updateLanguage();
+                });
+            });
+            
+            // Search functionality
+            searchInput.addEventListener('input', () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const cards = document.querySelectorAll('.vegetable-card');
+                
+                cards.forEach(card => {
+                    const name = card.querySelector('.vegetable-name').textContent.toLowerCase();
+                    if (name.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Update language throughout the app
+        function updateLanguage() {
+            // Update search placeholder
+            searchInput.placeholder = translations[currentLang].searchPlaceholder;
+            
+            // Update detail view if it's open
+            if (detailView.style.display === 'block') {
+                const currentVegetableName = detailView.querySelector('.detail-title').textContent;
+                const vegetable = vegetables.find(v => v.name === currentVegetableName);
+                if (vegetable) {
+                    showVegetableDetail(vegetable.id);
+                }
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

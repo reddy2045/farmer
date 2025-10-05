@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Farm Navigators - Using NASA Data in Agriculture</title>
+    <link rel="stylesheet" href="styel.css">
+    <style>
+
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">NASA <span>Farm</span> Navigators</div>
+        </div>
+        <nav>
+    <ul>
+        <li><a href="#home" data-translate="nav_home">Home</a></li>
+        <li><a href="#data" data-translate="nav_data">Data Explorer</a></li>
+        <li><a href="crop_data_explore.html" data-translate="nav_tools">Crop Data</a></li>
+        <li><a href="crop.html" data-translate="nav_crop">Crop Health</a></li>
+        <li><a href="learn.html" data-translate="nav_learn">Learn</a></li>
+        <li><a href="comm.html" data-translate="nav_community">Community</a></li>
+    </ul>
+</nav>
+
+        <div class="language-selector">
+            <button class="language-btn" id="languageBtn">
+                <span id="currentLang">English</span> ▼
+            </button>
+            <div class="language-dropdown" id="languageDropdown">
+                <a href="#" data-lang="en" class="active">English</a>
+                <a href="#" data-lang="te">తెలుగు (Telugu)</a>
+                <a href="#" data-lang="ta">தமிழ் (Tamil)</a>
+                <a href="#" data-lang="kn">ಕನ್ನಡ (Kannada)</a>
+                <a href="#" data-lang="ml">മലയാളം (Malayalam)</a>
+                <a href="#" data-lang="hi">हिन्दी (Hindi)</a>
+            </div>
+        </div>
+    </header>
+
+<section id="home" class="hero">
+    <!-- ✅ Replace "farmer.mp4" with your own video file -->
+    <video autoplay muted loop playsinline>
+      <source src="1005.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <h1 data-translate="hero_title">Transforming Agriculture with NASA Data</h1>
+    <p data-translate="hero_desc">
+      Harness the power of satellite imagery and climate data to optimize farming practices, 
+      increase yields, and promote sustainable agriculture.
+    </p>
+    <a href="#data" class="btn" data-translate="hero_btn">Explore NASA Data</a>
+  </section>
+    <section class="section">
+        <h2 class="section-title" data-translate="section1_title">How NASA Data Can Revolutionize Farming</h2>
+        <div class="features">
+            <a href="cropp.html"><div class="feature-card">
+                <div class="feature-icon">🌱</div>
+                <h3 data-translate="feature1_title">Crop Health Monitoring</h3>
+                <p data-translate="feature1_desc">Use satellite vegetation indices to detect plant stress before it's visible to the naked eye.</p>
+            </div></a>
+           <a href="PrecisionIrrigation.html"> <div class="feature-card">
+                <div class="feature-icon">💧</div>
+                <h3 data-translate="feature2_title">Precision Irrigation</h3>
+                <p data-translate="feature2_desc">Optimize water usage with soil moisture data and evapotranspiration measurements.</p>
+            </div></a>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 data-translate="feature3_title">Yield Prediction</h3>
+                <p data-translate="feature3_desc">Leverage historical data and machine learning to forecast crop yields with greater accuracy.</p>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+     
+
+  <!-- First White Section -->
+
+
+  <!-- Banner Image Section -->
+<section class="banner-section">
+    <video autoplay muted loop class="bg-video">
+      <source src="1007.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="banner-text">
+      <h1>Join Our Community of NASA Data Users</h1>
+      <p>Dummy text. You can replace with real content later.</p>
+      <a href="#">Learn More <span>→</span></a>
+    </div>
+  </section>
+
+  <!-- Another White Section -->
+
+
+
+
+
+
+
+    <section id="data" class="section data-explorer">
+        <h2 class="section-title" data-translate="data_title">NASA Data Explorer</h2>
+        
+        <div class="explorer-tabs">
+            <a class="tab active" data-tab="satellite" href="satellite.html" data-translate="tab_satellite">Satellite Imagery</a>
+            <a class="tab" data-tab="climate" href="location.html" data-translate="tab_climate">Climate Data</a>
+            <a class="tab" data-tab="soil" href="#soil" data-translate="tab_soil">Soil Moisture</a>
+        </div>
+        
+        <div class="tab-content active" id="satellite-content">
+            <div class="data-grid">
+                <div class="data-card">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='%232e7d32'/><text x='150' y='75' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dominant-baseline='middle'>Landsat Imagery</text></svg>" alt="Landsat Imagery">
+                    <div class="data-card-content">
+                        <h3 data-translate="data1_title">Landsat Program</h3>
+                        <p data-translate="data1_desc">Multi-spectral imagery with 30m resolution, ideal for monitoring crop development.</p>
+                        <a href="landsat.html" class="btn" data-translate="data_btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='%230b3d91'/><text x='150' y='75' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dominant-baseline='middle'>MODIS Data</text></svg>" alt="MODIS Data">
+                    <div class="data-card-content">
+                        <h3 data-translate="data2_title">MODIS</h3>
+                        <p data-translate="data2_desc">Daily global imagery with vegetation indices like NDVI and EVI for crop health assessment.</p>
+                        <a href="modis.html" class="btn" data-translate="data_btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='%236d4c41'/><text x='150' y='75' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dominant-baseline='middle'>Sentinel-2</text></svg>" alt="Sentinel-2">
+                    <div class="data-card-content">
+                        <h3 data-translate="data3_title">Sentinel-2</h3>
+                        <p data-translate="data3_desc">High-resolution imagery from ESA's Copernicus program, accessible through NASA.</p>
+                        <a href="#" class="btn" data-translate="data_btn">Access Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="climate-content">
+            <div class="data-grid">
+                <div class="data-card">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='%2303a9f4'/><text x='150' y='75' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dominant-baseline='middle'>Precipitation Data</text></svg>" alt="Precipitation Data">
+                    <div class="data-card-content">
+                        <h3 data-translate="data4_title">Climate Data</h3>
+                        <p data-translate="data4_desc"> Climate Global Precipitation Measurement mission data for rainfall monitoring and prediction.</p>
+                        <a href="location.html" class="btn" data-translate="data_btn">Access Data</a>
+                    </div>
+                </div>
+               
+            </div>
+        </div>
+        
+        <div class="tab-content" id="soil-content">
+            <div class="data-grid">
+                <div class="data-card">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='%23795548'/><text x='150' y='75' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dominant-baseline='middle'>Soil Moisture Data</text></svg>" alt="Soil Moisture Data">
+                    <div class="data-card-content">
+                        <h3 data-translate="data6_title">SMAP Data</h3>
+                        <p data-translate="data6_desc">Soil Moisture Active Passive mission providing global soil moisture measurements.</p>
+                        <a href="soil.html" class="btn" data-translate="data_btn">Access Data</a>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='%239e9d24'/><text x='150' y='75' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dominant-baseline='middle'>Evapotranspiration</text></svg>" alt="Evapotranspiration Data">
+                    <div class="data-card-content">
+                        <h3 data-translate="data7_title">ET Data</h3>
+                        <p data-translate="data7_desc">Evapotranspiration rates to optimize irrigation scheduling and water management.</p>
+                        <a href="et.html" class="btn" data-translate="data_btn">Access Data</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section class="section cta">
+    <h2 data-translate="cta_title">Ready to Transform Your Farming Practices?</h2>
+    <p data-translate="cta_desc">Join the NASA Farm Navigators community to access tools, tutorials, and support</p>
+    <a href="signup.php" class="btn">Sign Up Now</a>
+</section>
+
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 data-translate="footer_title">NASA Farm Navigators</h3>
+                <p data-translate="footer_desc">Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.</p>
+            </div>
+            <div class="footer-section">
+                <h3 data-translate="footer_links">Quick Links</h3>
+                <p><a href="#data" data-translate="footer_data">Data Sources</a></p>
+                <p><a href="#tools" data-translate="footer_tools">Farm Tools</a></p>
+                <p><a href="#learn" data-translate="footer_tutorials">Tutorials</a></p>
+            </div>
+            <div class="footer-section">
+                <h3 data-translate="footer_contact">Contact Us</h3>
+                <p>Email: info@nasafarmnavigators.org</p>
+                <p>Phone: (800) 555-1234</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 NASA Farm Navigators. This is a conceptual project.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Translation data
+        const translations = {
+            en: {
+                // Navigation
+                "nav_home": "Home",
+                "nav_data": "Data Explorer",
+                "nav_tools": "Crop Data",
+                "nav_crop": "Crop Health",
+                "nav_learn": "Learn",
+                "nav_community": "Community",
+                
+                // Hero section
+                "hero_title": "Transforming Agriculture with NASA Data",
+                "hero_desc": "Harness the power of satellite imagery and climate data to optimize farming practices, increase yields, and promote sustainable agriculture.",
+                "hero_btn": "Explore NASA Data",
+                
+                // Features section
+                "section1_title": "How NASA Data Can Revolutionize Farming",
+                "feature1_title": "Crop Health Monitoring",
+                "feature1_desc": "Use satellite vegetation indices to detect plant stress before it's visible to the naked eye.",
+                "feature2_title": "Precision Irrigation",
+                "feature2_desc": "Optimize water usage with soil moisture data and evapotranspiration measurements.",
+                "feature3_title": "Yield Prediction",
+                "feature3_desc": "Leverage historical data and machine learning to forecast crop yields with greater accuracy.",
+                
+                // Data Explorer
+                "data_title": "NASA Data Explorer",
+                "tab_satellite": "Satellite Imagery",
+                "tab_climate": "Climate Data",
+                "tab_soil": "Soil Moisture",
+                "data1_title": "Landsat Program",
+                "data1_desc": "Multi-spectral imagery with 30m resolution, ideal for monitoring crop development.",
+                "data2_title": "MODIS",
+                "data2_desc": "Daily global imagery with vegetation indices like NDVI and EVI for crop health assessment.",
+                "data3_title": "Sentinel-2",
+                "data3_desc": "High-resolution imagery from ESA's Copernicus program, accessible through NASA.",
+                "data4_title": "GPM Data",
+                "data4_desc": "Global Precipitation Measurement mission data for rainfall monitoring and prediction.",
+                "data5_title": "LST Data",
+                "data5_desc": "Land Surface Temperature measurements for heat stress monitoring and growing degree days.",
+                "data6_title": "SMAP Data",
+                "data6_desc": "Soil Moisture Active Passive mission providing global soil moisture measurements.",
+                "data7_title": "ET Data",
+                "data7_desc": "Evapotranspiration rates to optimize irrigation scheduling and water management.",
+                "data_btn": "Access Data",
+                
+                // CTA section
+                "cta_title": "Ready to Transform Your Farming Practices?",
+                "cta_desc": "Join the NASA Farm Navigators community to access tools, tutorials, and support",
+                "cta_btn": "Sign Up Now",
+                
+                // Footer
+                "footer_title": "NASA Farm Navigators",
+                "footer_desc": "Harnessing NASA's Earth observation data to advance agricultural practices and support farmers worldwide.",
+                "footer_links": "Quick Links",
+                "footer_data": "Data Sources",
+                "footer_tools": "Farm Tools",
+                "footer_tutorials": "Tutorials",
+                "footer_contact": "Contact Us"
+            },
+            te: {
+                // Navigation
+                "nav_home": "హోమ్",
+                "nav_data": "డేటా ఎక్స్ప్లోరర్",
+                "nav_tools": "పంట డేటా",
+                "nav_crop": "పంట ఆరోగ్యం",
+                "nav_learn": "నేర్చుకోండి",
+                "nav_community": "కమ్యూనిటీ",
+                
+                // Hero section
+                "hero_title": "నాసా డేటాతో వ్యవసాయాన్ని రూపాంతరం చేయడం",
+                "hero_desc": "ఫార్మింగ్ పద్ధతులను ఆప్టిమైజ్ చేయడానికి, దిగుబడిని పెంచడానికి మరియు స్థిరమైన వ్యవసాయాన్ని ప్రోత్సహించడానికి ఉపగ్రహ చిత్రాలు మరియు వాతావరణ డేటా శక్తిని ఉపయోగించండి.",
+                "hero_btn": "నాసా డేటాను అన్వేషించండి",
+                
+                // Features section
+                "section1_title": "నాసా డేటా వ్యవసాయాన్ని ఎలా విప్లవాత్మకంగా మార్చగలదు",
+                "feature1_title": "పంట ఆరోగ్య పర్యవేక్షణ",
+                "feature1_desc": "కంటికి కనిపించక ముందే మొక్కల ఒత్తిడిని గుర్తించడానికి ఉపగ్రహ వృక్షసంపద సూచికలను ఉపయోగించండి.",
+                "feature2_title": "ఖచ్చితమైన నీటిపారుదల",
+                "feature2_desc": "నేల తేమ డేటా మరియు బాష్పీభవన కొలతలతో నీటి వినియోగాన్ని ఆప్టిమైజ్ చేయండి.",
+                "feature3_title": "దిగుబడి అంచనా",
+                "feature3_desc": "చరిత్రాత్మక డేటా మరియు మెషిన్ లెర్నింగ్ను ఉపయోగించి పంట దిగుబడులను ఎక్కువ ఖచ్చితత్వంతో అంచనా వేయండి.",
+                
+                // Data Explorer
+                "data_title": "నాసా డేటా ఎక్స్ప్లోరర్",
+                "tab_satellite": "ఉపగ్రహ చిత్రాలు",
+                "tab_climate": "వాతావరణ డేటా",
+                "tab_soil": "నేల తేమ",
+                "data1_title": "ల్యాండ్సాట్ ప్రోగ్రామ్",
+                "data1_desc": "30m రిజల్యూషన్తో మల్టీ-స్పెక్ట్రల్ ఇమేజరీ, పంట అభివృద్ధిని పర్యవేక్షించడానికి సరైనది.",
+                "data2_title": "మోడిస్",
+                "data2_desc": "పంట ఆరోగ్య అంచనా కోసం NDVI మరియు EVI వంటి వృక్షసంపద సూచికలతో రోజువారీ గ్లోబల్ ఇమేజరీ.",
+                "data3_title": "సెంటినెల్-2",
+                "data3_desc": "ESA యొక్క కోపెర్నికస్ ప్రోగ్రామ్ నుండి హై-రిజల్యూషన్ ఇమేజరీ, నాసా ద్వారా యాక్సెస్ చేయగలరు.",
+                "data4_title": "GPM డేటా",
+                "data4_desc": "వర్షపాత పర్యవేక్షణ మరియు అంచనా కోసం గ్లోబల్ ప్రెసిపిటేషన్ మెజర్మెంట్ మిషన్ డేటా.",
+                "data5_title": "LST డేటా",
+                "data5_desc": "హీట్ స్ట్రెస్ మానిటరింగ్ మరియు గ్రోయింగ్ డిగ్రీ డేస్ కోసం ల్యాండ్ సర్ఫేస్ టెంపరేచర్ కొలతలు.",
+                "data6_title": "SMAP డేటా",
+                "data6_desc": "గ్లోబల్ నేల తేమ కొలతలను అందించే సోయిల్ మోయిస్చర్ యాక్టివ్ పాసివ్ మిషన్.",
+                "data7_title": "ET డేటా",
+                "data7_desc": "నీటిపారుదల షెడ్యూలింగ్ మరియు నీటి నిర్వహణను ఆప్టిమైజ్ చేయడానికి బాష్పీభవన రేట్లు.",
+                "data_btn": "డేటాను యాక్సెస్ చేయండి",
+                
+                // CTA section
+                "cta_title": "మీ ఫార్మింగ్ పద్ధతులను రూపాంతరం చేయడానికి సిద్ధంగా ఉన్నారా?",
+                "cta_desc": "సాధనాలు, ట్యుటోరియల్స్ మరియు మద్దతును యాక్సెస్ చేయడానికి నాసా ఫార్మ్ నావిగేటర్స్ కమ్యూనిటీలో చేరండి",
+                "cta_btn": "ఇప్పుడే సైన్ అప్ చేయండి",
+                
+                // Footer
+                "footer_title": "నాసా ఫార్మ్ నావిగేటర్స్",
+                "footer_desc": "వ్యవసాయ పద్ధతులను మెరుగుపరచడానికి మరియు ప్రపంచవ్యాప్తంగా రైతులకు మద్దతు ఇవ్వడానికి నాసా యొక్క ఎర్త్ ఆబ్జర్వేషన్ డేటాను ఉపయోగించడం.",
+                "footer_links": "త్వరిత లింకులు",
+                "footer_data": "డేటా మూలాలు",
+                "footer_tools": "ఫార్మ్ సాధనాలు",
+                "footer_tutorials": "ట్యుటోరియల్స్",
+                "footer_contact": "మమ్మల్ని సంప్రదించండి"
+            },
+            ta: {
+                // Navigation
+                "nav_home": "முகப்பு",
+                "nav_data": "தரவு எக்ஸ்ப்ளோரர்",
+                "nav_tools": "பயிர் தரவு",
+                "nav_crop": "பயிர் சுகாதாரம்",
+                "nav_learn": "கற்றுக்கொள்ளுங்கள்",
+                "nav_community": "சமூகம்",
+                
+                // Hero section
+                "hero_title": "நாசா தரவுகளுடன் விவசாயத்தை மாற்றியமைத்தல்",
+                "hero_desc": "விவசாய முறைகளை மேம்படுத்த, விளைச்சலை அதிகரிக்க மற்றும் நிலையான விவசாயத்தை ஊக்குவிக்க செயற்கைக்கோள் படங்கள் மற்றும் காலநிலை தரவுகளின் சக்தியைப் பயன்படுத்தவும்.",
+                "hero_btn": "நாசா தரவை ஆராயுங்கள்",
+                
+                // Features section
+                "section1_title": "நாசா தரவு விவசாயத்தை எவ்வாறு புரட்சி செய்யும்",
+                "feature1_title": "பயிர் சுகாதார கண்காணிப்பு",
+                "feature1_desc": "கண்ணுக்குத் தெரியாததற்கு முன்பே தாவர அழுத்தத்தைக் கண்டறிய செயற்கைக்கோள் தாவர குறியீடுகளைப் பயன்படுத்தவும்.",
+                "feature2_title": "துல்லியமான பாசனம்",
+                "feature2_desc": "மண்ணின் ஈரப்பதம் தரவு மற்றும் நீராவியாதல் அளவீடுகளுடன் நீர் பயன்பாட்டை மேம்படுத்தவும்.",
+                "feature3_title": "விளைச்சல் கணிப்பு",
+                "feature3_desc": "வரலாற்றுத் தரவு மற்றும் இயந்திர கற்றலைப் பயன்படுத்தி பயிர் விளைச்சலை அதிக துல்லியத்துடன் கணிக்கவும்.",
+                
+                // Data Explorer
+                "data_title": "நாசா தரவு எக்ஸ்ப்ளோரர்",
+                "tab_satellite": "செயற்கைக்கோள் படங்கள்",
+                "tab_climate": "காலநிலை தரவு",
+                "tab_soil": "மண்ணின் ஈரப்பதம்",
+                "data1_title": "லேண்ட்சாட் திட்டம்",
+                "data1_desc": "30m தீர்மானத்துடன் கூடிய பல-நிறமாலை படங்கள், பயிர் வளர்ச்சியை கண்காணிக்க ஏற்றது.",
+                "data2_title": "மோடிஸ்",
+                "data2_desc": "பயிர் சுகாதார மதிப்பீட்டிற்கான NDVI மற்றும் EVI போன்ற தாவர குறியீடுகளுடன் தினசரி உலகளாவிய படங்கள்.",
+                "data3_title": "செண்டினல்-2",
+                "data3_desc": "ESA இன் கோபர்னிகஸ் திட்டத்திலிருந்து உயர் தீர்மான படங்கள், நாசா மூலம் அணுகலாம்.",
+                "data4_title": "GPM தரவு",
+                "data4_desc": "மழைப்பொழிவு கண்காணிப்பு மற்றும் கணிப்பிற்கான உலகளாவிய மழைப்பொழிவு அளவீட்டு திட்ட தரவு.",
+                "data5_title": "LST தரவு",
+                "data5_desc": "வெப்ப அழுத்தம் கண்காணிப்பு மற்றும் வளரும் டிகிரி நாட்களுக்கான நிலப்பரப்பு வெப்பநிலை அளவீடுகள்.",
+                "data6_title": "SMAP தரவு",
+                "data6_desc": "உலகளாவிய மண்ணின் ஈரப்பதம் அளவீடுகளை வழங்கும் மண்ணின் ஈரப்பதம் செயலில் செயலற்ற திட்டம்.",
+                "data7_title": "ET தரவு",
+                "data7_desc": "பாசனம் திட்டமிடல் மற்றும் நீர் மேலாண்மையை மேம்படுத்த நீராவியாதல் விகிதங்கள்.",
+                "data_btn": "தரவை அணுகவும்",
+                
+                // CTA section
+                "cta_title": "உங்கள் விவசாய முறைகளை மாற்ற தயாரா?",
+                "cta_desc": "கருவிகள், பயிற்சிகள் மற்றும் ஆதரவை அணுக நாசா பண்ணை வழிகாட்டிகள் சமூகத்தில் சேருங்கள்",
+                "cta_btn": "இப்போது பதிவு செய்யுங்கள்",
+                
+                // Footer
+                "footer_title": "நாசா பண்ணை வழிகாட்டிகள்",
+                "footer_desc": "விவசாய முறைகளை மேம்படுத்தவும் உலகெங்கிலும் உள்ள விவசாயிகளுக்கு ஆதரவளிக்கவும் நாசாவின் பூமி கண்காணிப்பு தரவுகளைப் பயன்படுத்துதல்.",
+                "footer_links": "விரைவு இணைப்புகள்",
+                "footer_data": "தரவு மூலங்கள்",
+                "footer_tools": "பண்ணை கருவிகள்",
+                "footer_tutorials": "பயிற்சிகள்",
+                "footer_contact": "எங்களை தொடர்பு கொள்ள"
+            },
+            kn: {
+                // Navigation
+                "nav_home": "ಮುಖಪುಟ",
+                "nav_data": "ಡೇಟಾ ಎಕ್ಸ್ಪ್ಲೋರರ್",
+                "nav_tools": "ಬೆಳೆ ಮಾಹಿತಿ",
+                "nav_crop": "ಬೆಳೆ ಆರೋಗ್ಯ",
+                "nav_learn": "ಕಲಿಯಿರಿ",
+                "nav_community": "ಸಮುದಾಯ",
+                
+                // Hero section
+                "hero_title": "ನಾಸಾ ಡೇಟಾದೊಂದಿಗೆ ಕೃಷಿಯನ್ನು ರೂಪಾಂತರಿಸುವುದು",
+                "hero_desc": "ಕೃಷಿ ಪದ್ಧತಿಗಳನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಲು, ಇಳುವರಿಯನ್ನು ಹೆಚ್ಚಿಸಲು ಮತ್ತು ಸುಸ್ಥಿರ ಕೃಷಿಯನ್ನು ಉತ್ತೇಜಿಸಲು ಉಪಗ್ರಹ ಚಿತ್ರಗಳು ಮತ್ತು ಹವಾಮಾನ ಡೇಟಾದ ಶಕ್ತಿಯನ್ನು ಬಳಸಿಕೊಳ್ಳಿ.",
+                "hero_btn": "ನಾಸಾ ಡೇಟಾವನ್ನು ಅನ್ವೇಷಿಸಿ",
+                
+                // Features section
+                "section1_title": "ನಾಸಾ ಡೇಟಾ ಕೃಷಿಯನ್ನು ಹೇಗೆ ಕ್ರಾಂತಿಕಾರಕಗೊಳಿಸಬಹುದು",
+                "feature1_title": "ಬೆಳೆ ಆರೋಗ್ಯ ಮೇಲ್ವಿಚಾರಣೆ",
+                "feature1_desc": "ಕಣ್ಣಿಗೆ ಕಾಣಿಸುವ ಮೊದಲೇ ಸಸ್ಯ ಒತ್ತಡವನ್ನು ಪತ್ತೆಹಚ್ಚಲು ಉಪಗ್ರಹ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳನ್ನು ಬಳಸಿ.",
+                "feature2_title": "ನಿಖರ ನೀರಾವರಿ",
+                "feature2_desc": "ಮಣ್ಣಿನ ಈರಿಕೆ ಡೇಟಾ ಮತ್ತು ಬಾಷ್ಪೀಭವನ ಮಾಪನಗಳೊಂದಿಗೆ ನೀರಿನ ಬಳಕೆಯನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಿ.",
+                "feature3_title": "ಇಳುವರಿ ಮುನ್ಸೂಚನೆ",
+                "feature3_desc": "ಚರಿತ್ರಾತ್ಮಕ ಡೇಟಾ ಮತ್ತು ಯಂತ್ರ ಕಲಿಕೆಯನ್ನು ಬಳಸಿಕೊಂಡು ಬೆಳೆ ಇಳುವರಿಯನ್ನು ಹೆಚ್ಚಿನ ನಿಖರತೆಯೊಂದಿಗೆ ಮುನ್ಸೂಚಿಸಿ.",
+                
+                // Data Explorer
+                "data_title": "ನಾಸಾ ಡೇಟಾ ಎಕ್ಸ್ಪ್ಲೋರರ್",
+                "tab_satellite": "ಉಪಗ್ರಹ ಚಿತ್ರಗಳು",
+                "tab_climate": "ಹವಾಮಾನ ಡೇಟಾ",
+                "tab_soil": "ಮಣ್ಣಿನ ಈರಿಕೆ",
+                "data1_title": "ಲ್ಯಾಂಡ್ಸ್ಯಾಟ್ ಕಾರ್ಯಕ್ರಮ",
+                "data1_desc": "30m ರೆಸಲ್ಯೂಶನ್ ಹೊಂದಿರುವ ಬಹು-ವರ್ಣಪಟಲ ಚಿತ್ರಗಳು, ಬೆಳೆ ಅಭಿವೃದ್ಧಿಯನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಲು ಸೂಕ್ತವಾಗಿದೆ.",
+                "data2_title": "ಮೋಡಿಸ್",
+                "data2_desc": "ಬೆಳೆ ಆರೋಗ್ಯ ಮೌಲ್ಯಮಾಪನಕ್ಕಾಗಿ NDVI ಮತ್ತು EVI ನಂತಹ ಸಸ್ಯಸಂಪತ್ತು ಸೂಚ್ಯಂಕಗಳೊಂದಿಗೆ ದೈನಂದಿನ ಜಾಗತಿಕ ಚಿತ್ರಗಳು.",
+                "data3_title": "ಸೆಂಟಿನೆಲ್-2",
+                "data3_desc": "ESA ಯ ಕೋಪರ್ನಿಕಸ್ ಕಾರ್ಯಕ್ರಮದಿಂದ ಹೆಚ್ಚಿನ ರೆಸಲ್ಯೂಶನ್ ಚಿತ್ರಗಳು, ನಾಸಾ ಮೂಲಕ ಪ್ರವೇಶಿಸಬಹುದು.",
+                "data4_title": "GPM ಡೇಟಾ",
+                "data4_desc": "ಮಳೆ ಮೇಲ್ವಿಚಾರಣೆ ಮತ್ತು ಮುನ್ಸೂಚನೆಗಾಗಿ ಜಾಗತಿಕ ಮಳೆ ಮಾಪನ ಮಿಷನ್ ಡೇಟಾ.",
+                "data5_title": "LST ಡೇಟಾ",
+                "data5_desc": "ಉಷ್ಣ ಒತ್ತಡ ಮೇಲ್ವಿಚಾರಣೆ ಮತ್ತು ಬೆಳೆಯುವ ಡಿಗ್ರಿ ದಿನಗಳಿಗಾಗಿ ಭೂಮಿಯ ಮೇಲ್ಮೈ ಉಷ್ಣತೆ ಮಾಪನಗಳು.",
+                "data6_title": "SMAP ಡೇಟಾ",
+                "data6_desc": "ಜಾಗತಿಕ ಮಣ್ಣಿನ ಈರಿಕೆ ಮಾಪನಗಳನ್ನು ಒದಗಿಸುವ ಮಣ್ಣಿನ ಈರಿಕೆ ಸಕ್ರಿಯ ನಿಷ್ಕ್ರಿಯ ಮಿಷನ್.",
+                "data7_title": "ET ಡೇಟಾ",
+                "data7_desc": "ನೀರಾವರಿ ಶೆಡ್ಯೂಲಿಂಗ್ ಮತ್ತು ನೀರು ನಿರ್ವಹಣೆಯನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಿಕೊಳ್ಳಲು ಬಾಷ್ಪೀಭವನ ದರಗಳು.",
+                "data_btn": "ಡೇಟಾವನ್ನು ಪ್ರವೇಶಿಸಿ",
+                
+                // CTA section
+                "cta_title": "ನಿಮ್ಮ ಕೃಷಿ ಪದ್ಧತಿಗಳನ್ನು ರೂಪಾಂತರಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?",
+                "cta_desc": "ಉಪಕರಣಗಳು, ಟ್ಯುಟೋರಿಯಲ್ಗಳು ಮತ್ತು ಬೆಂಬಲವನ್ನು ಪ್ರವೇಶಿಸಲು ನಾಸಾ ಫಾರ್ಮ್ ನ್ಯಾವಿಗೇಟರ್ಸ್ ಸಮುದಾಯಕ್ಕೆ ಸೇರಿಕೊಳ್ಳಿ",
+                "cta_btn": "ಇದೀಗ ಸೈನ್ ಅಪ್ ಮಾಡಿ",
+                
+                // Footer
+                "footer_title": "ನಾಸಾ ಫಾರ್ಮ್ ನ್ಯಾವಿಗೇಟರ್ಸ್",
+                "footer_desc": "ಕೃಷಿ ಪದ್ಧತಿಗಳನ್ನು ಮುಂದುವರಿಸಲು ಮತ್ತು ವಿಶ್ವದಾದ್ಯಂತ ರೈತರಿಗೆ ಬೆಂಬಲ ನೀಡಲು ನಾಸಾದ ಭೂಮಿ ವೀಕ್ಷಣೆ ಡೇಟಾವನ್ನು ಬಳಸಿಕೊಳ್ಳುವುದು.",
+                "footer_links": "ತ್ವರಿತ ಲಿಂಕ್ಗಳು",
+                "footer_data": "ಡೇಟಾ ಮೂಲಗಳು",
+                "footer_tools": "ಫಾರ್ಮ್ ಉಪಕರಣಗಳು",
+                "footer_tutorials": "ಟ್ಯುಟೋರಿಯಲ್ಗಳು",
+                "footer_contact": "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ"
+            },
+            ml: {
+                // Navigation
+                "nav_home": "ഹോം",
+                "nav_data": "ഡേറ്റാ എക്സ്പ്ലോറർ",
+                "nav_tools": "വിള വിവരങ്ങൾ",
+                "nav_crop": "കൃഷി ആരോഗ്യം",
+                "nav_learn": "പഠിക്കുക",
+                "nav_community": "കമ്മ്യൂണിറ്റി",
+                
+                // Hero section
+                "hero_title": "നാസ ഡേറ്റ ഉപയോഗിച്ച് കൃഷിയെ രൂപാന്തരപ്പെടുത്തുന്നു",
+                "hero_desc": "കൃഷി രീതികൾ ഒപ്റ്റിമൈസ് ചെയ്യാനും വിളവ് വർദ്ധിപ്പിക്കാനും സുസ്ഥിര കൃഷിയെ പ്രോത്സാഹിപ്പിക്കാനും ഉപഗ്രഹ ചിത്രങ്ങളുടെയും കാലാവസ്ഥാ ഡേറ്റയുടെയും ശക്തി ഉപയോഗിക്കുക.",
+                "hero_btn": "നാസ ഡേറ്റ പര്യവേക്ഷണം ചെയ്യുക",
+                
+                // Features section
+                "section1_title": "നാസ ഡേറ്റ കൃഷിയെ എങ്ങനെ വിപ്ലവകരമാക്കും",
+                "feature1_title": "കൃഷി ആരോഗ്യ നിരീക്ഷണം",
+                "feature1_desc": "കണ്ണുകളിൽ കാണാത്തതിനുമുമ്പ് തന്നെ സസ്യ സമ്മർദ്ദം കണ്ടെത്താൻ ഉപഗ്രഹ സസ്യസമ്പത്ത് സൂചികകൾ ഉപയോഗിക്കുക.",
+                "feature2_title": "കൃത്യമായ ജലസേചനം",
+                "feature2_desc": "മണ്ണിൽ ഈർപ്പം ഡേറ്റയും ബാഷ്പീകരണ അളവുകളും ഉപയോഗിച്ച് ജല ഉപയോഗം ഒപ്റ്റിമൈസ് ചെയ്യുക.",
+                "feature3_title": "വിളവ് പ്രവചനം",
+                "feature3_desc": "ചരിത്ര ഡേറ്റയും മെഷീൻ ലേണിംഗും ഉപയോഗിച്ച് കൃഷി വിളവുകൾ കൂടുതൽ കൃത്യതയോടെ പ്രവചിക്കുക.",
+                
+                // Data Explorer
+                "data_title": "നാസ ഡേറ്റാ എക്സ്പ്ലോറർ",
+                "tab_satellite": "ഉപഗ്രഹ ചിത്രങ്ങൾ",
+                "tab_climate": "കാലാവസ്ഥാ ഡേറ്റ",
+                "tab_soil": "മണ്ണിൽ ഈർപ്പം",
+                "data1_title": "ലാൻഡ്സാറ്റ് പ്രോഗ്രാം",
+                "data1_desc": "30m റെസല്യൂഷൻ ഉള്ള മൾട്ടി-സ്പെക്ട്രൽ ഇമേജറി, കൃഷി വികസനം നിരീക്ഷിക്കാൻ അനുയോജ്യമാണ്.",
+                "data2_title": "മോഡിസ്",
+                "data2_desc": "കൃഷി ആരോഗ്യ വിലയിരുത്തലിനായി NDVI, EVI തുടങ്ങിയ സസ്യസമ്പത്ത് സൂചികകളുള്ള ദൈനംദിന ആഗോള ചിത്രങ്ങൾ.",
+                "data3_title": "സെന്റിനൽ-2",
+                "data3_desc": "ESA യുടെ കോപർനിക്കസ് പ്രോഗ്രാമിൽ നിന്നുള്ള ഉയർന്ന റെസല്യൂഷൻ ചിത്രങ്ങൾ, നാസ വഴി ആക്‌സസ് ചെയ്യാവുന്നതാണ്.",
+                "data4_title": "GPM ഡേറ്റ",
+                "data4_desc": "മഴ നിരീക്ഷണത്തിനും പ്രവചനത്തിനുമുള്ള ആഗോള മഴ അളവ് മിഷൻ ഡേറ്റ.",
+                "data5_title": "LST ഡേറ്റ",
+                "data5_desc": "താപ സമ്മർദ്ദ നിരീക്ഷണത്തിനും വളരുന്ന ഡിഗ്രി ദിവസങ്ങൾക്കുമായി ഭൂമിയുടെ ഉപരിതല താപനില അളവുകൾ.",
+                "data6_title": "SMAP ഡേറ്റ",
+                "data6_desc": "ആഗോള മണ്ണിൽ ഈർപ്പം അളവുകൾ നൽകുന്ന മണ്ണിൽ ഈർപ്പം ആക്ടീവ് പാസീവ് മിഷൻ.",
+                "data7_title": "ET ഡേറ്റ",
+                "data7_desc": "ജലസേചന ഷെഡ്യൂളിംഗും ജല മാനേജ്മെന്റും ഒപ്റ്റിമൈസ് ചെയ്യാൻ ബാഷ്പീകരണ നിരക്കുകൾ.",
+                "data_btn": "ഡേറ്റ ആക്‌സസ് ചെയ്യുക",
+                
+                // CTA section
+                "cta_title": "നിങ്ങളുടെ കൃഷി രീതികൾ രൂപാന്തരപ്പെടുത്താൻ തയ്യാറാണോ?",
+                "cta_desc": "ഉപകരണങ്ങൾ, ട്യൂട്ടോറിയലുകൾ, സപ്പോർട്ട് എന്നിവ ആക്‌സസ് ചെയ്യാൻ നാസ ഫാം നാവിഗേറ്റർസ് കമ്മ്യൂണിറ്റിയിൽ ചേരുക",
+                "cta_btn": "ഇപ്പോൾ സൈൻ അപ്പ് ചെയ്യുക",
+                
+                // Footer
+                "footer_title": "നാസ ഫാം നാവിഗേറ്റർസ്",
+                "footer_desc": "കൃഷി രീതികൾ മുന്നോട്ട് കൊണ്ടുപോകാനും ലോകമെമ്പാടുമുള്ള കർഷകരെ പിന്തുണയ്ക്കാനും നാസയുടെ ഭൂമി നിരീക്ഷണ ഡേറ്റ ഉപയോഗിക്കുന്നു.",
+                "footer_links": "ദ്രുത ലിങ്കുകൾ",
+                "footer_data": "ഡേറ്റാ സ്രോതസ്സുകൾ",
+                "footer_tools": "ഫാം ഉപകരണങ്ങൾ",
+                "footer_tutorials": "ട്യൂട്ടോറിയലുകൾ",
+                "footer_contact": "ഞങ്ങളെ ബന്ധപ്പെടുക"
+            },
+            hi: {
+                // Navigation
+                "nav_home": "होम",
+                "nav_data": "डेटा एक्सप्लोरर",
+                "nav_tools": "फसल डेटा",
+                "nav_crop": "फसल स्वास्थ्य",
+                "nav_learn": "सीखें",
+                "nav_community": "कम्युनिटी",
+                
+                // Hero section
+                "hero_title": "नासा डेटा के साथ कृषि को बदलना",
+                "hero_desc": "खेती के तरीकों को अनुकूलित करने, उपज बढ़ाने और स्थायी कृषि को बढ़ावा देने के लिए उपग्रह इमेजरी और जलवायु डेटा की शक्ति का उपयोग करें।",
+                "hero_btn": "नासा डेटा एक्सप्लोर करें",
+                
+                // Features section
+                "section1_title": "नासा डेटा कृषि में कैसे क्रांति ला सकता है",
+                "feature1_title": "फसल स्वास्थ्य मॉनिटरिंग",
+                "feature1_desc": "आंखों से दिखाई देने से पहले ही पौधों के तनाव का पता लगाने के लिए उपग्रह वनस्पति सूचकांकों का उपयोग करें।",
+                "feature2_title": "परिशुद्ध सिंचाई",
+                "feature2_desc": "मिट्टी की नमी डेटा और वाष्पोत्सर्जन माप के साथ पानी के उपयोग को अनुकूलित करें।",
+                "feature3_title": "उपज पूर्वानुमान",
+                "feature3_desc": "फसल उपज का अधिक सटीकता से पूर्वानुमान लगाने के लिए ऐतिहासिक डेटा और मशीन लर्निंग का लाभ उठाएं।",
+                
+                // Data Explorer
+                "data_title": "नासा डेटा एक्सप्लोरर",
+                "tab_satellite": "उपग्रह इमेजरी",
+                "tab_climate": "जलवायु डेटा",
+                "tab_soil": "मिट्टी की नमी",
+                "data1_title": "लैंडसैट प्रोग्राम",
+                "data1_desc": "30m रिज़ॉल्यूशन वाली मल्टी-स्पेक्ट्रल इमेजरी, फसल विकास की निगरानी के लिए आदर्श।",
+                "data2_title": "मोडिस",
+                "data2_desc": "फसल स्वास्थ्य आकलन के लिए NDVI और EVI जैसे वनस्पति सूचकांकों के साथ दैनिक वैश्विक इमेजरी।",
+                "data3_title": "सेंटिनल-2",
+                "data3_desc": "ESA के कोपरनिकस कार्यक्रम से उच्च रिज़ॉल्यूशन इमेजरी, नासा के माध्यम से एक्सेस की जा सकती है।",
+                "data4_title": "GPM डेटा",
+                "data4_desc": "वर्षा निगरानी और पूर्वानुमान के लिए वैश्विक वर्षा माप मिशन डेटा।",
+                "data5_title": "LST डेटा",
+                "data5_desc": "हीट स्ट्रेस मॉनिटरिंग और ग्रोइंग डिग्री डेज़ के लिए लैंड सरफेस तापमान माप।",
+                "data6_title": "SMAP डेटा",
+                "data6_desc": "वैश्विक मिट्टी की नमी माप प्रदान करने वाला सॉइल मॉइश्चर एक्टिव पैसिव मिशन।",
+                "data7_title": "ET डेटा",
+                "data7_desc": "सिंचाई शेड्यूलिंग और जल प्रबंधन को अनुकूलित करने के लिए वाष्पोत्सर्जन दरें।",
+                "data_btn": "डेटा एक्सेस करें",
+                
+                // CTA section
+                "cta_title": "अपनी खेती के तरीकों को बदलने के लिए तैयार हैं?",
+                "cta_desc": "टूल्स, ट्यूटोरियल और सपोर्ट तक पहुंचने के लिए नासा फार्म नेविगेटर्स कम्युनिटी में शामिल हों",
+                "cta_btn": "अभी साइन अप करें",
+                
+                // Footer
+                "footer_title": "नासा फार्म नेविगेटर्स",
+                "footer_desc": "कृषि पद्धतियों को आगे बढ़ाने और दुनिया भर के किसानों का समर्थन करने के लिए नासा के अर्थ ऑब्जर्वेशन डेटा का उपयोग करना।",
+                "footer_links": "क्विक लिंक्स",
+                "footer_data": "डेटा स्रोत",
+                "footer_tools": "फार्म टूल्स",
+                "footer_tutorials": "ट्यूटोरियल",
+                "footer_contact": "हमसे संपर्क करें"
+            }
+        };
+
+        // Language management
+        let currentLang = 'en';
+
+        // Function to change language
+        function changeLanguage(lang) {
+            currentLang = lang;
+            
+            // Update all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update current language display
+            document.getElementById('currentLang').textContent = 
+                document.querySelector(`.language-dropdown a[data-lang="${lang}"]`).textContent;
+            
+            // Update active language in dropdown
+            document.querySelectorAll('.language-dropdown a').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('data-lang') === lang);
+            });
+            
+            // Close dropdown
+            document.getElementById('languageDropdown').classList.remove('show');
+            
+            // Save preference to localStorage
+            localStorage.setItem('preferredLang', lang);
+        }
+
+        // Initialize language on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for saved language preference
+            const savedLang = localStorage.getItem('preferredLang');
+            if (savedLang && translations[savedLang]) {
+                changeLanguage(savedLang);
+            }
+            
+            // Tab functionality for data explorer
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+            
+            // Language dropdown functionality
+            document.getElementById('languageBtn').addEventListener('click', function() {
+                document.getElementById('languageDropdown').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.language-selector')) {
+                    document.getElementById('languageDropdown').classList.remove('show');
+                }
+            });
+            
+            // Language selection
+            document.querySelectorAll('.language-dropdown a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
